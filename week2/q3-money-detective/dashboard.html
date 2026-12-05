@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>돈 탐정 대시보드 · 인천e음 지출 분석</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f5f3; --surface-1:#ffffff; --border:#e4e4e2;
+  --text-primary:#191919; --text-secondary:#666666;
+  --grid:#ececec; --axis:#bdbdbd;
+  --series-1:#257de0; --series-1-hover:#1757ac;
+  --critical:#dc3c3d; --critical-soft:#fdecec;
+  --chip:#eef4fc;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#101010; --surface-1:#191919; --border:#2e2e2e;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#2a2a2a; --axis:#555555;
+    --series-1:#338ced; --series-1-hover:#84b9f3;
+    --critical:#eb6263; --critical-soft:#2c1818;
+    --chip:#1a2533;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--text-secondary);font-size:14px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:20px}
+h2{font-size:17px;margin:0 0 4px}
+.card .desc{color:var(--text-secondary);font-size:13px;margin:0 0 16px}
+.grid-top{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;margin-bottom:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media (max-width:820px){.grid-top,.grid-2{grid-template-columns:1fr}}
+/* wanted poster */
+.grid-top{grid-template-columns:270px 1fr 1.25fr}
+@media (max-width:1000px){.grid-top{grid-template-columns:1fr 1.25fr}.poster{grid-column:1/-1;justify-self:center;width:300px}}
+.poster{margin:0;position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:1px solid var(--border);align-self:start;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.poster img{display:block;width:100%;height:auto}
+.poster .ink{position:absolute;left:15%;right:15%;top:69%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  color:#3b2414;font-family:"Nanum Myeongjo","Noto Serif KR","Batang",serif;line-height:1.15}
+.poster .ink .t1{font-size:5cqw;font-weight:800;letter-spacing:.06em}
+.poster .ink .t2{font-size:10.5cqw;font-weight:900;margin:.5cqw 0 1.2cqw}
+.poster .ink .t3{font-size:3.8cqw;font-weight:700}
+.poster .ink .t4{font-size:3.6cqw;margin-top:1.5cqw;border-top:2px solid #3b2414;padding-top:1cqw;font-weight:700}
+.poster .ink .t4 b{font-size:6.5cqw;color:#8b1a1a}
+.poster figcaption{position:absolute;right:0;top:0;border-bottom-left-radius:8px;font-size:10px;color:#f5e6c8;background:rgba(0,0,0,.45);padding:3px 8px;text-align:right}
+@media (max-width:820px){.poster{width:min(320px,100%)}}
+/* culprit */
+.culprit{border:2px solid var(--critical);background:linear-gradient(180deg,var(--critical-soft),var(--surface-1) 70%)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--critical);
+  border:1px solid var(--critical);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.culprit .who{font-size:30px;font-weight:800;margin:2px 0}
+.culprit .big{font-size:15px;margin:6px 0 12px}
+.culprit .big b{font-size:20px}
+.evidence{list-style:none;padding:0;margin:0;font-size:14px}
+.evidence li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--border)}
+.evidence .muted{color:var(--text-secondary)}
+/* ops */
+.ops{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ops li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:12px;border-radius:10px;background:var(--chip)}
+.ops .num{width:34px;height:34px;border-radius:50%;background:var(--series-1);color:#fff;font-weight:800;display:grid;place-items:center}
+.ops b{display:block;font-size:15px}
+.ops span{font-size:13px;color:var(--text-secondary)}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi .label{font-size:13px;color:var(--text-secondary)}
+.kpi .value{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .note{font-size:12px;color:var(--text-secondary)}
+/* category bars */
+.cat-row{display:grid;grid-template-columns:64px 1fr 120px;align-items:center;gap:10px;padding:5px 0;cursor:default}
+.cat-row .name{font-size:14px;font-weight:600}
+.cat-row .track{height:18px;position:relative}
+.cat-row .bar{height:100%;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px;transition:background .15s}
+.cat-row:hover .bar{background:var(--series-1-hover)}
+.cat-row .val{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.cat-row .val b{font-size:14px}
+.cat-row .val span{color:var(--text-secondary)}
+.cat-row .badge{font-size:11px;color:var(--critical);font-weight:700;margin-left:4px}
+/* segmented */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;font-size:13px;padding:5px 12px;color:var(--text-secondary)}
+.seg button[aria-pressed="true"]{background:var(--series-1);color:#fff;font-weight:700}
+.seg button:focus-visible{outline:2px solid var(--series-1);outline-offset:-2px}
+.head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+/* top3 */
+.top3{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.top3 li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px}
+.medal{font-size:26px;text-align:center}
+.top3 .place{font-weight:700}
+.top3 .meta{font-size:12px;color:var(--text-secondary)}
+.top3 .amt{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+/* flow */
+#flow{width:100%;height:300px;position:relative}
+#flow svg{display:block;overflow:visible}
+.axis text{fill:var(--text-secondary);font-size:11px}
+.gridline{stroke:var(--grid);stroke-width:1}
+.baseline{stroke:var(--axis);stroke-width:1}
+.mark{fill:var(--series-1)}
+.mark.on{fill:var(--series-1-hover)}
+.dlabel{fill:var(--text-primary);font-size:11px;font-weight:700}
+#tip{position:fixed;pointer-events:none;z-index:10;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
+  box-shadow:0 6px 20px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12px;min-width:160px;max-width:280px;display:none}
+#tip .t{font-weight:700;margin-bottom:4px}
+#tip .r{display:flex;justify-content:space-between;gap:12px}
+#tip .r span:last-child{font-variant-numeric:tabular-nums}
+#tip .tot{border-top:1px solid var(--border);margin-top:4px;padding-top:4px;font-weight:700}
+/* table */
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{color:var(--text-secondary);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🕵️ 돈 탐정 대시보드</h1>
+      <div class="sub">인천e음 카드 지출 · <span id="period"></span> · 출처: budget.xlsx</div>
+    </div>
+    <div class="sub">충전(계좌이체)은 지출이 아니라서 제외 · 결제 취소는 차감</div>
+  </header>
+
+  <section class="grid-top">
+    <figure class="poster" aria-label="범인 카테고리 수배 전단">
+      <img src="wanted-poster.png" alt="교과서 머리에 태권도복을 입은 범인이 그려진 서부 영화풍 WANTED 수배 전단" width="896" height="1152">
+      <div class="ink" id="poster-ink"></div>
+      <figcaption>그림: 로컬 ComfyUI (FLUX.1-dev)</figcaption>
+    </figure>
+    <div class="card culprit" id="culprit"></div>
+    <div class="card">
+      <h2>📋 다음 달 작전 3가지</h2>
+      <p class="desc">범인 수사 결과를 바탕으로 세운 다음 달 실천 계획</p>
+      <ol class="ops" id="ops"></ol>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>카테고리별 지출 비율</h2>
+      <p class="desc">전체 지출 중 각 카테고리가 차지하는 비율 (막대 = 금액)</p>
+      <div id="cats"></div>
+    </div>
+    <div class="card">
+      <div class="head-row">
+        <div>
+          <h2>가장 큰 지출 TOP 3</h2>
+          <p class="desc" id="top3desc"></p>
+        </div>
+        <div class="seg" role="group" aria-label="TOP 3 기준">
+          <button aria-pressed="true" data-top="place">사용처별 누적</button>
+          <button aria-pressed="false" data-top="single">결제 1건</button>
+        </div>
+      </div>
+      <ol class="top3" id="top3"></ol>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head-row">
+      <div>
+        <h2>날짜별 지출 흐름</h2>
+        <p class="desc" id="flowdesc"></p>
+      </div>
+      <div class="seg" role="group" aria-label="보기 단위">
+        <button aria-pressed="true" data-flow="month">월별</button>
+        <button aria-pressed="false" data-flow="day">일별</button>
+      </div>
+    </div>
+    <div id="flow"></div>
+    <details>
+      <summary>전체 거래 내역 표로 보기 (<span id="cnt"></span>건)</summary>
+      <table><thead><tr><th>날짜</th><th>사용처</th><th>카테고리</th><th class="n">금액</th></tr></thead><tbody id="tbody"></tbody></table>
+    </details>
+  </section>
+
+  <footer>※ 카테고리는 가맹점 이름을 보고 분류했습니다. 거래 내역의 시간 정보는 budget.xlsx에 없어서 날짜 단위로만 집계했습니다.</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const TX = [["2025-12-11", "파리바게뜨 검단신도", "식비", 7900], ["2025-12-13", "삼청당 검단신도시점", "식비", 14600], ["2025-12-14", "금화왕돈까스검단점", "식비", 19800], ["2025-12-14", "GS25 검단모아점", "편의점", 3310], ["2025-12-16", "GS25 검단모아점", "편의점", 3400], ["2025-12-16", "GS25 S아라역점", "편의점", 2640], ["2025-12-16", "GS25 검단모아점", "편의점", 6810], ["2025-12-18", "육대장아라신도시점", "식비", 25000], ["2025-12-18", "아라문고", "쇼핑", 7200], ["2025-12-18", "검단신도시삼덕통닭", "식비", 45500], ["2025-12-19", "검단보령약국", "의료", 4100], ["2025-12-19", "검단보령약국", "의료", 3500], ["2025-12-19", "검단보령약국", "의료", 18000], ["2025-12-26", "GS25 검단모아점", "편의점", 5000], ["2025-12-29", "명랑시대쌀핫도그 검", "식비", 6200], ["2025-12-29", "검단하나태권도장", "교육", 190000], ["2026-01-08", "다담양꼬치", "식비", 40628], ["2026-01-08", "다담양꼬치", "식비", 23372], ["2026-01-14", "써브웨이검단신도시", "식비", 9500], ["2026-01-14", "써브웨이검단신도시", "식비", 5900], ["2026-01-15", "도원반점 인천검단점", "식비", 30000], ["2026-01-18", "(주)신의를지키는사", "기타", 18000], ["2026-01-21", "검단하나태권도장", "교육", 190000], ["2026-01-22", "K7 검단LH점", "기타", 5300], ["2026-01-23", "써브웨이검단신도시", "식비", 5100], ["2026-01-23", "써브웨이검단신도시", "식비", 8900], ["2026-01-25", "GS25 검단모아점", "편의점", 3200], ["2026-01-26", "미분당 검단신도시점", "식비", 21500], ["2026-02-04", "GS25 검단솔보점", "편의점", 3200], ["2026-02-08", "GS25 검단모아점", "편의점", 3500], ["2026-02-08", "365아라약국", "의료", 6800], ["2026-02-13", "정칠구백순대 &순대", "식비", 31340], ["2026-02-13", "정칠구백순대 &순대", "식비", 17360], ["2026-02-19", "GS25 검단모아점", "편의점", 17610], ["2026-02-20", "철이네아이스께끼 그", "식비", 3500], ["2026-02-20", "검단보령약국", "의료", 5300], ["2026-02-22", "GS25 검단모아점", "편의점", 3300], ["2026-03-05", "검단하나태권도장", "교육", 190000], ["2026-03-15", "검단보령약국", "의료", 6600], ["2026-04-03", "그라바미술", "교육", 120000], ["2026-04-10", "검단하나태권도장", "교육", 190000], ["2026-04-19", "백남옥손만두", "식비", 11000], ["2026-04-21", "동해강릉초당짬뽕순", "식비", 20000], ["2026-04-23", "연세검단치과의원", "의료", 177300], ["2026-04-28", "검단보령약국", "의료", 12000], ["2026-04-28", "검단보령약국 (결제 취소)", "의료", -12000], ["2026-05-06", "검단하나태권도장", "교육", 190000], ["2026-05-08", "그라바미술", "교육", 120000], ["2026-05-11", "창신주유소", "주유", 69895], ["2026-05-15", "연세검단치과의원", "의료", 36600], ["2026-05-15", "엑스약국 검단점", "의료", 25800], ["2026-05-22", "연세검단치과의원", "의료", 38000], ["2026-05-29", "그라바미술", "교육", 120000], ["2026-06-05", "검단보령약국", "의료", 2500], ["2026-06-05", "검단보령약국", "의료", 1500], ["2026-06-06", "타코닷 청라점", "식비", 59900], ["2026-06-08", "한라맥주검단아라점", "식비", 65700], ["2026-06-09", "창신주유소", "주유", 79880], ["2026-06-09", "검단하나태권도장", "교육", 190000], ["2026-06-25", "아식스 인천스퀘어원", "쇼핑", 179000], ["2026-06-26", "그라바미술", "교육", 120000], ["2026-07-10", "동대문엽기떡볶이 인천원당점", "식비", 21000], ["2026-07-12", "버거리 인천검단아라", "식비", 26500], ["2026-07-12", "GS25 검단모아점", "편의점", 4700], ["2026-07-12", "오토김밥&닭강정 검단점", "식비", 20500], ["2026-07-13", "검단보령약국", "의료", 9500], ["2026-07-13", "검단보령약국", "의료", 5000], ["2026-07-15", "검단하나태권도장", "교육", 380000], ["2026-07-15", "서부직영6", "기타", 5000], ["2026-07-20", "BHC 검단아라점", "식비", 20000], ["2026-10-13", "그라바미술", "교육", 120000], ["2026-10-29", "검단보령약국", "의료", 12410], ["2026-11-08", "월미당 검단신도시점", "식비", 26900], ["2026-11-21", "미태리파스타 인천검", "식비", 70600], ["2026-12-01", "검단하나태권도장", "교육", 190000], ["2026-12-01", "루체음악학원", "교육", 160000], ["2026-12-02", "금화왕돈까스검단점", "식비", 38700]]; // [날짜, 사용처, 카테고리, 금액]
+const won = n => n.toLocaleString('ko-KR') + '원';
+const man = n => (n >= 10000 ? (Math.round(n/1000)/10).toLocaleString('ko-KR') + '만' : n.toLocaleString('ko-KR')) ;
+const pct = (a,b) => (b ? a/b*100 : 0).toFixed(1) + '%';
+const sum = a => a.reduce((s,x)=>s+x,0);
+const group = (arr,key) => arr.reduce((m,r)=>{const k=key(r);(m[k]=m[k]||[]).push(r);return m},{});
+
+const total = sum(TX.map(r=>r[3]));
+const dates = TX.map(r=>r[0]).sort();
+document.getElementById('period').textContent = dates[0].replaceAll('-','.') + ' ~ ' + dates.at(-1).replaceAll('-','.');
+
+// categories
+const cats = Object.entries(group(TX,r=>r[2])).map(([k,v])=>({k,amt:sum(v.map(r=>r[3])),n:v.length})).sort((a,b)=>b.amt-a.amt);
+
+// months (fill empty months)
+const ym = d => d.slice(0,7);
+const months = []; {
+  let [y,m] = dates[0].slice(0,7).split('-').map(Number); const [ey,em] = dates.at(-1).slice(0,7).split('-').map(Number);
+  while (y<ey || (y===ey && m<=em)) { months.push(`${y}-${String(m).padStart(2,'0')}`); m++; if(m>12){m=1;y++;} }
+}
+const byMonth = group(TX,r=>ym(r[0]));
+const monthLabel = k => { const [y,m]=k.split('-'); return `${y}년 ${+m}월`; };
+
+// ---------- culprit: latest month ----------
+const curKey = months.at(-1);
+const cur = byMonth[curKey] || [];
+const curTotal = sum(cur.map(r=>r[3]));
+const curCats = Object.entries(group(cur,r=>r[2])).map(([k,v])=>({k,amt:sum(v.map(r=>r[3])),rows:v})).sort((a,b)=>b.amt-a.amt);
+const villain = curCats[0];
+const yearVillain = cats[0];
+const seenBefore = new Set(TX.filter(r=>ym(r[0])<curKey).map(r=>r[1]));
+const curDays = cur.map(r=>r[0]).sort();
+document.getElementById('culprit').innerHTML = `
+  <div class="tag">⚠️ 이번 달 돈이 샌 범인</div>
+  <div class="sub">${monthLabel(curKey)} (${curDays[0].slice(5).replace('-','/')} ~ ${curDays.at(-1).slice(5).replace('-','/')} 결제 기준)</div>
+  <div class="who">${villain.k}비</div>
+  <div class="big">이번 달 지출 <b>${won(curTotal)}</b> 중 <b>${won(villain.amt)}</b> · <b>${pct(villain.amt,curTotal)}</b>를 차지했어요.</div>
+  <ul class="evidence">
+    ${villain.rows.sort((a,b)=>b[3]-a[3]).map(r=>`<li><span>🔎 ${r[1]}${seenBefore.has(r[1])?'':' <b style="color:var(--critical)">· 신규</b>'}</span><span>${won(r[3])}</span></li>`).join('')}
+    <li><span class="muted">상습범 기록: 1년 전체로 봐도 ${yearVillain.k}비가 1위</span><span class="muted">${won(yearVillain.amt)} (${pct(yearVillain.amt,total)})</span></li>
+  </ul>`;
+
+// ---------- wanted poster text ----------
+document.getElementById('poster-ink').innerHTML = `
+  <div class="t2">${villain.k}비</div>
+  <div class="t3">죄목: ${monthLabel(curKey).slice(6)} 지출의 ${pct(villain.amt,curTotal)} 탈취</div>
+  <div class="t4">현상금 <b>${won(villain.amt)}</b></div>`;
+
+// ---------- ops ----------
+const food = cats.find(c=>c.k==='식비');
+const foodMonths = months.filter(k=>(byMonth[k]||[]).some(r=>r[2]==='식비'));
+const foodByM = foodMonths.map(k=>sum(byMonth[k].filter(r=>r[2]==='식비').map(r=>r[3])));
+const foodAvg = Math.round(sum(foodByM)/foodMonths.length);
+const foodMax = Math.max(...foodByM);
+const cvs = TX.filter(r=>r[2]==='편의점');
+const fixedEdu = sum(cur.filter(r=>r[2]==='교육').map(r=>r[3]));
+const ops = [
+  ['학원비는 "고정비 통장"에 먼저 떼어두기',
+   `이번 달 학원비만 ${won(fixedEdu)}. 충전할 때 이 금액을 먼저 빼 두고, 남은 돈으로만 생활비를 계획해요.`],
+  [`외식은 한 달 ${man(100000)}원 안에서`,
+   `외식이 있던 달 평균 ${won(foodAvg)}, 가장 많았던 달 ${won(foodMax)}. 외식 횟수를 월 2회로 정해 두면 상한을 지키기 쉬워요.`],
+  ['편의점 "그냥 들르기" 줄이기',
+   `1년 동안 편의점 ${cvs.length}번, ${won(sum(cvs.map(r=>r[3])))}. 한 번은 적어도 쌓이면 커요 — 주 1회만 가기로 약속해요.`],
+];
+document.getElementById('ops').innerHTML = ops.map((o,i)=>`<li><div class="num">${i+1}</div><div><b>${o[0]}</b><span>${o[1]}</span></div></li>`).join('');
+
+// ---------- KPIs ----------
+const activeMonths = months.filter(k=>byMonth[k]);
+const kpis = [
+  ['총 지출', won(total), `${TX.length}건 결제`],
+  ['월 평균 지출', won(Math.round(total/activeMonths.length)), `결제가 있었던 ${activeMonths.length}개월 기준`],
+  ['지출 1위 카테고리', yearVillain.k, `${pct(yearVillain.amt,total)} 차지`],
+  ['가장 많이 쓴 달', monthLabel(activeMonths.reduce((a,b)=>sum(byMonth[a].map(r=>r[3]))>=sum(byMonth[b].map(r=>r[3]))?a:b)),
+     won(Math.max(...activeMonths.map(k=>sum(byMonth[k].map(r=>r[3])))))],
+];
+document.getElementById('kpis').innerHTML = kpis.map(k=>`<div class="card kpi"><div class="label">${k[0]}</div><div class="value">${k[1]}</div><div class="note">${k[2]}</div></div>`).join('');
+
+// ---------- tooltip ----------
+const tip = document.getElementById('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block';
+  const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x+'px'; tip.style.top = y+'px'; }
+function hideTip(){ tip.style.display='none'; }
+const rowsTip = (title, rows) => `<div class="t">${title}</div>` +
+  rows.slice(0,6).map(r=>`<div class="r"><span>${r[1]}</span><span>${won(r[3])}</span></div>`).join('') +
+  (rows.length>6?`<div class="r"><span>… 외 ${rows.length-6}건</span><span></span></div>`:'') +
+  `<div class="r tot"><span>합계</span><span>${won(sum(rows.map(r=>r[3])))}</span></div>`;
+
+// ---------- category bars ----------
+const maxCat = cats[0].amt;
+const catEl = document.getElementById('cats');
+catEl.innerHTML = cats.map(c=>`
+  <div class="cat-row" data-k="${c.k}">
+    <div class="name">${c.k}</div>
+    <div class="track"><div class="bar" style="width:${c.amt/maxCat*100}%"></div></div>
+    <div class="val"><b>${pct(c.amt,total)}</b> <span>${man(c.amt)}원</span>${c.k===yearVillain.k?'<span class="badge">범인</span>':''}</div>
+  </div>`).join('');
+catEl.querySelectorAll('.cat-row').forEach(el=>{
+  const c = cats.find(x=>x.k===el.dataset.k);
+  const places = Object.entries(group(TX.filter(r=>r[2]===c.k),r=>r[1])).map(([p,v])=>[null,p,null,sum(v.map(r=>r[3]))]).sort((a,b)=>b[3]-a[3]);
+  el.addEventListener('mousemove',e=>showTip(e, `<div class="t">${c.k} · ${c.n}건 · ${pct(c.amt,total)}</div>` +
+     places.slice(0,5).map(r=>`<div class="r"><span>${r[1]}</span><span>${won(r[3])}</span></div>`).join('') +
+     `<div class="r tot"><span>합계</span><span>${won(c.amt)}</span></div>`));
+  el.addEventListener('mouseleave',hideTip);
+});
+
+// ---------- TOP 3 ----------
+const medals = ['🥇','🥈','🥉'];
+function renderTop(mode){
+  let items, desc;
+  if (mode==='place'){
+    items = Object.entries(group(TX,r=>r[1])).map(([p,v])=>({title:p, amt:sum(v.map(r=>r[3])), meta:`${v[0][2]} · ${v.length}번 결제 · 마지막 ${v.map(r=>r[0]).sort().at(-1).replaceAll('-','.')}`}));
+    desc = '같은 곳에 쓴 돈을 모두 더했을 때 가장 큰 곳';
+  } else {
+    items = TX.map(r=>({title:r[1], amt:r[3], meta:`${r[2]} · ${r[0].replaceAll('-','.')}`}));
+    desc = '한 번 결제한 금액이 가장 컸던 거래';
+  }
+  items.sort((a,b)=>b.amt-a.amt);
+  document.getElementById('top3desc').textContent = desc;
+  document.getElementById('top3').innerHTML = items.slice(0,3).map((it,i)=>`
+    <li><div class="medal" aria-label="${i+1}위">${medals[i]}</div>
+      <div><div class="place">${it.title}</div><div class="meta">${it.meta} · 전체의 ${pct(it.amt,total)}</div></div>
+      <div class="amt">${won(it.amt)}</div></li>`).join('');
+}
+
+// ---------- flow chart ----------
+const flowEl = document.getElementById('flow');
+let flowMode = 'month';
+function niceMax(v){ const p = Math.pow(10, Math.floor(Math.log10(v))); for (const s of [1,2,2.5,4,5,8,10]) if (s*p >= v) return s*p; }
+function renderFlow(){
+  const W = flowEl.clientWidth, H = 300, m = {t:24,r:8,b:30,l:52};
+  const iw = W-m.l-m.r, ih = H-m.t-m.b;
+  let bars = [], xTicks = [];
+  if (flowMode==='month'){
+    const n = months.length, step = iw/n, bw = Math.min(44, step*0.62);
+    months.forEach((k,i)=>{ const rows = byMonth[k]||[];
+      bars.push({x:m.l+step*i+(step-bw)/2, w:bw, v:sum(rows.map(r=>r[3])), title:monthLabel(k), rows});
+      const mm = +k.slice(5); xTicks.push({x:m.l+step*i+step/2, label: (mm===1||i===0)? `${k.slice(2,4)}년 ${mm}월` : `${mm}월`});
+    });
+    document.getElementById('flowdesc').textContent = '달마다 쓴 돈의 합계 · 막대에 마우스를 올리면 내역이 보여요 (8·9월은 결제 없음)';
+  } else {
+    const d0 = new Date(months[0]+'-01'), last = new Date(months.at(-1)+'-01'); last.setMonth(last.getMonth()+1);
+    const days = Math.round((last-d0)/864e5), dw = iw/days, bw = Math.max(2, dw-1);
+    const byDay = group(TX,r=>r[0]);
+    Object.entries(byDay).forEach(([d,rows])=>{ const i = Math.round((new Date(d)-d0)/864e5);
+      bars.push({x:m.l+dw*i+(dw-bw)/2, w:bw, v:sum(rows.map(r=>r[3])), title:d.replaceAll('-','.'), rows}); });
+    months.forEach(k=>{ const i = Math.round((new Date(k+'-01')-d0)/864e5), mm=+k.slice(5);
+      xTicks.push({x:m.l+dw*i, label:(mm===1||k===months[0])?`${k.slice(2,4)}년 ${mm}월`:`${mm}월`, edge:true}); });
+    document.getElementById('flowdesc').textContent = '결제가 있었던 날마다 쓴 돈 · 하루에 여러 건이면 합쳐서 표시';
+  }
+  const yMax = niceMax(Math.max(...bars.map(b=>b.v))), y = v => m.t + ih - v/yMax*ih;
+  const yt = [0,.25,.5,.75,1].map(f=>f*yMax);
+  const r = 4;
+  const barPath = b => { const top = y(b.v), h = m.t+ih-top; if (h<=0) return ''; const rr = Math.min(r, b.w/2, h);
+    return `M${b.x},${m.t+ih}V${top+rr}Q${b.x},${top} ${b.x+rr},${top}H${b.x+b.w-rr}Q${b.x+b.w},${top} ${b.x+b.w},${top+rr}V${m.t+ih}Z`; };
+  const peak = bars.reduce((a,b)=>b.v>a.v?b:a);
+  flowEl.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="날짜별 지출 막대 차트">
+    <g class="axis">${yt.map(v=>`<line class="gridline" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/>
+      <text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v===0?'0':man(v)}</text>`).join('')}</g>
+    <g>${bars.map((b,i)=>`<path class="mark" data-i="${i}" d="${barPath(b)}"/>`).join('')}</g>
+    <text class="dlabel" x="${peak.x+peak.w/2}" y="${y(peak.v)-7}" text-anchor="middle">${won(peak.v)}</text>
+    <line class="baseline" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>
+    <g class="axis">${xTicks.map(t=>`${t.edge?`<line class="gridline" x1="${t.x}" x2="${t.x}" y1="${m.t+ih}" y2="${m.t+ih+5}"/>`:''}
+      <text x="${t.x+(t.edge?3:0)}" y="${H-8}" text-anchor="${t.edge?'start':'middle'}">${t.label}</text>`).join('')}</g>
+    <g>${bars.map((b,i)=>`<rect class="hit" data-i="${i}" x="${b.x-Math.max(0,(Math.max(b.w,12)-b.w)/2)}" y="${m.t}" width="${Math.max(b.w,12)}" height="${ih}" fill="transparent"/>`).join('')}</g>
+  </svg>`;
+  flowEl.querySelectorAll('.hit').forEach(h=>{ const i=+h.dataset.i, b=bars[i], mk=flowEl.querySelector(`.mark[data-i="${i}"]`);
+    h.addEventListener('mousemove',e=>{ mk.classList.add('on'); showTip(e, b.rows.length? rowsTip(b.title, [...b.rows].sort((a,c)=>c[3]-a[3])) : `<div class="t">${b.title}</div>결제 없음`); });
+    h.addEventListener('mouseleave',()=>{ mk.classList.remove('on'); hideTip(); });
+  });
+}
+
+// ---------- table ----------
+document.getElementById('cnt').textContent = TX.length;
+document.getElementById('tbody').innerHTML = TX.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${won(r[3])}</td></tr>`).join('');
+
+// ---------- controls ----------
+function wireSeg(attr, fn){ document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll(`[data-${attr}]`).forEach(x=>x.setAttribute('aria-pressed', x===b)); fn(b.dataset[attr]); })); }
+wireSeg('top', renderTop); wireSeg('flow', v=>{flowMode=v; renderFlow();});
+renderTop('place'); renderFlow();
+addEventListener('resize', renderFlow);
+</script>
+</body>
+</html>
