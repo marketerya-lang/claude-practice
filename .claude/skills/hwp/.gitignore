@@ -1,0 +1,2 @@
+# 외부 라이브러리(jar)는 저장소에 넣지 않는다. 필요하면 scripts/fetch_hwplib.sh 로 받는다.
+lib/
