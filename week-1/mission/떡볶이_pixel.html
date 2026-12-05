@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTEOK_BOKKI — 다이어트 · 신장 건강 버전 떡볶이</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root {
+    --black: #000;
+    --white: #fff;
+    --blue: #1400ff;
+    --pixel: "Galmuri11", "Galmuri9", "DungGeunMo", "Courier New", monospace;
+    --sans: "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", Helvetica, Arial, sans-serif;
+    --tick: 50px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body {
+    background: var(--black); color: var(--white);
+    font-family: var(--sans); font-size: 22px; line-height: 1.5;
+    word-break: keep-all; overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  .px { font-family: var(--pixel); }
+
+  /* ---------- Tickers ---------- */
+  .ticker {
+    position: fixed; left: 0; right: 0; z-index: 100; height: var(--tick);
+    background: var(--black); overflow: hidden; display: flex; align-items: center;
+    font-family: var(--pixel); font-size: 16px; white-space: nowrap;
+  }
+  .ticker.top { top: 0; border-bottom: 1px solid #fff; }
+  .ticker.bottom { bottom: 0; border-top: 1px solid #fff; }
+  .ticker .track { display: inline-flex; animation: run 28s linear infinite; }
+  .ticker.bottom .track { animation-direction: reverse; }
+  .ticker span { padding-right: 28px; }
+  @keyframes run { to { transform: translateX(-50%); } }
+
+  /* ---------- Fixed nav ---------- */
+  .nav {
+    position: fixed; top: calc(var(--tick) + 26px); right: 52px; z-index: 90;
+    text-align: right; text-transform: uppercase; font-size: 28px; line-height: 1.35;
+    mix-blend-mode: difference;
+  }
+  .nav a { display: block; }
+  .nav a:hover { font-family: var(--pixel); }
+
+  main { padding: var(--tick) 0; }
+  section { position: relative; padding: 140px 6vw; }
+
+  /* ---------- Hero ---------- */
+  .hero { min-height: 100vh; display: grid; place-items: center; padding-top: 120px; padding-bottom: 120px; }
+  .hero .stage { position: relative; width: min(560px, 74vw); aspect-ratio: 1; }
+  .duo {
+    position: relative; background: var(--blue); overflow: hidden;
+  }
+  .duo img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: grayscale(1) contrast(1.25) brightness(.95);
+    mix-blend-mode: multiply;
+  }
+  .hero .duo { position: absolute; inset: 0; }
+  .hero .copy {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 96vw; text-align: center; text-transform: uppercase; pointer-events: none;
+  }
+  .hero .hello { font-size: clamp(40px, 7.5vw, 100px); line-height: 1; letter-spacing: -.01em; }
+  .hero h1 {
+    font-size: clamp(64px, 13vw, 180px); font-weight: 400; line-height: 1.05; letter-spacing: -.02em;
+    margin: 18px 0 30px;
+  }
+  .hero .tag { font-size: clamp(22px, 3vw, 38px); line-height: 1.3; }
+  .badge {
+    position: absolute; top: -78px; right: -6%; z-index: 3;
+    border: 2px solid #fff; border-radius: 50%; padding: 14px 40px;
+    font-size: 44px; line-height: 1; transform: rotate(-9deg); background: var(--black);
+    font-family: var(--sans);
+  }
+
+  /* ---------- Equation ---------- */
+  .equation {
+    display: flex; align-items: center; justify-content: center; gap: 5vw; flex-wrap: wrap;
+    text-transform: uppercase; text-align: center; padding-top: 60px;
+  }
+  .circle, .box {
+    border: 1px solid #fff; display: grid; place-items: center; font-size: 22px; line-height: 1.25;
+  }
+  .circle { width: 220px; height: 220px; border-radius: 50%; }
+  .box { width: 220px; height: 160px; padding: 16px; }
+  .op { font-family: var(--pixel); font-size: 60px; }
+
+  /* ---------- Two column text ---------- */
+  .cols { columns: 2; column-gap: 64px; max-width: 980px; margin: 0 auto; font-size: 26px; line-height: 1.38; }
+  .cols p { margin-bottom: 30px; break-inside: avoid; }
+  .cols em { font-style: italic; }
+  .cols .warn {
+    border: 1px solid #fff; padding: 22px 26px; font-size: 20px; line-height: 1.5;
+  }
+  .cols .warn b { font-family: var(--pixel); font-weight: 400; display: block; margin-bottom: 8px; color: #8f87ff; }
+
+  /* ---------- Headings ---------- */
+  .h2 {
+    text-align: center; text-transform: uppercase; font-weight: 400;
+    font-size: clamp(36px, 5.4vw, 64px); line-height: 1.1; margin-bottom: 80px;
+  }
+
+  /* ---------- Bubbles ---------- */
+  .bubbles { position: relative; width: 980px; height: 620px; left: 50%; translate: -50% 0; transform-origin: top center; }
+  @media (min-width: 761px) and (max-width: 1100px) { .bubbles { scale: .74; margin-bottom: -160px; } }
+  .bubble {
+    position: absolute; border-radius: 50%; background: var(--blue);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px;
+    font-family: Arial, Helvetica, sans-serif; text-transform: uppercase; line-height: 1.2;
+    transition: transform .35s cubic-bezier(.3,1.6,.5,1);
+    animation: float 6s ease-in-out infinite;
+  }
+  .bubble:hover { transform: scale(1.12); z-index: 2; }
+  .bubble small { display: block; font-size: .72em; opacity: .8; margin-top: 4px; text-transform: none; }
+  @keyframes float { 50% { translate: 0 -10px; } }
+
+  /* ---------- Compare ---------- */
+  .compare { max-width: 980px; margin: 0 auto; border-top: 1px solid #fff; }
+  .compare .row {
+    display: grid; grid-template-columns: 1fr 1.3fr 1.8fr; gap: 24px;
+    border-bottom: 1px solid #fff; padding: 22px 0; align-items: baseline;
+  }
+  .compare .k { text-transform: uppercase; font-size: 24px; }
+  .compare .old { font-family: var(--pixel); font-size: 16px; color: #8a8a8a; text-decoration: line-through; }
+  .compare .new { font-size: 22px; }
+  .compare .new small { display: block; font-family: var(--pixel); font-size: 14px; color: #8f87ff; margin-top: 4px; }
+  .compare .head { font-family: var(--pixel); font-size: 14px; color: #8a8a8a; padding: 14px 0; }
+
+  /* ---------- Ingredients ---------- */
+  .ing { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .ing h3 { font-weight: 400; font-size: 40px; text-transform: uppercase; margin-bottom: 18px; }
+  .ing h3 .px { font-size: 18px; color: #8f87ff; display: block; }
+  .ing li {
+    list-style: none; display: flex; justify-content: space-between; gap: 16px;
+    border-bottom: 1px solid #333; padding: 12px 0; font-size: 21px;
+  }
+  .ing li span:last-child { font-family: var(--pixel); font-size: 16px; white-space: nowrap; }
+
+  /* ---------- Steps ---------- */
+  .steps { max-width: 980px; margin: 0 auto; }
+  .step {
+    display: grid; grid-template-columns: 180px 1fr; gap: 36px; align-items: start;
+    padding: 44px 0; border-top: 1px solid #fff;
+  }
+  .step:last-child { border-bottom: 1px solid #fff; }
+  .step .n { font-family: var(--pixel); font-size: 96px; line-height: .9; color: var(--blue); -webkit-text-stroke: 1px #6b62ff; }
+  .step h3 { font-weight: 400; font-size: 36px; text-transform: uppercase; line-height: 1.1; }
+  .step h3 .t {
+    display: inline-block; vertical-align: middle; margin-left: 12px;
+    font-family: var(--pixel); font-size: 14px; border: 1px solid #fff; border-radius: 999px; padding: 4px 12px;
+  }
+  .step p { margin-top: 12px; color: #cfcfcf; }
+  .step:hover .n { color: #fff; -webkit-text-stroke: 0; }
+
+  /* ---------- Finish ---------- */
+  .finish { display: grid; place-items: center; }
+  .finish .duo { width: min(620px, 82vw); aspect-ratio: 1; }
+  .finish .label {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 100vw; text-align: center; text-transform: uppercase;
+    font-size: clamp(48px, 9vw, 130px); line-height: 1; pointer-events: none;
+  }
+  .finish .label small { display: block; font-size: clamp(20px, 2.6vw, 34px); margin-top: 22px; }
+
+  /* ---------- Tips ---------- */
+  .tips { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid #fff; border-left: 1px solid #fff; }
+  .tip { border-right: 1px solid #fff; border-bottom: 1px solid #fff; padding: 36px; }
+  .tip .px { font-size: 14px; color: #8f87ff; }
+  .tip h3 { font-weight: 400; font-size: 30px; line-height: 1.15; margin: 10px 0 12px; }
+  .tip p { color: #cfcfcf; font-size: 19px; }
+  .tip.hot { background: var(--blue); grid-column: span 2; }
+  .tip.hot .px, .tip.hot p { color: #fff; }
+
+  /* ---------- Outro ---------- */
+  .outro { min-height: 90vh; display: grid; place-items: center; text-align: center; text-transform: uppercase; }
+  .outro .big { font-size: clamp(72px, 15vw, 210px); line-height: .95; letter-spacing: -.02em; }
+  .outro .btn {
+    display: inline-block; margin-top: 56px; background: var(--blue); color: #fff;
+    font-size: 26px; padding: 20px 46px; border-radius: 999px; transition: transform .2s;
+  }
+  .outro .btn:hover { transform: rotate(-4deg) scale(1.06); font-family: var(--pixel); }
+  .credit { font-family: var(--pixel); font-size: 12px; color: #777; text-align: center; padding: 0 6vw 60px; line-height: 1.8; }
+  .credit a { text-decoration: underline; }
+
+  /* ---------- Reveal ---------- */
+  .rv { opacity: 0; transform: translateY(30px); transition: opacity .8s, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker .track, .bubble { animation: none; }
+    .rv { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 760px) {
+    body { font-size: 18px; }
+    .nav { right: 18px; font-size: 18px; }
+    section { padding: 100px 22px; }
+    .cols { columns: 1; font-size: 21px; }
+    .badge { font-size: 28px; padding: 10px 26px; top: -56px; right: -4%; }
+    .circle { width: 160px; height: 160px; font-size: 17px; }
+    .box { width: 170px; height: 130px; font-size: 17px; }
+    .bubbles { width: auto; left: 0; translate: none; height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .bubble { position: static; width: 150px !important; height: 150px !important; font-size: 15px !important; }
+    .compare .row { grid-template-columns: 1fr 1fr; }
+    .compare .k { grid-column: span 2; }
+    .compare .head .k { display: none; }
+    .ing { grid-template-columns: 1fr; gap: 40px; }
+    .step { grid-template-columns: 1fr; gap: 10px; }
+    .step .n { font-size: 64px; }
+    .tips { grid-template-columns: 1fr; }
+    .tip.hot { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker top" aria-hidden="true"><div class="track" id="tickTop"></div></div>
+<div class="ticker bottom" aria-hidden="true"><div class="track" id="tickBottom"></div></div>
+
+<nav class="nav" aria-label="레시피 메뉴">
+  <a href="#top">Home</a>
+  <a href="#ingredients">재료</a>
+  <a href="#steps">만들기</a>
+  <a href="#tips">팁</a>
+</nav>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="stage">
+      <span class="badge">25분</span>
+      <div class="duo"><img src="images/recipes/떡볶이.jpg" alt="양파와 고추, 깨를 올린 빨간 떡볶이"></div>
+      <div class="copy">
+        <p class="hello">Say hello to</p>
+        <h1>tt<span class="px">EO</span>K_B<span class="px">O</span>KKI</h1>
+        <p class="tag">다이어트 · 신장 건강 버전<br>부담은 <span class="px">절반</span>인 떡볶이</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EQUATION -->
+  <section class="equation rv" aria-label="떡 구성">
+    <div class="circle">쌀떡<br>150g</div>
+    <span class="op">+</span>
+    <div class="box">곤약떡<br>150g</div>
+    <span class="op">=</span>
+    <div class="box">2인분<br>열량은 가볍게</div>
+  </section>
+
+  <!-- INTRO -->
+  <section>
+    <div class="cols rv">
+      <p>안녕, 나는 떡볶이야. 늘 맛있다는 말을 듣지만, 그만큼 <em>너무 달고 너무 짜다</em>는 말도 들어 왔어.</p>
+      <p>그래서 이번엔 나를 조금 고쳐 봤어. 떡 절반은 곤약떡으로, 어묵은 한 장만 데쳐서, 고추장은 반으로 줄이고 설탕 대신 알룰로스를 넣었지.</p>
+      <p>분량은 2인분, 조리는 25분이면 끝나. 떡 불리는 10분은 따로야. 난이도는 별 하나. 정말 쉬워.</p>
+      <p>간단한 아이디어인데, 맛은 생각보다 훨씬 그대로야.</p>
+      <p class="warn"><b>⚠ 잠깐!</b>어묵은 가공식품이라 나트륨과 인(첨가물)이 많아요. 신장 질환이 있다면 어묵을 더 줄이거나 빼고, 먹어도 되는 양은 담당 의사나 영양사와 상의하세요.</p>
+    </div>
+  </section>
+
+  <!-- BUBBLES -->
+  <section>
+    <h2 class="h2 rv">이번에 바꾼 것들</h2>
+    <div class="bubbles rv" aria-label="바꾼 점">
+      <div class="bubble" style="left:0;top:150px;width:250px;height:250px;font-size:20px;animation-delay:-1s">곤약떡 반<small>쌀떡 150 + 곤약 150</small></div>
+      <div class="bubble" style="left:225px;top:60px;width:170px;height:170px;font-size:17px;animation-delay:-3s">어묵 1장<small>데쳐서 쓰기</small></div>
+      <div class="bubble" style="left:270px;top:260px;width:130px;height:130px;font-size:13px;animation-delay:-2s">다시마<br>빼기<small>칼륨↓</small></div>
+      <div class="bubble" style="left:410px;top:90px;width:160px;height:160px;font-size:17px;animation-delay:-4s">고추장<br>½</div>
+      <div class="bubble" style="left:400px;top:265px;width:150px;height:150px;font-size:15px;animation-delay:-.5s">노른자<br>반만<small>인↓</small></div>
+      <div class="bubble" style="left:580px;top:150px;width:250px;height:250px;font-size:22px;animation-delay:-2.5s">알룰로스<small>설탕·물엿 대신</small></div>
+      <div class="bubble" style="left:160px;top:420px;width:180px;height:180px;font-size:17px;animation-delay:-3.5s">양배추<br>양파 듬뿍<small>양 늘리기</small></div>
+      <div class="bubble" style="left:820px;top:40px;width:140px;height:140px;font-size:14px;animation-delay:-1.5s">채소<br>육수</div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section>
+    <h2 class="h2 rv">기존 vs 나만의 레시피</h2>
+    <div class="compare rv">
+      <div class="row head"><span class="k">항목</span><span>BEFORE</span><span>AFTER</span></div>
+      <div class="row"><span class="k">떡</span><span class="old">밀떡·쌀떡 400g</span><span class="new">쌀떡 150g + 곤약떡 150g</span></div>
+      <div class="row"><span class="k">어묵</span><span class="old">2~3장</span><span class="new">1장<small>끓는 물에 데쳐 쓰기</small></span></div>
+      <div class="row"><span class="k">육수</span><span class="old">멸치·다시마 육수</span><span class="new">양파·대파 우린 물<small>다시마는 칼륨이 많아 빼기</small></span></div>
+      <div class="row"><span class="k">고추장</span><span class="old">3큰술</span><span class="new">1.5큰술</span></div>
+      <div class="row"><span class="k">설탕·물엿</span><span class="old">2큰술 + 1큰술</span><span class="new">알룰로스 1.5큰술</span></div>
+      <div class="row"><span class="k">삶은 달걀</span><span class="old">2개</span><span class="new">1개<small>노른자는 반만, 인 줄이기</small></span></div>
+      <div class="row"><span class="k">양 늘리기</span><span class="old">—</span><span class="new">양배추, 양파 넉넉히</span></div>
+    </div>
+  </section>
+
+  <!-- INGREDIENTS -->
+  <section id="ingredients">
+    <h2 class="h2 rv">준비물</h2>
+    <div class="ing">
+      <div class="rv">
+        <h3><span class="px">01 /</span>주재료</h3>
+        <ul>
+          <li><span>쌀떡볶이 떡</span><span>150g</span></li>
+          <li><span>곤약떡 (또는 떡 모양 곤약)</span><span>150g</span></li>
+          <li><span>사각 어묵</span><span>1장</span></li>
+          <li><span>양배추</span><span>3장</span></li>
+          <li><span>양파</span><span>1/2개</span></li>
+          <li><span>대파</span><span>1대</span></li>
+          <li><span>삶은 달걀</span><span>1개</span></li>
+          <li><span>물</span><span>400ml</span></li>
+        </ul>
+      </div>
+      <div class="rv">
+        <h3><span class="px">02 /</span>양념장</h3>
+        <ul>
+          <li><span>고추장</span><span>1.5큰술</span></li>
+          <li><span>고춧가루</span><span>1큰술</span></li>
+          <li><span>일반 간장</span><span>1/2큰술</span></li>
+          <li><span>다진 마늘</span><span>1큰술</span></li>
+          <li><span>알룰로스 (또는 에리스리톨)</span><span>1.5큰술</span></li>
+          <li><span>후춧가루</span><span>약간</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section id="steps">
+    <h2 class="h2 rv">만드는 법</h2>
+    <div class="steps">
+      <div class="step rv"><span class="n">01</span><div><h3>떡 불리기<span class="t">10분</span></h3><p>쌀떡이 딱딱하면 찬물에 10분 담가 둔다. 곤약떡은 끓는 물에 2분 데쳐 냄새를 뺀다.</p></div></div>
+      <div class="step rv"><span class="n">02</span><div><h3>어묵 데치기<span class="t">1분</span></h3><p>어묵은 한입 크기로 썰어 끓는 물에 1분 데친 뒤 물을 버린다. 기름과 나트륨이 함께 빠진다.</p></div></div>
+      <div class="step rv"><span class="n">03</span><div><h3>채소 육수 내기<span class="t">5분</span></h3><p>냄비에 물 400ml, 양파 절반 분량, 대파 흰 부분을 넣고 5분 끓여 단맛을 우린다.</p></div></div>
+      <div class="step rv"><span class="n">04</span><div><h3>양념장 넣기<span class="t">한소끔</span></h3><p>양념장 재료를 모두 섞어 육수에 풀고 한소끔 끓인다.</p></div></div>
+      <div class="step rv"><span class="n">05</span><div><h3>떡·채소 넣기<span class="t">7~8분</span></h3><p>쌀떡, 곤약떡, 어묵, 양배추, 남은 양파를 넣고 중불에서 저어 가며 7~8분 졸인다.</p></div></div>
+      <div class="step rv"><span class="n">06</span><div><h3>마무리<span class="t">1분</span></h3><p>대파 초록 부분과 반으로 가른 삶은 달걀을 올리고 1분 더 끓인다. 국물은 자작하게 남긴다.</p></div></div>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section class="finish">
+    <div class="duo rv"><img src="images/recipes/떡볶이-완성.jpg" alt="삶은 달걀과 대파를 올린 완성 떡볶이" loading="lazy"></div>
+    <p class="label">D<span class="px">O</span>NE_<small>국물은 자작하게</small></p>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips">
+    <h2 class="h2 rv">먹는 법 &amp; 팁</h2>
+    <div class="tips rv">
+      <div class="tip hot"><span class="px">RULE #1</span><h3>국물은 남기세요.</h3><p>떡볶이 양념 국물에 나트륨이 대부분 들어 있어요. 떡과 채소만 건져 먹어요.</p></div>
+      <div class="tip"><span class="px">WARNING</span><h3>저염 간장·저염 소금 금지</h3><p>짠맛을 염화칼륨으로 내는 제품이 많아서 신장이 약한 사람에게는 오히려 위험할 수 있어요.</p></div>
+      <div class="tip"><span class="px">FLAVOR</span><h3>싱거우면 채소로</h3><p>고춧가루, 마늘, 양파·양배추의 단맛으로 보충해요.</p></div>
+      <div class="tip"><span class="px">RICE CAKE</span><h3>밀떡보다 쌀떡</h3><p>쌀떡은 칼륨과 인이 적은 편이에요. 다만 탄수화물이 많으니 다이어트 중이라면 곤약떡 비율을 더 늘려요.</p></div>
+      <div class="tip"><span class="px">NO-NO</span><h3>라면 사리 · 치즈 · 튀김</h3><p>나트륨과 인이 크게 늘어나니 넣지 않아요.</p></div>
+    </div>
+  </section>
+
+  <!-- OUTRO -->
+  <section class="outro">
+    <div class="rv">
+      <p class="big">Cooking<br><span class="px">NOW</span></p>
+      <a class="btn" href="#steps">만들러 가기</a>
+    </div>
+  </section>
+
+  <p class="credit">
+    신장 질환이 있다면 병기와 투석 여부에 따라 제한량이 다르니 담당 의사나 영양사와 상의하세요.<br>
+    PHOTOS: WIKIMEDIA COMMONS — <a href="https://commons.wikimedia.org/wiki/File:Korean_rice_cake_(tteokbokki).jpg">Korean rice cake (tteokbokki).jpg</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Garaetteok_Tteokbokki.jpg">Garaetteok Tteokbokki.jpg</a> (CC0)
+  </p>
+</main>
+
+<script>
+  // tickers
+  const msgTop = "곤약떡 반! 쌀떡 반! ★ 다이어트 떡볶이 NOW COOKING! ★ ";
+  const msgBottom = "국물은 남기세요! ★ 어묵은 데쳐서! ★ ";
+  const fill = (el, msg) => {
+    const chunk = Array(10).fill(`<span>${msg}</span>`).join('');
+    el.innerHTML = chunk + chunk; // duplicated for seamless loop
+  };
+  fill(document.getElementById('tickTop'), msgTop);
+  fill(document.getElementById('tickBottom'), msgBottom);
+
+  // reveal on scroll
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
