@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국기 카드 놀이</title>
-<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -73,6 +73,16 @@ h1 svg{width:1em;height:1em;flex:none}
 .stars svg{width:26px;height:26px}
 .msg{min-height:1.6em;font-size:clamp(20px,3vw,26px);margin:14px 0 0;text-align:center}
 .done{text-align:center;padding:30px 10px}
+.tq{text-align:center;margin:4px 0 16px}
+.twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,32px);max-width:960px;margin:0 auto}
+.twin{width:100%;cursor:pointer;border-radius:28px}.twin:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.twin .face{min-height:clamp(200px,34vh,320px);padding:16px}
+.twin .fbox{flex:none;height:clamp(120px,26vh,240px)}
+.twin .dot{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:19px}
+.twin .tn{min-height:1.4em;font-size:clamp(18px,3vw,24px)}
+.twin.ok .face{background:#e8fff4}.twin.no{opacity:.55}.twin.no .face{background:#ffeef1}
+.twin.dis{cursor:default}
+@media(max-width:600px){.twins{grid-template-columns:minmax(0,1fr);gap:14px}.twin .face{min-height:0;padding:12px}.twin .fbox{height:150px}}
 .gold-c{--c:#f5b301;background-color:#f5b301;background-image:radial-gradient(circle,rgba(255,255,255,.75) 3.5px,transparent 4.5px),linear-gradient(135deg,#ffd54a,#ff9f43 50%,#ff6f91)}
 .ribbon{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#d13a63;color:#fff;border-radius:999px;padding:3px 16px;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.2);white-space:nowrap;z-index:1}
 .hcard .city{flex:none;height:clamp(200px,40vh,360px)}.hcard .face{padding-top:22px}
@@ -132,6 +142,7 @@ h1 svg{width:1em;height:1em;flex:none}
   <nav class="tabs" aria-label="놀이 고르기">
    <button class="tab" data-m="quiz" aria-pressed="true">국기 퀴즈</button>
    <button class="tab" data-m="match" aria-pressed="false">짝 맞추기</button>
+   <button class="tab" data-m="twin" aria-pressed="false">헷갈리는 국기</button>
    <button class="tab" data-m="deck" aria-pressed="false">카드 구경</button>
    <button class="tab sound" id="snd" aria-pressed="true" aria-label="소리 켜기/끄기"></button>
   </nav>
@@ -274,6 +285,60 @@ function flip(i){if(M.lock||M.open.includes(i)||M.got.has(M.cards[i].j))return;c
 
 /* 카드 구경 */
 const flipped=new Set();
+
+/* 헷갈리는 국기: 색은 비슷한데 배치가 다른 두 국기 중 맞는 쪽 고르기 */
+const EX={be:["벨기에",450/390],ci:["코트디부아르",1.5],is:["아이슬란드",25/18],cr:["코스타리카",5/3],lr:["라이베리아",209/110],
+ hu:["헝가리",2],cz:["체코",1.5],ne:["니제르",7/6],at:["오스트리아",1.5],tn:["튀니지",1.5]};
+const fx=k=>{const c=C.find(x=>x.k===k);return c?{k,n:c.n,r:c.r}:{k,n:EX[k][0],r:EX[k][1]}};
+const TW=[
+ ["id","pl","인도네시아는 빨강이 위, 폴란드는 하양이 위예요."],
+ ["fr","nl","프랑스는 세로 줄(파랑·하양·빨강), 네덜란드는 가로 줄(빨강·하양·파랑)이에요."],
+ ["ru","nl","러시아는 하양이 맨 위, 네덜란드는 빨강이 맨 위예요."],
+ ["it","hu","이탈리아는 세로 줄, 헝가리는 가로 줄이에요."],
+ ["it","mx","멕시코는 가운데에 독수리 그림이 있어요."],
+ ["it","ie","이탈리아는 오른쪽이 빨강, 아일랜드는 오른쪽이 주황이에요."],
+ ["ie","ci","아일랜드는 왼쪽이 초록, 코트디부아르는 왼쪽이 주황이에요."],
+ ["de","be","독일은 가로 줄(검정·빨강·노랑), 벨기에는 세로 줄(검정·노랑·빨강)이에요."],
+ ["no","is","노르웨이는 빨간 바탕에 파란 십자, 아이슬란드는 파란 바탕에 빨간 십자예요."],
+ ["dk","ch","덴마크는 길쭉한 네모에 십자가 왼쪽으로, 스위스는 정사각형 한가운데에 십자가 있어요."],
+ ["fi","gr","핀란드는 하얀 바탕에 파란 십자, 그리스는 파랑·하양 줄무늬예요."],
+ ["au","nz","오스트레일리아는 하얀 별, 뉴질랜드는 빨간 별 4개예요."],
+ ["th","cr","태국은 가운데가 파랑, 코스타리카는 가운데가 빨강이에요."],
+ ["us","lr","미국은 작은 별이 50개, 라이베리아는 큰 별이 1개예요."],
+ ["cl","cz","칠레는 파란 네모 안에 하얀 별, 체코는 왼쪽에 파란 세모가 있어요."],
+ ["in","ne","인도는 가운데 파란 바퀴, 니제르는 가운데 주황 동그라미예요."],
+ ["at","pe","오스트리아는 가로 줄, 페루는 세로 줄이에요."],
+ ["ca","pe","캐나다는 가운데 빨간 단풍잎, 페루는 가운데 문장(그림)이 있어요."],
+ ["vn","cn","베트남은 가운데 큰 별 1개, 중국은 왼쪽 위에 별 5개예요."],
+ ["tr","tn","튀르키예는 초승달과 별이 왼쪽에, 튀니지는 가운데 하얀 동그라미 안에 있어요."],
+ ["sg","id","싱가포르는 왼쪽 위에 초승달과 별 5개가 있어요."]];
+let T;
+function newTwin(){T={list:shuf(TW).slice(0,10).map(([a,b,tip])=>{const ans=Math.random()<.5?a:b;return{ans,pair:shuf([a,b]),tip}}),i:0,stars:[],tries:0,lock:false};drawTwin()}
+function drawTwin(){
+ if(T.i>=T.list.length){const n=T.stars.filter(Boolean).length;
+  app.innerHTML=`<div class="done"><div class="card" style="--c:var(--sky);max-width:560px;margin:0 auto"><div class="face">
+   <div class="qtxt">${n===T.list.length?'눈이 반짝반짝! 국기 탐정이에요!':'참 잘 찾았어요!'}</div>
+   <div class="score">${n} / ${T.list.length}</div><div class="row">${T.stars.map(s=>starSvg(s)).join('')}</div>
+   <button class="big" id="again">한 번 더 하기</button></div></div></div>`;
+  say(n===T.list.length?'국기 탐정이에요! 최고예요':`참 잘 찾았어요! 별을 ${n}개 모았어요`);party();return}
+ const q=T.list[T.i],a=fx(q.ans);T.tries=0;T.lock=false;
+ app.innerHTML=`<p class="hint" style="margin-top:20px">색깔이 비슷해서 헷갈리는 국기들이에요. 줄의 방향, 색의 순서, 별과 무늬를 잘 보세요!</p>
+ <div class="steps"><span class="stp now">${T.i+1} / ${T.list.length}번째 문제</span></div>
+ <div class="tq qtxt"><b style="font-weight:400;color:#d13a63">${a.n}</b> 국기는 어느 쪽일까요?</div>
+ <div class="twins">${q.pair.map((k,i)=>{const f=fx(k);return`<div class="twin" role="button" tabindex="0" data-t="${i}" aria-label="${i+1}번 국기"><div class="card" style="--c:${COL[(T.i+i*3)%6]}"><div class="face">
+  <span class="dot">${i+1}</span><div class="fbox"><img src="flags/${k}.svg" alt="${i+1}번 국기" style="--r:${f.r}" draggable="false"></div><div class="tn"></div></div></div></div>`}).join('')}</div>
+ <p class="msg" id="msg" aria-live="polite">맞는 국기 카드를 눌러 보세요!</p>
+ <div class="bar" id="tnext"></div>
+ <div class="bar"><span class="lab">모은 별</span><div class="stars" style="margin:0">${T.list.map((_,i)=>starSvg(T.stars[i]===true)).join('')}</div></div>`;
+ say(`${a.n} 국기는 어느 쪽일까요?`);
+}
+function tpick(i,btn){if(T.lock||btn.classList.contains('dis'))return;const q=T.list[T.i],k=q.pair[i],m=document.getElementById('msg');
+ if(k===q.ans){T.lock=true;T.stars[T.i]=T.tries===0;btn.classList.add('ok','pop');beep(true);
+  document.querySelectorAll('.twin').forEach((b,j)=>{b.querySelector('.tn').textContent=fx(q.pair[j]).n;b.classList.add('dis');b.setAttribute('aria-disabled','true')});
+  const t=`딩동댕! ${q.tip}`;m.textContent=t;say(t);if(T.tries===0)party();
+  document.getElementById('tnext').innerHTML=`<button class="big" id="tgo" style="margin:0 auto">${T.i+1<T.list.length?'다음 카드':'결과 보기'}</button>`;document.getElementById('tgo').focus()}
+ else{T.tries++;btn.classList.add('no','shake','dis');btn.setAttribute('aria-disabled','true');beep(false);btn.querySelector('.tn').textContent=fx(k).n;
+  const t=`그건 ${fx(k).n} 국기예요. 다시 골라 볼까요?`;m.textContent=t;say(t)}}
 function drawDeck(){
  app.innerHTML=`<div class="bar">${regBar()}</div><p class="hint">카드를 누르면 뒤집혀요. 나라 이름과 수도를 소리 내어 읽어 줘요.</p>
  <div class="deck">${pool().map((x,i)=>`<button class="mc ${flipped.has(x.k)?'up':''}" data-k="${x.k}" aria-label="${x.n} 카드">
@@ -283,21 +348,24 @@ function drawDeck(){
 }
 
 function render(){H=null;document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
- if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else drawDeck()}
+ if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else if(S.mode==='twin')newTwin();else drawDeck()}
 
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[role=button]');if(!t)return;
  if(t.dataset.m){S.mode=t.dataset.m;save();render();return}
  if(t===sndB){S.sound=!S.sound;if(!S.sound)try{speechSynthesis.cancel()}catch(e){};save();drawSnd();return}
  if(t.dataset.reg){S.reg=t.dataset.reg;save();render();return}
  if(t.dataset.pairs){S.pairs=+t.dataset.pairs;save();newMatch();return}
  if(t.id==='again'){H=null;render();return}
  if(t.id==='hidden'){startHidden();return}
+ if(t.id==='tgo'){T.i++;drawTwin();return}
+ if(t.dataset.t!==undefined)return tpick(+t.dataset.t,t);
  if(t.dataset.h!==undefined)return hpick(+t.dataset.h,t);
  if(t.classList.contains('opt')&&t.dataset.i!==undefined)return pick(+t.dataset.i,t);
  if(t.dataset.c!==undefined)return flip(+t.dataset.c);
  if(t.dataset.k){const k=t.dataset.k,x=C.find(y=>y.k===k);if(flipped.has(k))flipped.delete(k);else{flipped.add(k);say(`${x.n}, 수도는 ${x.c}`+(LM[k]?`. ${LM[k][0]}, ${LM[k][1]}`:''))}t.classList.toggle('up')}
 });
-document.addEventListener('keydown',e=>{if(S.mode==='quiz'&&/^[1-3]$/.test(e.key)){const hb=document.querySelector(`.opt[data-h="${e.key-1}"]`);if(hb){if(!hb.disabled)hpick(e.key-1,hb);return}const b=document.querySelector(`.opt[data-i="${e.key-1}"]`);if(b&&!b.disabled)pick(e.key-1,b)}});
+document.addEventListener('keydown',e=>{if(S.mode==='twin'&&/^[12]$/.test(e.key)){const b=document.querySelector(`.twin[data-t="${e.key-1}"]`);if(b)tpick(e.key-1,b);return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('twin')){e.preventDefault();tpick(+e.target.dataset.t,e.target);return}if(S.mode==='quiz'&&/^[1-3]$/.test(e.key)){const hb=document.querySelector(`.opt[data-h="${e.key-1}"]`);if(hb){if(!hb.disabled)hpick(e.key-1,hb);return}const b=document.querySelector(`.opt[data-i="${e.key-1}"]`);if(b&&!b.disabled)pick(e.key-1,b)}});
 document.getElementById('cr').innerHTML=CR.map(([k,lm,a,l,u])=>`<li>${esc(C.find(x=>x.k===k).c)} · ${esc(lm)} — ${esc(a||'작자 미상')}, ${esc(l)} · <a href="${esc(u)}" target="_blank" rel="noopener">원본</a></li>`).join('');
 drawSnd();render();
 }
