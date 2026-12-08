@@ -43,6 +43,13 @@ button:disabled { opacity: .45; cursor: default; }
 .bubble.assistant::before { content: "🐻 토리  "; font-weight: 700; font-size: .9rem; display: block; }
 .bubble.user { background: var(--kid); align-self: flex-end; border-bottom-right-radius: 4px; }
 .bubble.typing { color: var(--muted); }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.choices button { display: flex; gap: 10px; align-items: center; text-align: left; background: #fff; border: 2px solid #eadccd; font-size: 1.05rem; }
+.choices button b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-2); color: #fff; }
+.choices button.pick { border-color: var(--accent); background: var(--kid); }
+.choices button:disabled { opacity: 1; cursor: default; }
+.choices button:disabled:not(.pick) { opacity: .45; }
+.choices .tip { margin: 2px 0 0; font-size: .85rem; color: var(--muted); }
 .composer { display: flex; gap: 8px; align-items: center; }
 .composer input { flex: 1; font: inherit; font-size: 1.1rem; padding: 14px 16px; border-radius: 26px; border: 2px solid #eadccd; outline: none; }
 #mic.listening { background: #ff5b5b; color: #fff; animation: pulse 1s infinite; }

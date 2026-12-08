@@ -54,10 +54,10 @@ $("#start").onclick = () => {
   $("#messages").innerHTML = "";
   $("#make-book").disabled = true;
   show("chat");
-  const hello = "안녕! 나는 이야기 친구 토리야 🐻 우리 같이 동화를 만들어 볼까? 주인공은 누구로 할까? 동물? 공주? 로봇?";
-  addBubble("assistant", hello);
+  const hello = "안녕! 나는 이야기 친구 토리야 🐻 우리 같이 동화를 만들어 볼까?\n주인공은 누구로 할까?\nA. 깡충깡충 토끼\nB. 쿵쾅쿵쾅 아기 공룡\nC. 반짝반짝 꼬마 로봇";
+  const spoken = showTori(addBubble("assistant", ""), hello);
   state.messages.push({ role: "assistant", content: hello });
-  speakIfOn(hello);
+  speakIfOn(spoken);
   $("#input").focus();
 };
 
@@ -71,10 +71,57 @@ function addBubble(role, text) {
   return div;
 }
 
-async function sendMessage(text) {
+// 토리 말에서 "A. 보기" 줄을 골라내 세로 버튼으로 보여 준다
+function parseReply(text) {
+  const opts = [], body = [];
+  for (const line of String(text).split("\n")) {
+    const m = line.match(/^\s*([A-Da-d])\s*[.)．:]\s*(.+)$/);
+    if (m) opts.push({ k: m[1].toUpperCase(), t: m[2].trim() });
+    else if (line.trim()) body.push(line.trim());
+  }
+  return { body: body.join("\n"), opts };
+}
+function lockChoices() {
+  document.querySelectorAll(".choices button").forEach((b) => (b.disabled = true));
+}
+function showTori(el, text) {
+  const { body, opts } = parseReply(text);
+  el.textContent = "";
+  const q = document.createElement("div");
+  q.textContent = body;
+  el.append(q);
+  if (opts.length) {
+    const box = document.createElement("div");
+    box.className = "choices";
+    for (const o of opts) {
+      const b = document.createElement("button");
+      const k = document.createElement("b");
+      k.textContent = o.k;
+      const t = document.createElement("span");
+      t.textContent = o.t;
+      b.append(k, t);
+      b.onclick = () => {
+        lockChoices();
+        b.classList.add("pick");
+        sendMessage(o.t, true);
+      };
+      box.append(b);
+    }
+    const tip = document.createElement("p");
+    tip.className = "tip";
+    tip.textContent = "다른 생각이 있으면 아래에 직접 말해 줘도 돼!";
+    box.append(tip);
+    el.append(box);
+  }
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+  return body + (opts.length ? " " + opts.map((o) => `${o.k}, ${o.t}.`).join(" ") : "");
+}
+
+async function sendMessage(text, picked = false) {
   text = text.trim();
   if (!text) return;
-  $("#input").value = "";
+  if (!picked) $("#input").value = "";
+  lockChoices();
   addBubble("user", text);
   state.messages.push({ role: "user", content: text });
   const typing = addBubble("assistant typing", "생각하는 중…");
@@ -82,9 +129,9 @@ async function sendMessage(text) {
   try {
     const { reply } = await api("/api/chat", { messages: state.messages });
     typing.remove();
-    addBubble("assistant", reply);
+    const spoken = showTori(addBubble("assistant", ""), reply);
     state.messages.push({ role: "assistant", content: reply });
-    speakIfOn(reply);
+    speakIfOn(spoken);
   } catch (e) {
     typing.remove();
     addBubble("assistant", `앗, 문제가 생겼어요: ${e.message}`);

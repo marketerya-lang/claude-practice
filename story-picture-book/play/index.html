@@ -35,6 +35,14 @@ button:disabled{opacity:.45;cursor:default}
 .b.a::before{content:"토리";display:block;font:14px Jua,sans-serif;color:var(--green)}
 .b.u{background:var(--kid);align-self:flex-end;border-bottom-right-radius:6px}
 .b.wait{opacity:.6}
+.ask{white-space:pre-wrap}
+.ch{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ch button{display:flex;gap:10px;align-items:center;text-align:start;background:var(--paper);border:2px solid var(--line);font-family:"Gowun Dodum",sans-serif;font-size:18px;padding:10px 14px}
+.ch button b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font:16px Jua,sans-serif}
+.ch button:not(:disabled):hover{border-color:var(--green)}
+.ch button.pick{border-color:var(--sun);background:var(--kid)}
+.ch button:disabled{opacity:1;cursor:default}.ch button:disabled:not(.pick){opacity:.45}
+.ch .small{margin:2px 0 0}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .row input{flex:1 1 220px;font:inherit;font-size:18px;padding:12px 16px;border-radius:24px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .mic.on{background:#e5484d;color:#fff}
@@ -140,9 +148,12 @@ button:disabled{opacity:.45;cursor:default}
 <script>
 {
 const $ = (s) => document.querySelector(s);
-const HELLO = "안녕! 나는 이야기 친구 곰돌이 토리야. 우리 같이 동화를 만들어 볼까? 주인공은 누구로 할까? 동물? 공주? 로봇?";
+const HELLO = "안녕! 나는 이야기 친구 곰돌이 토리야. 우리 같이 동화를 만들어 볼까?\n주인공은 누구로 할까?\nA. 깡충깡충 토끼\nB. 쿵쾅쿵쾅 아기 공룡\nC. 반짝반짝 꼬마 로봇";
 const TORI = `너는 4~8살 아이와 함께 동화를 만드는 다정한 곰돌이 이야기 친구 "토리"야.
-- 아주 쉬운 한국어로 1~3문장만 말하고, 마지막엔 아이가 고를 수 있는 질문 하나만 해.
+- 아주 쉬운 한국어로 1~3문장만 말하고, 마지막엔 질문을 딱 하나만 해. 질문은 두 가지를 번갈아 섞어 써:
+  (1) 고르는 질문: 질문 문장을 쓰고, 다음 줄부터 한 줄에 하나씩 "A. 보기", "B. 보기", "C. 보기"처럼 2~3개. 보기는 짧고 재미있게(의성어 좋아).
+  (2) 열린 질문: "주인공 이름은 뭐라고 지어 줄까?"처럼 아이가 마음대로 대답하는 질문. 이때는 보기를 쓰지 마.
+  이름 짓기·생김새·기분처럼 아이 상상이 중요한 건 열린 질문으로, 방향을 정할 땐 고르는 질문으로.
 - 아이 아이디어는 무조건 칭찬하고 이야기에 꼭 넣어. 맞춤법은 고치지 마.
 - 순서: 주인공 → 사는 곳 → 친구 → 생긴 문제 → 해결 → 행복한 끝.
 - 무섭거나 폭력적인 쪽으로 가면 혼내지 말고 따뜻하고 재미있는 쪽으로 살짝 돌려.
@@ -175,10 +186,38 @@ function bubble(role, text, extra = "") {
   $("#msgs").append(d); $("#msgs").scrollTop = $("#msgs").scrollHeight;
   return d;
 }
+// 토리 말에서 "A. 보기" 줄을 골라내 세로 버튼으로 보여 준다
+function parseReply(text) {
+  const opts = [], body = [];
+  for (const line of String(text).split("\n")) {
+    const m = line.match(/^\s*([A-Da-d])\s*[.)．:]\s*(.+)$/);
+    if (m) opts.push({ k: m[1].toUpperCase(), t: m[2].trim() }); else if (line.trim()) body.push(line.trim());
+  }
+  return { body: body.join("\n"), opts };
+}
+function lockChoices() { document.querySelectorAll(".ch button").forEach((b) => (b.disabled = true)); }
+function showTori(el, text) {
+  const { body, opts } = parseReply(text);
+  el.textContent = ""; const q = document.createElement("div"); q.className = "ask"; q.textContent = body; el.append(q);
+  if (opts.length) {
+    const box = document.createElement("div"); box.className = "ch"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "골라 보기");
+    for (const o of opts) {
+      const b = document.createElement("button"); const k = document.createElement("b"); k.textContent = o.k;
+      const t = document.createElement("span"); t.textContent = o.t; b.append(k, t);
+      b.onclick = () => { if (b.disabled) return; lockChoices(); b.classList.add("pick"); send(o.t); };
+      box.append(b);
+    }
+    const tip = document.createElement("p"); tip.className = "small"; tip.textContent = "다른 생각이 있으면 아래에 직접 말해 줘도 돼!";
+    box.append(tip); el.append(box);
+  }
+  $("#msgs").scrollTop = $("#msgs").scrollHeight;
+  return body + (opts.length ? " " + opts.map((o) => `${o.k}, ${o.t}.`).join(" ") : "");
+}
+
 function note(t, bad) { $("#note").textContent = t || ""; $("#note").className = "small" + (bad ? " err" : ""); }
 function restart() {
   S.msgs = [{ role: "assistant", content: HELLO }];
-  $("#msgs").innerHTML = ""; bubble("a", HELLO); $("#make").disabled = true; note("");
+  $("#msgs").innerHTML = ""; showTori(bubble("a", ""), HELLO); $("#make").disabled = true; note("");
 }
 
 // 말하기 (읽어 주기)
@@ -197,17 +236,17 @@ async function say(text, opts = {}) {
 function hush() { try { S.tts && S.tts.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} }
 
 // 대화
-async function send() {
-  const text = $("#inp").value.trim();
+async function send(picked) {
+  const text = (typeof picked === "string" ? picked : $("#inp").value).trim();
   if (!text || !S.sample) { if (!S.sample) note("Claude 연결을 기다리는 중이에요. 잠시 후 다시 눌러 주세요."); return; }
-  $("#inp").value = ""; bubble("u", text); S.msgs.push({ role: "user", content: text });
+  if (typeof picked !== "string") $("#inp").value = ""; lockChoices(); bubble("u", text); S.msgs.push({ role: "user", content: text });
   const w = bubble("a", "음… 생각 중이야", "wait"); $("#send").disabled = true; note("");
   const talk = S.msgs.map((m) => `${m.role === "user" ? "아이" : "토리"}: ${m.content}`).join("\n");
   try {
-    const r = await S.sample(`${TORI}\n\n지금까지 대화:\n${talk}\n\n토리가 이어서 할 말만 써. 이름표나 따옴표 없이.`, { modelTier: "quick", cache: false, onText: ({ text }) => { w.classList.remove("wait"); w.textContent = text; } });
+    const r = await S.sample(`${TORI}\n\n지금까지 대화:\n${talk}\n\n토리가 이어서 할 말만 써. 이름표나 따옴표 없이. 보기를 줄 땐 "A. …" 형식으로 한 줄에 하나씩.`, { modelTier: "quick", cache: false, onText: ({ text }) => { w.classList.remove("wait"); w.textContent = text; } });
     const reply = r.text.trim().replace(/^토리\s*[:：]\s*/, "");
-    w.textContent = reply; w.classList.remove("wait"); S.msgs.push({ role: "assistant", content: reply });
-    if ($("#voice").checked) say(reply, { rate: 1 });
+    w.classList.remove("wait"); const spoken = showTori(w, reply); S.msgs.push({ role: "assistant", content: reply });
+    if ($("#voice").checked) say(spoken, { rate: 1 });
   } catch (e) {
     w.remove(); S.msgs.pop(); $("#inp").value = text;
     note(e && e.code === "rate_limited" ? "잠깐 쉬었다가 다시 보내 주세요." : "토리가 대답하지 못했어요. 다시 보내 볼까요?", true);
@@ -326,7 +365,7 @@ async function playAt(i) {
 }
 function closePlayer() { S.play = null; hush(); $("#player").classList.add("hide"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 
-$("#send").onclick = send;
+$("#send").onclick = () => send();
 $("#inp").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) send(); };
 $("#make").onclick = makeBook;
 $("#restart").onclick = restart;
