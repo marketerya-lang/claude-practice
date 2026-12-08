@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국기 카드 놀이</title>
-<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@ h1 svg{width:1em;height:1em;flex:none}
 .qcard{width:100%;max-width:680px;margin:0 auto;min-height:clamp(300px,52vh,460px)}
 .qcard .fbox{min-height:clamp(180px,38vh,340px)}
 .qcard.s2{max-width:520px;min-height:0}.qcard.s2 .fbox{min-height:clamp(120px,22vh,200px)}
-.qtxt{font-size:clamp(20px,3vw,26px)}
+.qtxt{font-size:clamp(20px,3vw,26px);word-break:keep-all;text-wrap:balance}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;width:100%;margin:0 auto}
 .opt{border:0;padding:0;background:none;text-align:inherit;width:100%}
 .opt .face{min-height:84px;flex-direction:row;font-size:clamp(20px,3vw,28px);justify-content:center;padding-inline:14px;gap:10px;word-break:keep-all}
@@ -73,6 +73,12 @@ h1 svg{width:1em;height:1em;flex:none}
 .stars svg{width:26px;height:26px}
 .msg{min-height:1.6em;font-size:clamp(20px,3vw,26px);margin:14px 0 0;text-align:center}
 .done{text-align:center;padding:30px 10px}
+.gold-c{--c:#f5b301;background-color:#f5b301;background-image:radial-gradient(circle,rgba(255,255,255,.75) 3.5px,transparent 4.5px),linear-gradient(135deg,#ffd54a,#ff9f43 50%,#ff6f91)}
+.ribbon{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#d13a63;color:#fff;border-radius:999px;padding:3px 16px;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.2);white-space:nowrap;z-index:1}
+.hcard .city{flex:none;height:clamp(200px,40vh,360px)}.hcard .face{padding-top:22px}
+.big.gold{background:linear-gradient(135deg,#ffc93c,#ff9f43);color:#3b2a1a}
+.stp.gold{background:linear-gradient(135deg,#ffc93c,#ff6f91);color:#fff}
+.unlock{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(20px,3vw,26px);color:#d13a63}.unlock svg{width:32px;height:32px}
 .done .face{padding:30px 16px;gap:14px}
 .done .score{font-size:clamp(40px,8vw,64px);line-height:1;color:#d13a63}
 .done .row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
@@ -109,7 +115,7 @@ h1 svg{width:1em;height:1em;flex:none}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .conf i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
-@media(max-width:700px){.opts .cf{flex-direction:row!important;align-items:center}.opt .cf .city{width:42%;height:76px;flex:none}.opt .cf .city .lm{display:none}.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
+@media(max-width:700px){.hcard .city{height:200px}.opts .cf{flex-direction:row!important;align-items:center}.opt .cf .city{width:42%;height:76px;flex:none}.opt .cf .city .lm{display:none}.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
 </style>
@@ -186,8 +192,10 @@ function drawQuiz(){
   app.innerHTML=bar+`<div class="done"><div class="card" style="--c:var(--grape);max-width:560px;margin:0 auto"><div class="face">
    <div class="qtxt">${n===total?'와, 모두 한 번에 맞혔어요!':'참 잘했어요!'}</div>
    <div class="score">${n} / ${total}</div><div class="row">${Q.stars.map(s=>starSvg(s)).join('')}</div>
+   ${n===total?`<div class="unlock"><svg aria-hidden="true"><use href="#st"/></svg>히든 게임이 열렸어요!</div>
+   <button class="big gold" id="hidden">히든 게임: 건물 이름 맞히기</button>`:`<p class="hint" style="margin:0">20개 별을 모두 모으면 히든 게임이 열려요!</p>`}
    <button class="big" id="again">한 번 더 하기</button></div></div></div>`;
-  say(`참 잘했어요! 별을 ${n}개 모았어요`);party();return}
+  say(n===total?'와! 모두 맞혔어요! 히든 게임이 열렸어요':`참 잘했어요! 별을 ${n}개 모았어요`);party();return}
  const x=Q.list[Q.i],key=Q.step?'c':'n';
  const wrong=shuf(C.filter(y=>y!==x&&y[key]!==x[key])).slice(0,2);
  Q.opts=shuf([x,...wrong]);Q.tries=0;Q.lock=false;
@@ -208,6 +216,37 @@ function pick(i,btn){if(Q.lock)return;const x=Q.list[Q.i],o=Q.opts[i],m=document
   if(Q.tries===0)party();const q=Q;setTimeout(()=>{if(Q!==q||S.mode!=='quiz')return;if(Q.step){Q.i++;Q.step=0}else Q.step=1;drawQuiz()},Q.step?2200:2600)}
  else{Q.tries++;btn.classList.add('no','shake');btn.disabled=true;beep(false);
   m.textContent=`${josa(Q.step?o.c:o.n,'은','는')} 아니에요. 다시 골라 볼까요?`;say('다시 골라 볼까요?')}}
+
+/* 히든 게임: 수도 사진 속 건물 이름 맞히기 */
+let H=null;
+function startHidden(){H={list:shuf(Q.list.filter(x=>LM[x.k])),i:0,stars:[],tries:0,lock:false};drawHidden()}
+function drawHidden(){
+ if(H.i>=H.list.length){const n=H.stars.filter(Boolean).length;
+  app.innerHTML=`<div class="done"><div class="card gold-c" style="max-width:560px;margin:0 auto"><div class="face">
+   <div class="ribbon">히든 게임</div><div class="qtxt">${n===H.list.length?'건물 박사님이에요!':'멋지게 해냈어요!'}</div>
+   <div class="score">${n} / ${H.list.length}</div><div class="row">${H.stars.map(s=>starSvg(s)).join('')}</div>
+   <button class="big" id="again">처음부터 다시 하기</button></div></div></div>`;
+  say(n===H.list.length?'건물 박사님이에요! 최고예요':'멋지게 해냈어요!');party();H=null;return}
+ const x=H.list[H.i],d=LM[x.k];
+ const wrong=shuf(C.filter(y=>y!==x&&LM[y.k]&&LM[y.k][0]!==d[0])).slice(0,2);
+ H.opts=shuf([x,...wrong]);H.tries=0;H.lock=false;
+ app.innerHTML=`<div class="steps"><span class="stp now gold">히든 게임 · 건물 이름 맞히기</span><span class="lab">${H.i+1} / ${H.list.length}번째 카드</span></div>
+ <div class="quiz">
+  <div class="card qcard hcard gold-c"><div class="face">
+   <div class="ribbon">히든 카드</div>${city(x,false)}
+   <div class="qtxt"><b style="font-weight:400;color:#d13a63">${x.c}</b>(${x.n})에 있는 이 ${d[1].replace(/ \(.*\)/,'')}의 이름은 무엇일까요?</div></div></div>
+  <div class="opts">${H.opts.map((o,i)=>`<button class="opt hopt" data-h="${i}"><div class="card" style="--c:${COL[(i+3)%6]}"><div class="face"><span class="dot">${i+1}</span>${LM[o.k][0]}</div></div></button>`).join('')}</div>
+ </div>
+ <p class="msg" id="msg" aria-live="polite">건물 이름 카드를 골라 보세요!</p>
+ <div class="bar"><span class="lab">히든 별</span><div class="stars" style="margin:0">${H.list.map((_,i)=>starSvg(H.stars[i]===true)).join('')}</div></div>`;
+ say(`${x.c}에 있는 이 건물의 이름은 무엇일까요?`);
+}
+function hpick(i,btn){if(!H||H.lock)return;const x=H.list[H.i],o=H.opts[i],m=document.getElementById('msg'),d=LM[x.k];
+ if(o===x){H.lock=true;H.stars[H.i]=H.tries===0;btn.classList.add('ok','pop');beep(true);
+  const t=`딩동댕! ${josa(d[0],'이에요','예요')}. ${x.c}에 있는 ${josa(d[1].replace(/ \(.*\)/,''),'이에요','예요')}.`;m.textContent=t;say(t);
+  if(H.tries===0)party();const h=H;setTimeout(()=>{if(H!==h||S.mode!=='quiz')return;H.i++;drawHidden()},2600)}
+ else{H.tries++;btn.classList.add('no','shake');btn.disabled=true;beep(false);
+  m.textContent=`${josa(LM[o.k][0],'은','는')} 아니에요. ${josa(LM[o.k][0],'은','는')} ${o.c}에 있어요. 다시 골라 볼까요?`;say('다시 골라 볼까요?')}}
 
 /* 짝 맞추기 */
 let M;
@@ -243,7 +282,7 @@ function drawDeck(){
  </div></button>`).join('')}</div>`;
 }
 
-function render(){document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+function render(){H=null;document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else drawDeck()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -251,12 +290,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t===sndB){S.sound=!S.sound;if(!S.sound)try{speechSynthesis.cancel()}catch(e){};save();drawSnd();return}
  if(t.dataset.reg){S.reg=t.dataset.reg;save();render();return}
  if(t.dataset.pairs){S.pairs=+t.dataset.pairs;save();newMatch();return}
- if(t.id==='again'){render();return}
- if(t.classList.contains('opt'))return pick(+t.dataset.i,t);
+ if(t.id==='again'){H=null;render();return}
+ if(t.id==='hidden'){startHidden();return}
+ if(t.dataset.h!==undefined)return hpick(+t.dataset.h,t);
+ if(t.classList.contains('opt')&&t.dataset.i!==undefined)return pick(+t.dataset.i,t);
  if(t.dataset.c!==undefined)return flip(+t.dataset.c);
  if(t.dataset.k){const k=t.dataset.k,x=C.find(y=>y.k===k);if(flipped.has(k))flipped.delete(k);else{flipped.add(k);say(`${x.n}, 수도는 ${x.c}`+(LM[k]?`. ${LM[k][0]}, ${LM[k][1]}`:''))}t.classList.toggle('up')}
 });
-document.addEventListener('keydown',e=>{if(S.mode==='quiz'&&/^[1-3]$/.test(e.key)){const b=document.querySelector(`.opt[data-i="${e.key-1}"]`);if(b&&!b.disabled)pick(e.key-1,b)}});
+document.addEventListener('keydown',e=>{if(S.mode==='quiz'&&/^[1-3]$/.test(e.key)){const hb=document.querySelector(`.opt[data-h="${e.key-1}"]`);if(hb){if(!hb.disabled)hpick(e.key-1,hb);return}const b=document.querySelector(`.opt[data-i="${e.key-1}"]`);if(b&&!b.disabled)pick(e.key-1,b)}});
 document.getElementById('cr').innerHTML=CR.map(([k,lm,a,l,u])=>`<li>${esc(C.find(x=>x.k===k).c)} · ${esc(lm)} — ${esc(a||'작자 미상')}, ${esc(l)} · <a href="${esc(u)}" target="_blank" rel="noopener">원본</a></li>`).join('');
 drawSnd();render();
 }
