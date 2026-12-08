@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국기 카드 놀이</title>
-<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 모은 별로 레벨이 오르고, 놀이별 기록과 날짜별 성장 기록, 자주 헷갈리는 국기를 볼 수 있습니다. 한 대륙의 나라를 모두 맞히면 실제 세계지도에서 그 대륙이 색으로 채워집니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 국기 카드를 끌어 세계지도의 맞는 나라에 놓는 놀이와, 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 모은 별로 레벨이 오르고, 놀이별 기록과 날짜별 성장 기록, 자주 헷갈리는 국기를 볼 수 있습니다. 한 대륙의 나라를 모두 맞히면 실제 세계지도에서 그 대륙이 색으로 채워집니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -73,6 +73,27 @@ h1 svg{width:1em;height:1em;flex:none}
 .stars svg{width:26px;height:26px}
 .msg{min-height:1.6em;font-size:clamp(20px,3vw,26px);margin:14px 0 0;text-align:center}
 .done{text-align:center;padding:30px 10px}
+.geomap .face{padding:8px}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px;min-height:120px}
+.dcard{width:clamp(104px,15vw,150px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;z-index:1}
+.dcard .card{padding:7px;border-radius:20px}.dcard .face{padding:8px;gap:4px;border-radius:14px}.dcard .fbox{height:clamp(52px,7vw,74px);flex:none}
+.dcard .gn{font-size:clamp(14px,1.8vw,17px);line-height:1.2;word-break:keep-all}
+.dcard.drag{z-index:20;cursor:grabbing;filter:drop-shadow(0 12px 14px rgba(0,0,0,.3))}
+.dcard.back{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.dcard.sel .card{box-shadow:0 0 0 5px #d13a63,0 7px 0 rgba(0,0,0,.18)}
+.dcard:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radius:20px}
+.world .caps circle{fill:none;stroke:none}
+.world .pin .pdot{fill:#d13a63;stroke:#fff;stroke-width:.3}
+.world .pin .pole{stroke:#5a3b1a;stroke-linecap:round}
+.world .pin image{filter:drop-shadow(0 .3px .6px rgba(0,0,0,.4))}
+.world .pin .wave{animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{50%{transform:skewY(-6deg) scaleX(.94)}}
+.world .pin.new{animation:plant .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes plant{from{opacity:0;transform:translateY(-14px)}}
+.world .plab rect{fill:rgba(255,255,255,.92);stroke:rgba(0,0,0,.12);stroke-width:.15}
+.world .plab text{text-anchor:middle;fill:#3b2a1a;font-family:Jua,sans-serif}.world .plab .pc{fill:#d13a63}
+.world .land path.hintk{animation:blink 1s ease-in-out 4}
+@keyframes blink{50%{fill:#ffd23f}}
 .mapbox{width:100%;aspect-ratio:1000/521;border-radius:14px;overflow:hidden;background:#cfeaff}
 .world{display:block;width:100%;height:100%}
 .world .sea{fill:#cfeaff}.world .grat{fill:none;stroke:#fff;stroke-width:.4;opacity:.8}.world .rim{fill:none;stroke:#8cc3e6;stroke-width:1.2}
@@ -156,7 +177,7 @@ h1 svg{width:1em;height:1em;flex:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(max-width:700px){.hcard .city{height:200px}.opts .cf{flex-direction:row!important;align-items:center}.opt .cf .city{width:42%;height:76px;flex:none}.opt .cf .city .lm{display:none}.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
 @media(max-width:600px){.days small{font-size:9px}.badge{width:84px;height:84px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
-@media(prefers-reduced-motion:reduce){.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
+@media(prefers-reduced-motion:reduce){.world .pin .wave,.world .pin.new,.world .land path.hintk{animation:none}.world .land path.hintk{fill:#ffd23f}.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
 </style>
 </head>
 <body>
@@ -172,6 +193,7 @@ h1 svg{width:1em;height:1em;flex:none}
    <button class="tab" data-m="quiz" aria-pressed="true">국기 퀴즈</button>
    <button class="tab" data-m="match" aria-pressed="false">짝 맞추기</button>
    <button class="tab" data-m="twin" aria-pressed="false">헷갈리는 국기</button>
+   <button class="tab" data-m="geo" aria-pressed="false">지도에 놓기</button>
    <button class="tab" data-m="deck" aria-pressed="false">카드 구경</button>
    <button class="tab" data-m="me" aria-pressed="false">내 기록</button>
    <button class="tab sound" id="snd" aria-pressed="true" aria-label="소리 켜기/끄기"></button>
@@ -209,9 +231,10 @@ try{const v=JSON.parse(localStorage.getItem('flagcards')||'{}');Object.assign(S,
 const LV=[[0,'새싹','처음 시작했어요'],[20,'꼬마 탐험가','국기와 친해지는 중'],[60,'탐험가','세계를 돌아보는 중'],[150,'국기 박사','국기를 척척 알아요'],[300,'세계 여행가','세계 곳곳을 다 아는 여행가']];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const blank=()=>({cont:{},stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0]},kf:{},kc:{},day:{},miss:{}});
+const blank=()=>({cont:{},stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0],geo:[0,0]},kf:{},kc:{},day:{},miss:{}});
 let ST=blank();
 try{const v=JSON.parse(localStorage.getItem('flagstats')||'null');if(v&&v.sk)ST=Object.assign(blank(),v)}catch(e){}
+for(const k of Object.keys(blank().sk))ST.sk[k]=ST.sk[k]||[0,0];
 const saveST=()=>{try{localStorage.setItem('flagstats',JSON.stringify(ST))}catch(e){}};
 const lvOf=n=>{let i=0;LV.forEach((l,j)=>{if(n>=l[0])i=j});return i};
 /* 기록하기: kind = flag(국기 알아보기) cap(수도) eye(관찰력) mem(기억력) lm(건물) */
@@ -237,6 +260,8 @@ function beep(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window
  (ok?[523,659,784]:[330,262]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
  g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.3);
  o.connect(g).connect(ac.destination);o.start(t+i*.12);o.stop(t+i*.12+.32)})}catch(e){}}
+function buzz(){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=196;
+ g.gain.setValueAtTime(.12,t);g.gain.setValueAtTime(.12,t+.32);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.42)}catch(e){}}
 function say(t){if(!S.sound)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=1.15;s.speak(u)}catch(e){}}
 function drawSnd(){sndB.setAttribute('aria-pressed',S.sound);sndB.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${S.sound?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`}
 function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f91','#5cc3ff','#4fd1a5','#a98bff','#ff9f43','#ffc93c'];
@@ -365,13 +390,69 @@ function celebrate(box,c){paintMap(box,c).then(svg=>{if(!svg)return;
 const mapProg=()=>Object.keys(CN).map(c=>{const l=contList(c),n=l.filter(x=>known(x.k)).length;
  return`<span class="cp ${n===l.length?'ok':''}" style="--cc:${CN[c][1]}"><i></i>${CN[c][0]} ${n} / ${l.length}${n===l.length?' 완성!':''}</span>`}).join('');
 
+/* 지도에 놓기: 국기 카드를 끌어 세계지도의 맞는 나라에 놓기 */
+let G=null;
+const GREG=['아시아','유럽','아메리카','아프리카','오세아니아'];
+function newGeo(){const reg=GREG.includes(S.reg)?S.reg:'아시아';const l=shuf(C.filter(x=>x.g===reg)).slice(0,6);
+ G={reg,c:RC[reg],list:l,done:new Set(),miss:{},stars:[],sel:null};drawGeo()}
+function drawGeo(){
+ app.innerHTML=`<div class="bar"><span class="lab">어느 대륙?</span>${GREG.map(r=>`<button class="chip" data-greg="${r}" aria-pressed="${G.reg===r}">${r}</button>`).join('')}</div>
+ <p class="hint">국기 카드를 끌어서 지도 위 그 나라에 놓아 보세요. 카드를 한 번 누르고 지도를 눌러도 돼요.</p>
+ <div class="card geomap" style="--c:var(--sky)"><div class="face"><div class="mapbox" id="gmap"></div></div></div>
+ <div class="tray" id="tray">${G.list.map(x=>G.done.has(x.k)?'':`<div class="dcard" data-g="${x.k}" role="button" tabindex="0" aria-label="${x.n} 국기 카드"><div class="card" style="--c:${COL[C.indexOf(x)%6]}"><div class="face">
+  <div class="fbox"><img src="flags/${x.k}.svg" alt="${x.n} 국기" style="--r:${x.r}" draggable="false"></div><div class="gn">${x.n}</div></div></div></div>`).join('')}</div>
+ <p class="msg" id="msg" aria-live="polite">${G.done.size?`${G.done.size}개 나라를 찾았어요!`:'어느 나라부터 해 볼까요?'}</p>`;
+ paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;
+  svg.setAttribute('viewBox',fitBox(CN[G.c][2]).join(' '));
+  G.done.forEach(k=>plant(k,false));
+  svg.addEventListener('click',e=>{if(!G.sel)return;tryDrop(G.sel,e.clientX,e.clientY)})})}
+function plant(k,anim){const svg=G.svg,x=C.find(y=>y.k===k),cp=svg.querySelector(`[data-cap="${k}"]`);if(!cp)return;
+ svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('todo');e.classList.add('got')});
+ const vb=svg.getAttribute('viewBox').split(' ').map(Number),u=vb[2]/100,fw=u*5.2,fh=fw/Math.max(1.2,Math.min(x.r,2)),cx=+cp.getAttribute('cx'),cy=+cp.getAttribute('cy');
+ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('class','pin'+(anim?' new':''));
+ g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${u*.55}" class="pdot"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-u*7}" class="pole" stroke-width="${u*.35}"/>
+  <g class="wave" style="transform-origin:${cx}px ${cy-u*7}px"><image href="flags/${k}.svg" x="${cx}" y="${cy-u*7}" width="${fw}" height="${fh}" preserveAspectRatio="none"/></g>
+  <g class="plab"><rect x="${cx-u*7}" y="${cy+u*1}" width="${u*14}" height="${u*4.4}" rx="${u*2.2}"/><text x="${cx}" y="${cy+u*2.95}" font-size="${u*1.75}">${x.n}</text><text x="${cx}" y="${cy+u*4.7}" font-size="${u*1.4}" class="pc">${x.c}</text></g>`;
+ svg.querySelector('.pins').appendChild(g);
+ const lab=g.querySelector('.plab rect'),t1=g.querySelectorAll('text');try{const w=Math.max(t1[0].getBBox().width,t1[1].getBBox().width)+u*2.4;lab.setAttribute('x',cx-w/2);lab.setAttribute('width',w)}catch(e){}}
+function hitOK(k,px,py){const el=document.elementFromPoint(px,py);if(el&&el.closest&&el.closest(`[data-k="${k}"]`))return true;
+ const cp=G.svg.querySelector(`[data-cap="${k}"]`).getBoundingClientRect();if(Math.hypot(px-(cp.left+cp.width/2),py-(cp.top+cp.height/2))<18)return true;
+ return [...G.svg.querySelectorAll(`.land [data-k="${k}"],.marks [data-k="${k}"]`)].some(e=>{const r=e.getBoundingClientRect();return r.width<14&&r.height<14&&px>r.left-10&&px<r.right+10&&py>r.top-10&&py<r.bottom+10})}
+function tryDrop(card,px,py){if(!G||!G.svg){back(card);return}const k=card.dataset.g,x=C.find(y=>y.k===k),m=document.getElementById('msg');
+ const r=G.svg.getBoundingClientRect(),onMap=px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom;
+ if(!onMap){back(card);return}
+ if(hitOK(k,px,py)){const first=!G.miss[k];G.stars.push(first);rec('geo',first,k);G.done.add(k);beep(true);card.remove();G.sel=null;
+  plant(k,true);m.textContent=`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}.`;say(`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}`);
+  if(G.done.size===G.list.length)setTimeout(geoDone,2200)}
+ else{G.miss[k]=(G.miss[k]||0)+1;buzz();back(card);m.textContent=`여기는 ${josa(x.n,'이','가')} 아니에요. 다시 찾아볼까요?`;
+  if(G.miss[k]>=2){G.svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('hintk');e.getBoundingClientRect();e.classList.add('hintk')});m.textContent+=' 반짝이는 곳을 잘 보세요!'}}}
+function back(card){card.classList.add('back');card.style.transform='';card.classList.remove('sel');G.sel=null;setTimeout(()=>card.classList.remove('back','shake'),450);card.classList.add('shake')}
+function geoDone(){if(!G)return;const n=G.stars.filter(Boolean).length;
+ const tray=document.getElementById('tray');tray.innerHTML=`<div class="done" style="padding:0;width:100%"><div class="card" style="--c:var(--mint);max-width:560px;margin:0 auto"><div class="face">
+  <div class="qtxt">${n===G.list.length?'지도 박사예요! 모두 한 번에 찾았어요!':'모든 나라를 찾았어요!'}</div>
+  <div class="score">${n} / ${G.list.length}</div><div class="row">${G.stars.map(s=>starSvg(s)).join('')}</div>${lvLine(n)}
+  <button class="big" id="again">한 번 더 하기</button></div></div></div>`;party();say(n===G.list.length?'지도 박사예요!':'모든 나라를 찾았어요!')}
+/* 끌기 */
+let D=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.dcard');if(!c||!G)return;e.preventDefault();
+ D={c,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;
+ if(!D.moved&&Math.hypot(dx,dy)<6)return;if(!D.moved){D.moved=true;D.c.classList.add('drag');const k=D.c.dataset.g;say(C.find(y=>y.k===k).n)}
+ D.c.style.transform=`translate(${dx}px,${dy}px) rotate(-4deg) scale(1.05)`});
+const endDrag=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;d.c.classList.remove('drag');
+ if(!d.moved){document.querySelectorAll('.dcard.sel').forEach(x=>{if(x!==d.c)x.classList.remove('sel')});d.c.classList.toggle('sel');G.sel=d.c.classList.contains('sel')?d.c:null;
+  if(G.sel){const x=C.find(y=>y.k===d.c.dataset.g);document.getElementById('msg').textContent=`이제 지도에서 ${josa(x.n,'을','를')} 눌러 보세요.`;say(x.n)}return}
+ d.c.style.visibility='hidden';const px=e.clientX,py=e.clientY;d.c.style.visibility='';d.c.style.pointerEvents='none';tryDrop(d.c,px,py);d.c.style.pointerEvents=''};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.id){back(D.c);D=null}});
+
 /* 내 기록 */
 const pct=a=>a[1]?Math.round(a[0]/a[1]*100):null;
 const SK=[['flag','국기 알아보기','퀴즈 1단계에서 국기를 보고 나라를 한 번에 맞힌 비율','var(--pink)'],
  ['cap','수도 알기','퀴즈 2단계에서 수도를 한 번에 맞힌 비율','var(--sky)'],
  ['eye','관찰력','헷갈리는 국기에서 맞는 쪽을 한 번에 고른 비율','var(--grape)'],
  ['mem','기억력','짝 맞추기에서 짝 수 ÷ 뒤집은 횟수 (모두 한 번에 찾으면 100%)','var(--mint)'],
- ['lm','건물 알기','히든 게임에서 건물 이름을 한 번에 맞힌 비율','var(--orange)']];
+ ['lm','건물 알기','히든 게임에서 건물 이름을 한 번에 맞힌 비율','var(--orange)'],
+ ['geo','지도 찾기','지도에 놓기에서 나라 자리를 한 번에 찾은 비율','#2fbf8a']];
 let wipe=false;
 function drawMe(){
  const lv=lvOf(ST.stars),nx=LV[lv+1],base=LV[lv][0],prog=nx?Math.round((ST.stars-base)/(nx[0]-base)*100):100;
@@ -478,8 +559,8 @@ function drawDeck(){
  </div></button>`).join('')}</div>`;
 }
 
-function render(){H=null;wipe=false;document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
- if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else if(S.mode==='twin')newTwin();else if(S.mode==='me')drawMe();else drawDeck()}
+function render(){H=null;G=null;wipe=false;document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+ if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else if(S.mode==='twin')newTwin();else if(S.mode==='geo')newGeo();else if(S.mode==='me')drawMe();else drawDeck()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[role=button]');if(!t)return;
  if(t.dataset.m){S.mode=t.dataset.m;save();render();return}
@@ -489,6 +570,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[role=but
  if(t.id==='again'){H=null;render();return}
  if(t.id==='hidden'){startHidden();return}
  if(t.id==='practice'){practice();return}
+ if(t.dataset.greg){S.reg=t.dataset.greg;save();newGeo();return}
  if(t.dataset.replay){const b=document.getElementById('mymap');b.scrollIntoView({block:'center',behavior:'smooth'});celebrate(b,t.dataset.replay);say(`${CN[t.dataset.replay][0]} 지도 완성!`);return}
  if(t.id==='wipe'){if(wipe){ST=blank();saveST();wipe=false}else wipe=true;drawMe();return}
  if(t.id==='tgo'){T.i++;drawTwin();return}
