@@ -97,14 +97,20 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .dcard.drag{z-index:20;cursor:grabbing;filter:drop-shadow(0 12px 14px rgba(0,0,0,.3))}
 .dcard.back{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
 .tray .dcard{transition:width .25s}.tray .dcard .fbox{transition:height .25s}
-.tray.picking{gap:6px}
+.tray.picking{gap:5px;margin-top:8px;min-height:0;align-items:center}
 @media(max-width:600px){.mapbox.picking .mlegend{display:none}.mlegend span{font-size:10px;padding:1px 6px 1px 3px}.mlegend i{width:9px;height:9px}}
 .tray .dcard.back{transition:transform .4s cubic-bezier(.3,1.5,.5,1),width .25s}
-.tray.picking .dcard:not(.sel):not(.drag){width:62px}
-.tray.picking .dcard:not(.sel):not(.drag) .card{padding:3px;border-radius:12px}
-.tray.picking .dcard:not(.sel):not(.drag) .face{padding:3px;border-radius:9px;gap:1px}
-.tray.picking .dcard:not(.sel):not(.drag) .fbox{height:26px}
-.tray.picking .dcard:not(.sel):not(.drag) .gn{font-size:10px}
+.tray.picking .dcard{width:84px}
+.tray.picking .dcard .card{padding:4px;border-radius:13px}
+.tray.picking .dcard .face{padding:4px;border-radius:10px;gap:2px}
+.tray.picking .dcard .fbox{height:38px}
+.tray.picking .dcard .gn{font-size:12px}
+.tray.picking .dcard:not(.sel):not(.drag){width:44px}
+.tray.picking .dcard:not(.sel):not(.drag) .card{padding:2px;border-radius:9px}
+.tray.picking .dcard:not(.sel):not(.drag) .face{padding:2px;border-radius:7px;gap:0}
+.tray.picking .dcard:not(.sel):not(.drag) .fbox{height:20px}
+.tray.picking .dcard:not(.sel):not(.drag) .gn{display:none}
+.tray.picking~.msg{margin-top:6px}
 .dcard.sel .card{box-shadow:0 0 0 5px #d13a63,0 7px 0 rgba(0,0,0,.18)}
 .dcard:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radius:20px}
 .world .caps circle{fill:none;stroke:none}
@@ -533,14 +539,15 @@ function geoDone(){if(!G)return;const n=G.stars.filter(Boolean).length;
 /* 카드를 고르면: 다른 카드는 작게, 지도는 그 대륙만 크게 */
 function tightBox(){const ps=G.tour.map(x=>G.svg.querySelector(`[data-cap="${x.k}"]`)).filter(Boolean).map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]);
  const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const pw=Math.max(36,(x1-x0)*.2),ph=Math.max(34,(y1-y0)*.22);return[x0-pw,y0-ph,x1-x0+2*pw,y1-y0+2*ph]}
+ const pw=Math.max(22,(x1-x0)*.1),ph=Math.max(20,(y1-y0)*.13);return[x0-pw,y0-ph,x1-x0+2*pw,y1-y0+2*ph]}
 function fitR(b,R){let[x,y,w,h]=b;if(w/h>R){const nh=w/R;y-=(nh-h)/2;h=nh}else{const nw=h*R;x-=(nw-w)/2;w=nw}return[x,y,w,h]}
 function unpickLater(ms){if(!G)return;clearTimeout(G.pt);G.pt=setTimeout(()=>{if(G&&!G.sel&&!D)setPick(false)},ms)}
 function setPick(on){if(!G||G.phase!=='play'||!G.svg||!G.nb)return;clearTimeout(G.pt);const tray=document.getElementById('tray'),mb=document.getElementById('gmap');if(!tray||!mb)return;
  if(on===G.picking)return;G.picking=on;const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:600;
  tray.classList.toggle('picking',on);mb.classList.toggle('picking',on);
- if(on){const b=tightBox(),W=mb.clientWidth,FULL=1000/521;let R=Math.min(FULL,Math.max(1,b[2]/b[3]));if(W/R>innerHeight*.7)R=Math.min(FULL,W/(innerHeight*.7));
-  mb.style.aspectRatio=R;zoom(G.svg,fitR(b,R),ms)}
+ if(on){const b=tightBox(),W=mb.clientWidth,FULL=1000/521,H=Math.max(W/FULL,Math.min(innerHeight-(innerWidth<600?150:175),W/.7)),R=Math.min(FULL,Math.max(.7,W/H,b[2]/b[3]));
+  mb.style.aspectRatio=R;zoom(G.svg,fitR(b,R),ms);
+  if(!(D&&D.moved)){const t=mb.getBoundingClientRect().top+scrollY-(innerWidth<600?6:12);if(Math.abs(t-scrollY)>4)scrollTo({top:t,behavior:ms>1?'smooth':'auto'})}}
  else{mb.style.aspectRatio='';zoom(G.svg,G.nb,ms)}
  [0,120,300].forEach(t=>setTimeout(()=>{if(D&&D.moved&&D.lp)dragTo(...D.lp)},t))}
 /* 끌기 */
@@ -553,7 +560,7 @@ document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;con
 function dragTo(px,py){if(!D)return;const r=D.c.getBoundingClientRect(),lx=r.left+r.width/2-D.tx,ly=r.top+r.height/2-D.ty;
  D.tx=px-D.gx-lx;D.ty=py-D.gy-ly;D.c.style.transform=`translate(${D.tx}px,${D.ty}px) rotate(-4deg) scale(1.05)`}
 const endDrag=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;d.c.classList.remove('drag');
- if(!d.moved){document.querySelectorAll('.dcard.sel').forEach(x=>{if(x!==d.c)x.classList.remove('sel')});d.c.classList.toggle('sel');G.sel=d.c.classList.contains('sel')?d.c:null;setPick(!!G.sel);if(G.sel){const mb=document.getElementById('gmap'),rb=mb&&mb.getBoundingClientRect();if(rb&&(rb.top<0||rb.bottom>innerHeight))mb.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ if(!d.moved){document.querySelectorAll('.dcard.sel').forEach(x=>{if(x!==d.c)x.classList.remove('sel')});d.c.classList.toggle('sel');G.sel=d.c.classList.contains('sel')?d.c:null;setPick(!!G.sel);
   if(G.sel){const x=C.find(y=>y.k===d.c.dataset.g);document.getElementById('msg').textContent=`이제 지도에서 ${josa(x.n,'을','를')} 눌러 보세요.`;say(x.n)}return}
  d.c.style.visibility='hidden';const px=e.clientX,py=e.clientY;d.c.style.visibility='';d.c.style.pointerEvents='none';tryDrop(d.c,px,py);d.c.style.pointerEvents=''};
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.id){back(D.c);D=null}});
