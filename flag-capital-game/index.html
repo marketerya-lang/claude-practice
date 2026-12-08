@@ -84,8 +84,11 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .ld{width:16px;height:16px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.15);cursor:pointer}.ld.seen{background:#ffc93c}.ld.on{background:#d13a63;transform:scale(1.3)}
 .lnav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:10px}.lnav .chip:disabled{opacity:.4}
 .world .land path.tap{cursor:pointer}
-.world .land path.focus.focus{fill:#ff6f91;stroke:#d13a63;stroke-width:2.5px;animation:fpulse 1.6s ease-in-out infinite}
-.world .mk.focus.focus{fill:#ff6f91}
+.world .land path.focus.focus.focus{fill:var(--c0);stroke:#3b2a1a;stroke-width:2.5px;animation:fpulse 1.6s ease-in-out infinite}
+.world .mk.focus.focus{fill:var(--c0);stroke:#3b2a1a}
+.mlegend{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px);pointer-events:none}
+.mlegend span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.88);border-radius:999px;padding:2px 8px 2px 4px;font-size:12px;color:#3b2a1a}
+.mlegend i{width:12px;height:12px;border-radius:50%;background:var(--c);border:1.5px solid rgba(0,0,0,.2)}
 @keyframes fpulse{50%{fill:#ffa3b8}}
 .tray{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px;min-height:120px}
 .dcard{width:clamp(104px,15vw,150px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;z-index:1}
@@ -97,6 +100,7 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .dcard:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radius:20px}
 .world .caps circle{fill:none;stroke:none}
 .world .ff{stroke:#4a2f12;stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.world .pin .lead{stroke:#3b2a1a;stroke-opacity:.6}
 .world .pin .pdot{fill:#d13a63;stroke:#fff;stroke-width:.3}
 .world .pin .pole{stroke:#5a3b1a;stroke-linecap:round}
 .world .pin image{filter:drop-shadow(0 .3px .6px rgba(0,0,0,.4))}
@@ -108,14 +112,15 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .world .plab text{text-anchor:middle;fill:#3b2a1a;font-family:Jua,sans-serif}.world .plab .pc{fill:#d13a63}
 .world .land path.hintk{animation:blink 1s ease-in-out 4}
 @keyframes blink{50%{fill:#ffd23f}}
-.mapbox{width:100%;aspect-ratio:1000/521;border-radius:14px;overflow:hidden;background:#cfeaff}
+.mapbox{position:relative;width:100%;aspect-ratio:1000/521;border-radius:14px;overflow:hidden;background:#cfeaff}
 .world{display:block;width:100%;height:100%}
 .world .sea{fill:#cfeaff}.world .grat{fill:none;stroke:#fff;stroke-width:.4;opacity:.8}.world .rim{fill:none;stroke:#8cc3e6;stroke-width:1.2}
 .world .land path{fill:#f4ecd6;stroke:#7a6440;stroke-width:1.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .6s ease}
-.world .land path.todo{fill:#e6d7ae}
-.world .land path.full{fill:color-mix(in srgb,var(--c0) 55%,#fff)}
+.world .land path[data-c]{fill:color-mix(in srgb,var(--c0) 24%,#fff)}
+.world .land path.todo{fill:color-mix(in srgb,var(--c0) 40%,#fff)}
+.world .land path.full.full{fill:color-mix(in srgb,var(--c0) 55%,#fff)}
 .world [data-c=as]{--c0:var(--as)}.world [data-c=eu]{--c0:var(--eu)}.world [data-c=af]{--c0:var(--af)}.world [data-c=am]{--c0:var(--am)}.world [data-c=oc]{--c0:var(--oc)}
-.world .land path.got{fill:var(--c0)}
+.world .land path.got.got{fill:var(--c0)}
 .world .mk{fill:#e6d7ae;stroke:#fff;stroke-width:1;transition:fill .6s}.world .mk.got{fill:var(--c0)}
 .cps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .cp{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--cardink);border-radius:999px;padding:6px 14px;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
@@ -391,6 +396,7 @@ function paintMap(box,skip){return mapText().then(t=>{box.innerHTML=t;const svg=
  svg.querySelectorAll('[data-k]').forEach(e=>{if(known(e.dataset.k))e.classList.add('got');else e.classList.add('todo')});
  Object.keys(CN).forEach(c=>{if(contDone(c)&&c!==skip)svg.querySelectorAll(`[data-c="${c}"]`).forEach(e=>e.classList.add('full'))});
  svg.style.setProperty('--as',CN.as[1]);Object.keys(CN).forEach(c=>svg.style.setProperty('--'+c,CN[c][1]));
+ box.insertAdjacentHTML('beforeend',`<div class="mlegend" aria-hidden="true">${Object.keys(CN).map(c=>`<span><i style="--c:${CN[c][1]}"></i>${CN[c][0]}</span>`).join('')}</div>`);
  return svg}).catch(()=>{box.innerHTML='<p class="note">지도를 불러오지 못했어요.</p>';return null})}
 function fitBox(b){let[x,y,w,h]=b.split(' ').map(Number);const R=1000/521;if(w/h>R){const nh=w/R;y-=(nh-h)/2;h=nh}else{const nw=h*R;x-=(nw-w)/2;w=nw}return[x,y,w,h]}
 function zoom(svg,to,ms){return new Promise(res=>{const from=svg.getAttribute('viewBox').split(' ').map(Number);const t0=performance.now();
@@ -454,12 +460,31 @@ function drawPlay(){
 function plant(k,anim){const svg=G.svg,x=C.find(y=>y.k===k),cp=svg.querySelector(`[data-cap="${k}"]`);if(!cp)return;
  svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('todo');e.classList.add('got')});
  const vb=svg.getAttribute('viewBox').split(' ').map(Number),u=vb[2]/100,fw=u*5.2,fh=fw/Math.max(1.2,Math.min(x.r,2)),cx=+cp.getAttribute('cx'),cy=+cp.getAttribute('cy');
- const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('class','pin'+(anim?' new':''));
+ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('class','pin'+(anim?' new':''));g.dataset.k=k;
  g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${u*.55}" class="pdot"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-u*7}" class="pole" stroke-width="${u*.35}"/>
   <g class="wave" style="transform-origin:${cx}px ${cy-u*7}px"><image href="flags/${k}.svg" x="${cx}" y="${cy-u*7}" width="${fw}" height="${fh}" preserveAspectRatio="none"/></g>
   <g class="plab"><rect x="${cx-u*7}" y="${cy+u*1}" width="${u*14}" height="${u*4.4}" rx="${u*2.2}"/><text x="${cx}" y="${cy+u*2.95}" font-size="${u*1.75}">${x.n}</text><text x="${cx}" y="${cy+u*4.7}" font-size="${u*1.4}" class="pc">${x.c}</text></g>`;
  svg.querySelector('.pins').appendChild(g);
- const lab=g.querySelector('.plab rect'),t1=g.querySelectorAll('text');try{const w=Math.max(t1[0].getBBox().width,t1[1].getBBox().width)+u*2.4;lab.setAttribute('x',cx-w/2);lab.setAttribute('width',w)}catch(e){}}
+ const lab=g.querySelector('.plab rect'),t1=g.querySelectorAll('text');try{const w=Math.max(t1[0].getBBox().width,t1[1].getBBox().width)+u*2.4;lab.setAttribute('x',cx-w/2);lab.setAttribute('width',w)}catch(e){}
+ layoutPins(svg)}
+/* 깃발·이름표가 서로 겹치지 않게 자리 잡기 */
+function layoutPins(svg){const P=[...svg.querySelectorAll('.pins .pin')],used=[],vb=svg.getAttribute('viewBox').split(' ').map(Number);
+ const hit=a=>used.some(b=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1]);
+ const inv=a=>a[0]>=vb[0]&&a[1]>=vb[1]&&a[0]+a[2]<=vb[0]+vb[2]&&a[1]+a[3]<=vb[1]+vb[3];
+ const num=(e,n)=>+e.getAttribute(n),geo=g=>{const c=g.querySelector('.pdot');return[num(c,'cx'),num(c,'cy'),num(c,'r')/.55]};
+ P.forEach(g=>{const[cx,cy,u]=geo(g);used.push([cx-u*.55,cy-u*.55,u*1.1,u*1.1],[cx-u*.3,cy-u*7,u*.6,u*7])});
+ P.forEach(g=>{const[cx,cy,u]=geo(g),im=g.querySelector('image'),fw=num(im,'width'),fh=num(im,'height'),top=cy-u*7;
+  const Rb=[cx,top,fw,fh],Lb=[cx-fw,top,fw,fh],left=(hit(Rb)||!inv(Rb))&&!hit(Lb)&&inv(Lb);
+  im.setAttribute('x',left?cx-fw:cx);used.push(left?Lb:Rb)});
+ P.forEach(g=>{const[cx,cy,u]=geo(g),lab=g.querySelector('.plab'),rc=lab.querySelector('rect'),w=num(rc,'width'),h=num(rc,'height'),x0=num(rc,'x'),y0=num(rc,'y');
+  const sx=w/2+u*1.2,sy=-h/2-u,dn=h+u*.5;
+  const cand=[[0,0],[-sx,sy],[sx,sy],[0,dn],[-sx,sy+dn],[sx,sy+dn],[-sx,sy-dn],[sx,sy-dn],[0,2*dn],[-2*sx,sy],[2*sx,sy]];
+  const box=([dx,dy])=>[x0+dx,y0+dy,w,h];
+  const d=cand.find(c=>!hit(box(c))&&inv(box(c)))||cand.find(c=>!hit(box(c)))||[0,0];
+  lab.setAttribute('transform',`translate(${d[0]} ${d[1]})`);used.push(box(d));
+  let ln=g.querySelector('.lead');if(d[0]||d[1]){const[bx,by]=box(d),px=Math.max(bx,Math.min(cx,bx+w)),py=Math.max(by,Math.min(cy,by+h));
+   if(!ln){ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','lead');g.insertBefore(ln,lab)}
+   ln.setAttribute('x1',cx);ln.setAttribute('y1',cy);ln.setAttribute('x2',px);ln.setAttribute('y2',py);ln.setAttribute('stroke-width',u*.25);ln.setAttribute('stroke-dasharray',`${u*.6} ${u*.4}`)}else if(ln)ln.remove()})}
 /* 맞힌 나라를 그 나라 국기 무늬로 칠하기: 수도에서부터 잉크처럼 퍼져요 */
 function flagFill(k,anim){const svg=G&&G.svg;if(!svg)return;const NS='http://www.w3.org/2000/svg';
  let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.prepend(defs)}
