@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국기 카드 놀이</title>
-<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 국기 카드를 끌어 세계지도의 맞는 나라에 놓는 놀이와, 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 모은 별로 레벨이 오르고, 놀이별 기록과 날짜별 성장 기록, 자주 헷갈리는 국기를 볼 수 있습니다. 한 대륙의 나라를 모두 맞히면 실제 세계지도에서 그 대륙이 색으로 채워집니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 나라의 위치를 하나씩 배우는 지도 배우기, 국기 카드를 끌어 세계지도의 맞는 나라에 놓는 놀이와, 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 모은 별로 레벨이 오르고, 놀이별 기록과 날짜별 성장 기록, 자주 헷갈리는 국기를 볼 수 있습니다. 한 대륙의 나라를 모두 맞히면 실제 세계지도에서 그 대륙이 색으로 채워집니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -74,6 +74,19 @@ h1 svg{width:1em;height:1em;flex:none}
 .msg{min-height:1.6em;font-size:clamp(20px,3vw,26px);margin:14px 0 0;text-align:center}
 .done{text-align:center;padding:30px 10px}
 .geomap .face{padding:8px}
+button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
+.lesson{margin-top:16px}
+.lface{flex-direction:row;align-items:center;gap:18px;padding:16px 20px;text-align:start}
+.lflag{width:clamp(110px,20vw,180px);flex:none}.lflag .fbox{height:clamp(70px,12vw,110px)}
+.ltx{flex:1}.ltx .nm{font-size:clamp(26px,4vw,34px)}.ltx p{margin:6px 0 0;font-size:clamp(17px,2.4vw,21px);line-height:1.55;word-break:keep-all}
+.lcap{font-size:.62em;color:#8a5a12;margin-inline-start:6px}.lcap b{font-weight:400;color:#d13a63}
+.ldots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 6px}
+.ld{width:16px;height:16px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.15);cursor:pointer}.ld.seen{background:#ffc93c}.ld.on{background:#d13a63;transform:scale(1.3)}
+.lnav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:10px}.lnav .chip:disabled{opacity:.4}
+.world .land path.tap{cursor:pointer}
+.world .land path.focus.focus{fill:#ff6f91;stroke:#d13a63;stroke-width:.5;animation:fpulse 1.6s ease-in-out infinite}
+.world .mk.focus.focus{fill:#ff6f91}
+@keyframes fpulse{50%{fill:#ffa3b8}}
 .tray{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px;min-height:120px}
 .dcard{width:clamp(104px,15vw,150px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;z-index:1}
 .dcard .card{padding:7px;border-radius:20px}.dcard .face{padding:8px;gap:4px;border-radius:14px}.dcard .fbox{height:clamp(52px,7vw,74px);flex:none}
@@ -176,8 +189,8 @@ h1 svg{width:1em;height:1em;flex:none}
 .conf i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(max-width:700px){.hcard .city{height:200px}.opts .cf{flex-direction:row!important;align-items:center}.opt .cf .city{width:42%;height:76px;flex:none}.opt .cf .city .lm{display:none}.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
-@media(max-width:600px){.days small{font-size:9px}.badge{width:84px;height:84px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
-@media(prefers-reduced-motion:reduce){.world .pin .wave,.world .pin.new,.world .land path.hintk{animation:none}.world .land path.hintk{fill:#ffd23f}.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
+@media(max-width:600px){.lface{flex-direction:column;text-align:center}.days small{font-size:9px}.badge{width:84px;height:84px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
+@media(prefers-reduced-motion:reduce){.world .land path.focus{animation:none}.world .pin .wave,.world .pin.new,.world .land path.hintk{animation:none}.world .land path.hintk{fill:#ffd23f}.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
 </style>
 </head>
 <body>
@@ -231,7 +244,7 @@ try{const v=JSON.parse(localStorage.getItem('flagcards')||'{}');Object.assign(S,
 const LV=[[0,'새싹','처음 시작했어요'],[20,'꼬마 탐험가','국기와 친해지는 중'],[60,'탐험가','세계를 돌아보는 중'],[150,'국기 박사','국기를 척척 알아요'],[300,'세계 여행가','세계 곳곳을 다 아는 여행가']];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const blank=()=>({cont:{},stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0],geo:[0,0]},kf:{},kc:{},day:{},miss:{}});
+const blank=()=>({learned:{},cont:{},stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0],geo:[0,0]},kf:{},kc:{},day:{},miss:{}});
 let ST=blank();
 try{const v=JSON.parse(localStorage.getItem('flagstats')||'null');if(v&&v.sk)ST=Object.assign(blank(),v)}catch(e){}
 for(const k of Object.keys(blank().sk))ST.sk[k]=ST.sk[k]||[0,0];
@@ -393,10 +406,41 @@ const mapProg=()=>Object.keys(CN).map(c=>{const l=contList(c),n=l.filter(x=>know
 /* 지도에 놓기: 국기 카드를 끌어 세계지도의 맞는 나라에 놓기 */
 let G=null;
 const GREG=['아시아','유럽','아메리카','아프리카','오세아니아'];
-function newGeo(){const reg=GREG.includes(S.reg)?S.reg:'아시아';const l=shuf(C.filter(x=>x.g===reg)).slice(0,6);
- G={reg,c:RC[reg],list:l,done:new Set(),miss:{},stars:[],sel:null};drawGeo()}
-function drawGeo(){
- app.innerHTML=`<div class="bar"><span class="lab">어느 대륙?</span>${GREG.map(r=>`<button class="chip" data-greg="${r}" aria-pressed="${G.reg===r}">${r}</button>`).join('')}</div>
+const GEOD={"kr": "아시아의 동쪽 끝, 바다 쪽으로 쏙 나온 반도 나라예요. 위쪽은 북한, 바다 건너 오른쪽은 일본, 왼쪽은 중국이에요.", "jp": "대한민국 오른쪽 바다 위에 길게 늘어선 섬나라예요. 큰 섬 네 개가 활처럼 휘어져 있어요.", "cn": "아시아의 동쪽을 넓게 차지하는 아주 큰 나라예요. 대한민국의 왼쪽(서쪽)에 있어요.", "mn": "중국 바로 위(북쪽)에 있어요. 바다가 없고 넓은 초원이 펼쳐진 나라예요.", "vn": "중국 아래(남쪽)에서 바다를 따라 S자처럼 길쭉하게 내려오는 나라예요.", "th": "베트남 왼쪽(서쪽)에 있어요. 코끼리 머리처럼 생겼고, 아래로 긴 코가 뻗어 있어요.", "ph": "베트남 오른쪽(동쪽) 바다에 있어요. 7천 개가 넘는 섬으로 된 나라예요.", "id": "적도를 따라 옆으로 길게 늘어선 섬나라예요. 섬이 1만 7천 개가 넘어요.", "sg": "말레이반도 맨 아래 끝에 있는 아주 작은 섬나라예요. 지도에서는 작은 점으로 보여요.", "in": "아시아 남쪽에서 바다로 뾰족하게 내려온 큰 세모 모양 나라예요. 위쪽에 높은 히말라야산맥이 있어요.", "sa": "아시아 서쪽, 아라비아반도의 대부분을 차지하는 나라예요. 넓은 사막이 많아요.", "tr": "유럽과 아시아 사이에 다리처럼 걸쳐 있는 나라예요. 위쪽은 흑해, 아래쪽은 지중해예요.", "gb": "유럽 왼쪽 위 바다에 있는 섬나라예요. 큰 섬 그레이트브리튼과 아일랜드섬의 북쪽 일부로 되어 있어요.", "fr": "유럽 서쪽에 있는 육각형 모양 나라예요. 위쪽 바다 건너에 영국이 있어요.", "de": "유럽 한가운데에 있어요. 프랑스 오른쪽(동쪽), 폴란드 왼쪽(서쪽)이에요.", "it": "지중해로 쭉 뻗은 장화 모양 나라예요. 찾기 아주 쉬워요!", "es": "유럽 왼쪽 아래, 이베리아반도의 대부분을 차지해요. 프랑스 아래(남쪽)에 있어요.", "pt": "스페인 왼쪽(서쪽)에 바다를 따라 길쭉하게 붙어 있는 나라예요.", "nl": "독일 왼쪽 위, 바다와 맞닿은 작은 나라예요. 땅이 낮고 풍차가 많아요.", "ch": "독일 아래, 이탈리아 위에 있는 작은 나라예요. 알프스산맥이 있고 바다가 없어요.", "gr": "유럽 오른쪽 아래, 지중해로 뻗은 반도와 많은 섬으로 된 나라예요.", "ie": "영국 왼쪽(서쪽)에 있는 섬의 대부분을 차지하는 나라예요.", "pl": "독일 오른쪽(동쪽)에 있어요. 위쪽은 발트해와 맞닿아 있어요.", "ru": "세계에서 가장 넓은 나라예요. 유럽 동쪽에서 아시아 끝까지 쭉 이어져요.", "se": "유럽 위쪽 스칸디나비아반도의 오른쪽 부분이에요. 노르웨이 옆에 길쭉하게 있어요.", "no": "스칸디나비아반도의 왼쪽, 바다를 따라 길게 뻗은 나라예요. 바닷가가 들쭉날쭉해요.", "fi": "스웨덴 오른쪽(동쪽)에 있어요. 호수가 아주 많아서 '호수의 나라'라고 불려요.", "dk": "독일 바로 위(북쪽)로 쏙 나온 반도와 여러 섬으로 된 나라예요.", "us": "북아메리카 가운데를 차지하는 큰 나라예요. 위쪽은 캐나다, 아래쪽은 멕시코예요. 왼쪽 위의 알래스카도 미국이에요.", "ca": "북아메리카 위쪽의 아주 넓은 나라예요. 세계에서 두 번째로 넓어요.", "mx": "미국 아래(남쪽)에 있어요. 아래로 갈수록 좁아지는 나팔 모양이에요.", "br": "남아메리카에서 가장 큰 나라예요. 오른쪽(동쪽)으로 불룩 나와 있고, 아마존 숲이 있어요.", "ar": "남아메리카 아래쪽으로 길게 뻗은 나라예요. 칠레 오른쪽에 있어요.", "cl": "남아메리카 왼쪽(서쪽) 바다를 따라 아주 가늘고 길게 뻗은 나라예요.", "pe": "남아메리카 왼쪽 위, 태평양 바닷가에 있어요. 브라질 왼쪽이에요.", "eg": "아프리카 오른쪽 위 끝에 있는 네모난 나라예요. 나일강이 흘러요.", "ke": "아프리카 오른쪽(동쪽)에 있고 적도가 지나가요. 인도양과 맞닿아 있어요.", "za": "아프리카 맨 아래 끝에 있는 나라예요.", "au": "아시아 아래(남쪽)에 있는 커다란 나라예요. 대륙 하나를 다 차지해요.", "nz": "오스트레일리아 오른쪽 아래 바다에 있는 두 개의 큰 섬 나라예요."};
+function newGeo(){const reg=GREG.includes(S.reg)?S.reg:'아시아';const l=shuf(C.filter(x=>x.g===reg)).slice(0,6);const c=RC[reg];ST.learned=ST.learned||{};
+ G={reg,c,list:l,done:new Set(),miss:{},stars:[],sel:null,phase:ST.learned[c]?'play':'learn',li:0,seen:new Set(),tour:C.filter(x=>x.g===reg)};drawGeo()}
+const geoSteps=()=>`<div class="steps"><button class="stp ${G.phase==='learn'?'now':'past'}" data-phase="learn">1. 지도 배우기</button><span class="arr">▶</span><button class="stp ${G.phase==='play'?'now':''}" data-phase="play">2. 지도에 놓기</button></div>`;
+const greg=()=>`<div class="bar"><span class="lab">어느 대륙?</span>${GREG.map(r=>`<button class="chip" data-greg="${r}" aria-pressed="${G.reg===r}">${r}</button>`).join('')}</div>`;
+function drawGeo(){if(G.phase==='learn')return drawLearn();drawPlay()}
+/* 1단계: 지도 배우기 — 나라를 하나씩 찾아가며 위치를 배워요 */
+function drawLearn(){
+ app.innerHTML=greg()+geoSteps()+`<p class="hint">${G.reg}의 나라들이 세계지도 어디에 있는지 하나씩 알아봐요. 지도에서 나라를 직접 눌러도 돼요.</p>
+ <div class="card geomap" style="--c:var(--sky)"><div class="face"><div class="mapbox" id="gmap"></div></div></div>
+ <div class="lesson" id="lesson"></div>`;
+ paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;svg.setAttribute('viewBox',fitBox(CN[G.c][2]).join(' '));
+  svg.querySelectorAll('.land [data-k],.marks [data-k]').forEach(e=>{if(G.tour.some(x=>x.k===e.dataset.k))e.classList.add('tap')});
+  svg.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;const i=G.tour.findIndex(x=>x.k===t.dataset.k);if(i>=0){G.li=i;showLesson(true)}});
+  showLesson(false)})}
+function showLesson(fly){const x=G.tour[G.li],svg=G.svg,box=document.getElementById('lesson');if(!x||!svg||!box)return;G.seen.add(x.k);
+ svg.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));svg.querySelector('.pins').innerHTML='';
+ plant(x.k,true);svg.querySelectorAll(`[data-k="${x.k}"]`).forEach(e=>e.classList.add('focus'));
+ const cp=svg.querySelector(`[data-cap="${x.k}"]`),cb=CN[G.c][2].split(' ').map(Number),w=cb[2]*.62,h=cb[3]*.62;
+ const cx=+cp.getAttribute('cx'),cy=+cp.getAttribute('cy');const nb=fitBox(`${cx-w/2} ${cy-h/2} ${w} ${h}`);
+ const go=()=>{svg.querySelector('.pins').innerHTML='';plant(x.k,true)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){svg.setAttribute('viewBox',nb.join(' '));go()}else zoom(svg,nb,fly?800:900).then(go);
+ const last=G.li===G.tour.length-1;
+ box.innerHTML=`<div class="card" style="--c:${COL[G.li%6]}"><div class="face lface">
+  <div class="lflag"><div class="fbox"><img src="flags/${x.k}.svg" alt="${x.n} 국기" style="--r:${x.r}"></div></div>
+  <div class="ltx"><div class="nm">${x.n} <span class="lcap">수도 <b>${x.c}</b></span></div><p>${GEOD[x.k]}</p></div></div></div>
+  <div class="ldots" aria-label="${G.tour.length}개 나라 중 ${G.li+1}번째">${G.tour.map((y,i)=>`<button class="ld ${i===G.li?'on':''} ${G.seen.has(y.k)?'seen':''}" data-li="${i}" aria-label="${y.n}"></button>`).join('')}</div>
+  <div class="lnav"><button class="chip" data-lnav="-1" ${G.li?'':'disabled'}>◀ 이전 나라</button>
+   <button class="chip" data-lsay="1">다시 듣기</button>
+   ${last?'':`<button class="chip" data-lnav="1">다음 나라 ▶</button>`}
+   <button class="big ${last||G.seen.size===G.tour.length?'gold':''}" id="lgo">${last||G.seen.size===G.tour.length?'다 배웠어요! 지도에 놓기 하러 가기':'지도에 놓기 하러 가기'}</button></div>`;
+ say(`${x.n}. ${GEOD[x.k]} 수도는 ${josa(x.c,'이에요','예요')}.`)}
+/* 2단계: 지도에 놓기 */
+function drawPlay(){
+ app.innerHTML=greg()+geoSteps()+`
  <p class="hint">국기 카드를 끌어서 지도 위 그 나라에 놓아 보세요. 카드를 한 번 누르고 지도를 눌러도 돼요.</p>
  <div class="card geomap" style="--c:var(--sky)"><div class="face"><div class="mapbox" id="gmap"></div></div></div>
  <div class="tray" id="tray">${G.list.map(x=>G.done.has(x.k)?'':`<div class="dcard" data-g="${x.k}" role="button" tabindex="0" aria-label="${x.n} 국기 카드"><div class="card" style="--c:${COL[C.indexOf(x)%6]}"><div class="face">
@@ -571,6 +615,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[role=but
  if(t.id==='hidden'){startHidden();return}
  if(t.id==='practice'){practice();return}
  if(t.dataset.greg){S.reg=t.dataset.greg;save();newGeo();return}
+ if(t.dataset.phase&&G){if(t.dataset.phase==='learn'){G.phase='learn';G.li=0}else{G.phase='play'}drawGeo();scrollTo(0,0);return}
+ if(t.dataset.lnav&&G){G.li=Math.max(0,Math.min(G.tour.length-1,G.li+ +t.dataset.lnav));showLesson(true);return}
+ if(t.dataset.li!==undefined&&G){G.li=+t.dataset.li;showLesson(true);return}
+ if(t.dataset.lsay&&G){const x=G.tour[G.li];say(`${x.n}. ${GEOD[x.k]} 수도는 ${josa(x.c,'이에요','예요')}.`);return}
+ if(t.id==='lgo'&&G){ST.learned=ST.learned||{};ST.learned[G.c]=today();saveST();G.phase='play';drawGeo();scrollTo(0,0);return}
  if(t.dataset.replay){const b=document.getElementById('mymap');b.scrollIntoView({block:'center',behavior:'smooth'});celebrate(b,t.dataset.replay);say(`${CN[t.dataset.replay][0]} 지도 완성!`);return}
  if(t.id==='wipe'){if(wipe){ST=blank();saveST();wipe=false}else wipe=true;drawMe();return}
  if(t.id==='tgo'){T.i++;drawTwin();return}
