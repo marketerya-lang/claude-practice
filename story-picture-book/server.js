@@ -79,6 +79,14 @@ const StoryBook = z.object({
     .describe("6~8 pages"),
 });
 
+// 그림체 프리셋 (SD/ComfyUI용 영어 프롬프트)
+const STYLE_PRESETS = {
+  flat: "flat 2D cartoon illustration, simple vector shapes, chubby round characters with tiny black dot eyes and small oval snouts, deadpan cute expressions, muted pastel palette (beige, brown, off-white, sage green, light blue), minimal flat background, no outlines, no gradients, clean TV animation look",
+  water: "soft watercolor children's picture book illustration, gentle pastel colors, warm light, rounded cute characters, paper texture",
+  crayon: "child's crayon drawing, wobbly thick crayon lines, bright primary colors, white paper background, naive simple shapes",
+};
+const STYLE_NEGATIVE = { flat: "3d, realistic, photo, detailed shading, gradient, thick outline", water: "3d, photo", crayon: "3d, photo, realistic" };
+
 const BOOK_SYSTEM = `너는 어린이 그림책 작가이자 아트 디렉터야.
 아이와 나눈 대화를 바탕으로 6~8쪽짜리 그림책을 만들어.
 - 아이가 낸 아이디어(이름, 색깔, 엉뚱한 설정)는 최대한 그대로 살려.
@@ -92,17 +100,18 @@ app.post("/api/storybook", async (req, res) => {
     const transcript = messages
       .map((m) => `${m.role === "user" ? "아이" : "토리"}: ${m.content}`)
       .join("\n");
+    const styleKey = STYLE_PRESETS[req.body.style] ? req.body.style : "flat";
     const response = await client.messages.parse({
       model: MODEL,
       max_tokens: 16000,
       output_config: { effort: "medium", format: zodOutputFormat(StoryBook) },
       system: BOOK_SYSTEM,
-      messages: [{ role: "user", content: `아래 대화로 그림책을 만들어 줘.\n\n${transcript}` }],
+      messages: [{ role: "user", content: `아래 대화로 그림책을 만들어 줘.\n그림체(style 필드)는 정확히 이렇게 써: "${STYLE_PRESETS[styleKey]}"\n등장인물 생김새도 이 그림체에 어울리게 정하고, 유명 만화·애니메이션 캐릭터를 따라 하지 말고 새 캐릭터로 만들어.\n\n${transcript}` }],
     });
     if (response.stop_reason === "refusal" || !response.parsed_output) {
       return res.status(422).json({ error: "그림책 원고를 만들지 못했어요. 이야기를 조금 더 나눈 뒤 다시 시도해 주세요." });
     }
-    const book = { id: newId(), createdAt: new Date().toISOString(), ...response.parsed_output };
+    const book = { id: newId(), createdAt: new Date().toISOString(), styleKey, ...response.parsed_output };
     book.pages = book.pages.map((p) => ({ ...p, image: null }));
     saveBook(book);
     res.json(book);
@@ -134,7 +143,8 @@ app.post("/api/books/:id/pages/:n/image", async (req, res) => {
     const prompt = `${book.style}. ${book.characters}. Scene: ${page.scene}`;
     // 같은 책은 비슷한 시드를 써서 그림체를 최대한 맞춘다
     const seed = (hash(book.id) + n * 7919) % 2 ** 31;
-    const png = await comfyGenerate(prompt, seed);
+    const negative = [NEGATIVE, STYLE_NEGATIVE[book.styleKey]].filter(Boolean).join(", ");
+    const png = await comfyGenerate(prompt, seed, negative);
 
     const file = `page-${n}-${Date.now()}.png`;
     fs.writeFileSync(path.join(BOOKS_DIR, book.id, file), png);
@@ -178,14 +188,14 @@ async function listCheckpoints() {
   return info?.CheckpointLoaderSimple?.input?.required?.ckpt_name?.[0] || [];
 }
 
-async function buildWorkflow(prompt, seed) {
+async function buildWorkflow(prompt, seed, negative = NEGATIVE) {
   if (fs.existsSync(WORKFLOW_FILE)) {
     // 사용자 워크플로: {{PROMPT}}, {{NEGATIVE}}, {{SEED}} 자리를 채운다
     const raw = fs.readFileSync(WORKFLOW_FILE, "utf8");
     const filled = raw
       .replaceAll('"{{SEED}}"', String(seed))
       .replaceAll("{{PROMPT}}", jsonEscape(prompt))
-      .replaceAll("{{NEGATIVE}}", jsonEscape(NEGATIVE));
+      .replaceAll("{{NEGATIVE}}", jsonEscape(negative));
     return JSON.parse(filled);
   }
   const ckpt = COMFY_CHECKPOINT || (await listCheckpoints())[0];
@@ -195,7 +205,7 @@ async function buildWorkflow(prompt, seed) {
   return {
     "1": { class_type: "CheckpointLoaderSimple", inputs: { ckpt_name: ckpt } },
     "2": { class_type: "CLIPTextEncode", inputs: { text: prompt, clip: ["1", 1] } },
-    "3": { class_type: "CLIPTextEncode", inputs: { text: NEGATIVE, clip: ["1", 1] } },
+    "3": { class_type: "CLIPTextEncode", inputs: { text: negative, clip: ["1", 1] } },
     "4": { class_type: "EmptyLatentImage", inputs: { width: Math.round(size * 1.25 / 64) * 64, height: size, batch_size: 1 } },
     "5": {
       class_type: "KSampler",
@@ -206,8 +216,8 @@ async function buildWorkflow(prompt, seed) {
   };
 }
 
-async function comfyGenerate(prompt, seed) {
-  const workflow = await buildWorkflow(prompt, seed);
+async function comfyGenerate(prompt, seed, negative) {
+  const workflow = await buildWorkflow(prompt, seed, negative);
   const r = await fetch(`${COMFY_URL}/prompt`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

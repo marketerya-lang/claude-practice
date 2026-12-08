@@ -147,7 +147,7 @@ $("#make-book").onclick = async () => {
   btn.disabled = true;
   btn.textContent = "📖 그림책 원고 쓰는 중…";
   try {
-    const book = await api("/api/storybook", { messages: state.messages });
+    const book = await api("/api/storybook", { messages: state.messages, style: $("#style").value });
     openBook(book);
     drawAll();
   } catch (e) {

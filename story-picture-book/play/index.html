@@ -53,6 +53,9 @@ button:disabled{opacity:.45;cursor:default}
 .shelf{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .shelf button{background:var(--paper);border:2px solid var(--line)}
 .err{color:#d6453b}
+.styles{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.styles button{background:var(--bg);border:2px solid var(--line);font-size:15px;padding:8px 14px}
+.styles button[aria-checked=true]{background:var(--green);border-color:var(--green);color:#fff}
 .player{position:fixed;inset:0;background:#141019;color:#fff;display:flex;flex-direction:column;z-index:9}
 .stage{flex:1;overflow:hidden;display:grid;place-items:center}
 .stage img{max-width:100%;max-height:100%;object-fit:contain}
@@ -95,6 +98,12 @@ button:disabled{opacity:.45;cursor:default}
       <button id="mic" class="mic hide" aria-label="말로 하기">말하기</button>
       <input id="inp" placeholder="토리에게 이야기해 주세요" autocomplete="off">
       <button id="send" class="go">보내기</button>
+    </div>
+    <div class="styles" role="radiogroup" aria-label="그림체">
+      <span class="small">그림체</span>
+      <button role="radio" data-style="flat" aria-checked="true">납작 곰돌이 카툰</button>
+      <button role="radio" data-style="water" aria-checked="false">수채화 동화</button>
+      <button role="radio" data-style="crayon" aria-checked="false">크레용 그림</button>
     </div>
     <div class="bar">
       <label class="small"><input type="checkbox" id="voice" checked> 토리 목소리로 듣기</label>
@@ -139,7 +148,23 @@ const TORI = `너는 4~8살 아이와 함께 동화를 만드는 다정한 곰�
 - 무섭거나 폭력적인 쪽으로 가면 혼내지 말고 따뜻하고 재미있는 쪽으로 살짝 돌려.
 - 아이의 실제 이름·주소·학교 같은 개인정보는 묻지 마.
 - 6~10번 주고받아 이야기가 모이면 "이제 그림책으로 만들어 볼까?"라고 제안해.`;
-const S = { msgs: [], book: null, play: null, sample: null, tts: null, dict: null };
+const STYLES = {
+  flat: { name: "납작 곰돌이 카툰", look: "요즘 TV 애니메이션 같은 납작한 2D 카툰. 통통하고 둥근 몸, 작은 점 눈, 작은 타원 코, 단순한 팔다리, 무뚝뚝하지만 귀여운 표정",
+    draw: `- 그림체: 납작한 2D 카툰(flat vector). 그라데이션·외곽선·입체 그림자 없이 단색 면만 써.
+- 등장인물: 통통하고 둥근 덩어리 같은 몸, 짧은 팔다리, 아주 작은 검은 점 눈, 작은 타원 주둥이/코, 단순한 표정.
+- 배경: 단순한 도형으로 만든 도시·숲·방, 원근 없이 평평하게, 소품은 적게.
+- 색: 차분하고 살짝 탁한 파스텔(베이지, 갈색, 미색, 연회색, 세이지 그린, 하늘색).`,
+    palette: ["#c9a27e", "#7a5338", "#f4efe6", "#a9c4b0", "#9cc7e0"] },
+  water: { name: "수채화 동화", look: "부드러운 수채화 그림책. 둥글고 귀여운 인물, 따뜻한 빛",
+    draw: "- 그림체: 수채화 그림책. 둥글고 귀여운 도형, 부드러운 그라데이션, 그림자와 밝은 테두리로 입체감, 반투명한 색 번짐.", palette: [] },
+  crayon: { name: "크레용 그림", look: "아이가 크레용으로 그린 듯한 삐뚤빼뚤 귀여운 그림",
+    draw: "- 그림체: 아이가 크레용으로 그린 그림. 굵고 조금 삐뚤한 선(stroke-linecap round), 선명한 원색, 하얀 종이 배경, 단순한 도형.", palette: ["#e94f37", "#f6c90e", "#3f88c5", "#44bba4", "#ffffff"] },
+};
+const S = { msgs: [], book: null, play: null, sample: null, tts: null, dict: null, style: "flat" };
+document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => {
+  S.style = b.dataset.style;
+  document.querySelectorAll("[data-style]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+}));
 let shelf = [];
 try { shelf = JSON.parse(localStorage.getItem("tori-books") || "[]"); } catch {}
 const saveShelf = () => { try { localStorage.setItem("tori-books", JSON.stringify(shelf.slice(0, 12))); } catch {} };
@@ -199,12 +224,13 @@ async function makeBook() {
   try {
     const v = await S.sample.json(`너는 어린이 그림책 작가야. 아래 대화로 6쪽짜리 그림책을 만들어.
 아이 아이디어(이름, 색깔, 엉뚱한 설정)를 그대로 살리고, 소리 내어 읽기 좋은 쉬운 한국어로 쪽마다 2~3문장, 의성어·의태어를 조금 섞어. 마지막 쪽은 행복한 끝.
+그림체는 "${STYLES[S.style].name}"(${STYLES[S.style].look})이니 등장인물 생김새도 이 그림체에 맞게 정해. 유명 만화·애니메이션 캐릭터를 따라 하지 말고 새 캐릭터로 만들어.
 JSON만 출력: {"title": "제목", "look": "모든 쪽에서 똑같이 그릴 등장인물 생김새(색, 옷, 소품)를 한국어로 자세히", "palette": ["#hex",5개], "pages": [{"text": "읽어 줄 글", "scene": "이 쪽 그림에 그릴 장면 한 문장"}]}
 
 대화:
 ${talk}`, { modelTier: "default" });
     if (!v || !Array.isArray(v.pages) || !v.pages.length) throw new Error("bad");
-    S.book = { id: Date.now().toString(36), title: String(v.title || "우리들의 동화"), look: String(v.look || ""), palette: Array.isArray(v.palette) ? v.palette.map(String).slice(0, 6) : [], pages: v.pages.slice(0, 8).map((p) => ({ text: String(p.text || ""), scene: String(p.scene || ""), svg: "" })) };
+    S.book = { id: Date.now().toString(36), style: S.style, title: String(v.title || "우리들의 동화"), look: String(v.look || ""), palette: Array.isArray(v.palette) ? v.palette.map(String).slice(0, 6) : [], pages: v.pages.slice(0, 8).map((p) => ({ text: String(p.text || ""), scene: String(p.scene || ""), svg: "" })) };
     note(""); showBook(); storeBook(); drawMissing();
   } catch (e) {
     note("그림책을 만들지 못했어요. 토리와 조금 더 이야기한 뒤 다시 눌러 주세요.", true);
@@ -231,9 +257,10 @@ async function drawPage(i) {
   try {
     const r = await S.sample(`어린이 그림책의 한 장면을 SVG 하나로 그려 줘.
 - viewBox="0 0 800 600", 화면을 꽉 채우는 배경(하늘·땅·방 등)부터 그리고, 주인공을 크고 또렷하게.
-- 둥글고 귀여운 도형, 부드러운 그라데이션, 그림자와 밝은 테두리로 입체감. 글자·텍스트는 넣지 마.
+${(STYLES[bk.style] || STYLES.water).draw}
+- 글자·텍스트는 넣지 마.
 - 무섭지 않고 따뜻한 분위기. 12KB 이하.
-- 색 팔레트: ${bk.palette.join(", ") || "따뜻한 파스텔"}
+- 색 팔레트: ${((STYLES[bk.style] || {}).palette || []).concat(bk.palette).slice(0, 7).join(", ") || "따뜻한 파스텔"}
 - 등장인물 생김새(모든 쪽 동일): ${bk.look}
 - 이 쪽 장면: ${p.scene}
 - 이 쪽 글: ${p.text}
