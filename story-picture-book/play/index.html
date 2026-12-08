@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토리의 동화 그림책</title>
+<meta name="claude:search" content="아이가 이야기 친구 토리와 대화하며 동화를 만들면 그림책으로 바꿔 주는 놀이 페이지. 장면마다 그림이 그려지고, 그림과 자막을 넘기며 목소리로 읽어 주는 영상처럼 볼 수 있다. 크레용 종이 느낌의 따뜻한 그림책 화면. 동화 만들기, 그림책 생성기, 스토리텔링 놀이.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 장난스러운 그림책 — 아이가 주인공, 어른은 옆에서 읽어 주는 사람
+   IDEA: 펼쳐 놓은 그림책 한 권 — 왼쪽은 이야기 나누기, 책장은 종이처럼 넘어간다
+   PICTURE: 언덕 위 곰 토리가 책을 펼친 장면(SVG), 이후엔 Claude가 그린 장면 그림이 주인공
+   COLOUR and TYPE: 크림 종이 #fff4e0, 숲 초록 #2f6b4f, 노을 주황 #ff7b4a / Jua 제목 + Gowun Dodum 본문
+   LAYOUT: 위 띠(제목+장면) → 대화 카드 → 책 페이지 격자, 600px 아래는 한 줄로 */
+:root{color-scheme:light dark;--bg:light-dark(#fff4e0,#1d1a2b);--paper:light-dark(#fffdf7,#2a2640);--ink:light-dark(#3a2a20,#f6ecdc);--mute:light-dark(#8a7462,#b8aac8);--green:light-dark(#2f6b4f,#7fd3a6);--sun:#ff7b4a;--kid:light-dark(#ffe08a,#6b5520);--tori:light-dark(#dff1e6,#24453a);--line:light-dark(#ead8bd,#3d3858)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font:inherit;font-family:Jua,sans-serif;font-size:17px;border:0;border-radius:16px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--sun);color:#fff}
+.hide{display:none!important}
+.hero{background:var(--green);color:#fff8ea;padding:clamp(22px,4vw,48px) max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0 0 20px;max-width:30em;opacity:.92}
+.hero .art{display:block;width:100%;height:auto}
+.wrap{max-width:1140px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:18px}
+.msgs{display:flex;flex-direction:column;gap:10px;max-height:52vh;min-height:220px;overflow-y:auto;padding:4px}
+.b{max-width:80%;padding:11px 16px;border-radius:20px;font-size:18px;white-space:pre-wrap}
+.b.a{background:var(--tori);align-self:flex-start;border-bottom-left-radius:6px}
+.b.a::before{content:"토리";display:block;font:14px Jua,sans-serif;color:var(--green)}
+.b.u{background:var(--kid);align-self:flex-end;border-bottom-right-radius:6px}
+.b.wait{opacity:.6}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.row input{flex:1 1 220px;font:inherit;font-size:18px;padding:12px 16px;border-radius:24px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.mic.on{background:#e5484d;color:#fff}
+.small{font-size:14px;color:var(--mute)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bookhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:36px 0 8px}
+.bookhead h2{font-size:clamp(26px,4vw,38px);margin:0;line-height:1.1}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;margin-top:14px}
+.pg{background:var(--paper);border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.pic{aspect-ratio:4/3;background:var(--tori);display:grid;place-items:center;color:var(--mute)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic.busy::after{content:"그리는 중…";font-family:Jua;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.pg .t{padding:12px 14px}
+.pg textarea{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;resize:vertical;min-height:4.6em}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.shelf button{background:var(--paper);border:2px solid var(--line)}
+.err{color:#d6453b}
+.player{position:fixed;inset:0;background:#141019;color:#fff;display:flex;flex-direction:column;z-index:9}
+.stage{flex:1;overflow:hidden;display:grid;place-items:center}
+.stage img{max-width:100%;max-height:100%;object-fit:contain}
+.stage img.kb{animation:kb 16s ease-in-out forwards,fade .8s}
+@keyframes kb{to{transform:scale(1.1) translate(-2%,-1%)}}
+@keyframes fade{from{opacity:0}}
+.sub{margin:0;padding:18px 24px 26px;text-align:center;font-size:clamp(19px,2.8vw,28px);line-height:1.5;background:#0009;min-height:4.4em}
+.ctl{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.ctl button{background:#fff3;color:#fff}
+@media(prefers-reduced-motion:reduce){.stage img.kb,.pic.busy::after{animation:none}}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.b{max-width:92%}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1>토리랑 만드는 우리 아이 동화 그림책</h1>
+    <p>토리에게 이야기를 들려주면 그림책이 되고, 그림을 넘기며 읽어 주는 영상이 돼요.</p>
+  </div>
+  <svg class="art" viewBox="0 0 520 250" role="img" aria-label="언덕 위에서 곰 토리가 그림책을 펼치고 있어요">
+    <circle cx="430" cy="62" r="34" fill="#ffd36b"/><circle cx="430" cy="62" r="48" fill="#ffd36b" opacity=".25"/>
+    <path d="M0 250V170Q130 110 260 160T520 140V250Z" fill="#4f9a6f"/><path d="M0 250V205Q160 170 330 200T520 190V250Z" fill="#3c845c"/>
+    <defs><g id="tree"><rect x="-5" y="-10" width="10" height="34" rx="3" fill="#7a4e2d"/><circle r="24" cy="-22" fill="#2e7650"/><circle r="15" cx="-8" cy="-30" fill="#3f9466" opacity=".8"/></g></defs>
+    <use href="#tree" x="60" y="150"/><use href="#tree" x="470" y="150"/>
+    <ellipse cx="250" cy="226" rx="96" ry="12" fill="#2a6646" opacity=".5"/>
+    <circle cx="214" cy="112" r="15" fill="#8a5a36"/><circle cx="286" cy="112" r="15" fill="#8a5a36"/>
+    <ellipse cx="250" cy="182" rx="56" ry="50" fill="#a06a40"/><circle cx="250" cy="138" r="42" fill="#a06a40"/>
+    <ellipse cx="250" cy="152" rx="18" ry="13" fill="#f1d3ae"/><circle cx="250" cy="146" r="5" fill="#3a2a20"/>
+    <circle cx="234" cy="130" r="4.5" fill="#3a2a20"/><circle cx="266" cy="130" r="4.5" fill="#3a2a20"/>
+    <circle cx="224" cy="146" r="6" fill="#ff9c7a" opacity=".6"/><circle cx="276" cy="146" r="6" fill="#ff9c7a" opacity=".6"/>
+    <path d="M200 196L250 206L300 196L300 232L250 240L200 232Z" fill="#fffdf7"/><path d="M250 206V240" stroke="#ead8bd" stroke-width="3"/>
+    <path d="M212 210l28 5M212 220l28 5M260 215l28-5M260 225l28-5" stroke="#ff7b4a" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-label="토리와 이야기 나누기">
+    <div id="msgs" class="msgs" aria-live="polite"></div>
+    <div class="row">
+      <button id="mic" class="mic hide" aria-label="말로 하기">말하기</button>
+      <input id="inp" placeholder="토리에게 이야기해 주세요" autocomplete="off">
+      <button id="send" class="go">보내기</button>
+    </div>
+    <div class="bar">
+      <label class="small"><input type="checkbox" id="voice" checked> 토리 목소리로 듣기</label>
+      <span>
+        <button id="restart">처음부터</button>
+        <button id="make" class="go" disabled>그림책으로 만들기</button>
+      </span>
+    </div>
+    <p id="note" class="small"></p>
+  </section>
+
+  <section id="bookArea" class="hide">
+    <div class="bookhead">
+      <h2 id="title"></h2>
+      <span><button id="redraw">빠진 그림 그리기</button> <button id="play" class="go">▶ 영상으로 보기</button></span>
+    </div>
+    <p id="prog" class="small"></p>
+    <div id="pages" class="pages"></div>
+  </section>
+
+  <section id="shelfArea" class="hide">
+    <h2 class="jua" style="margin:40px 0 0">내 책장</h2>
+    <p class="small">이 브라우저에만 저장돼요.</p>
+    <div id="shelf" class="shelf"></div>
+  </section>
+</main>
+
+<div id="player" class="player hide" role="dialog" aria-label="그림책 영상">
+  <div class="stage"><img id="pimg" alt=""></div>
+  <p id="ptext" class="sub"></p>
+  <div class="ctl"><button id="pprev" aria-label="이전">◀</button><button id="ppause" aria-label="멈춤">⏸</button><button id="pnext" aria-label="다음">▶</button><button id="pclose" aria-label="닫기">✕</button></div>
+</div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const HELLO = "안녕! 나는 이야기 친구 곰돌이 토리야. 우리 같이 동화를 만들어 볼까? 주인공은 누구로 할까? 동물? 공주? 로봇?";
+const TORI = `너는 4~8살 아이와 함께 동화를 만드는 다정한 곰돌이 이야기 친구 "토리"야.
+- 아주 쉬운 한국어로 1~3문장만 말하고, 마지막엔 아이가 고를 수 있는 질문 하나만 해.
+- 아이 아이디어는 무조건 칭찬하고 이야기에 꼭 넣어. 맞춤법은 고치지 마.
+- 순서: 주인공 → 사는 곳 → 친구 → 생긴 문제 → 해결 → 행복한 끝.
+- 무섭거나 폭력적인 쪽으로 가면 혼내지 말고 따뜻하고 재미있는 쪽으로 살짝 돌려.
+- 아이의 실제 이름·주소·학교 같은 개인정보는 묻지 마.
+- 6~10번 주고받아 이야기가 모이면 "이제 그림책으로 만들어 볼까?"라고 제안해.`;
+const S = { msgs: [], book: null, play: null, sample: null, tts: null, dict: null };
+let shelf = [];
+try { shelf = JSON.parse(localStorage.getItem("tori-books") || "[]"); } catch {}
+const saveShelf = () => { try { localStorage.setItem("tori-books", JSON.stringify(shelf.slice(0, 12))); } catch {} };
+
+function bubble(role, text, extra = "") {
+  const d = document.createElement("div");
+  d.className = `b ${role} ${extra}`; d.textContent = text;
+  $("#msgs").append(d); $("#msgs").scrollTop = $("#msgs").scrollHeight;
+  return d;
+}
+function note(t, bad) { $("#note").textContent = t || ""; $("#note").className = "small" + (bad ? " err" : ""); }
+function restart() {
+  S.msgs = [{ role: "assistant", content: HELLO }];
+  $("#msgs").innerHTML = ""; bubble("a", HELLO); $("#make").disabled = true; note("");
+}
+
+// 말하기 (읽어 주기)
+async function say(text, opts = {}) {
+  if (S.tts) {
+    try { await S.tts.speak(text, { language: "ko", voice: "airy", rate: 0.92, ...opts }); return true; }
+    catch (e) { if (e && e.code === "not_granted") S.tts = null; return false; }
+  }
+  if (!("speechSynthesis" in window)) return false;
+  return new Promise((ok) => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 0.92;
+    u.onend = () => ok(true); u.onerror = () => ok(false); speechSynthesis.speak(u);
+  });
+}
+function hush() { try { S.tts && S.tts.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} }
+
+// 대화
+async function send() {
+  const text = $("#inp").value.trim();
+  if (!text || !S.sample) { if (!S.sample) note("Claude 연결을 기다리는 중이에요. 잠시 후 다시 눌러 주세요."); return; }
+  $("#inp").value = ""; bubble("u", text); S.msgs.push({ role: "user", content: text });
+  const w = bubble("a", "음… 생각 중이야", "wait"); $("#send").disabled = true; note("");
+  const talk = S.msgs.map((m) => `${m.role === "user" ? "아이" : "토리"}: ${m.content}`).join("\n");
+  try {
+    const r = await S.sample(`${TORI}\n\n지금까지 대화:\n${talk}\n\n토리가 이어서 할 말만 써. 이름표나 따옴표 없이.`, { modelTier: "quick", cache: false, onText: ({ text }) => { w.classList.remove("wait"); w.textContent = text; } });
+    const reply = r.text.trim().replace(/^토리\s*[:：]\s*/, "");
+    w.textContent = reply; w.classList.remove("wait"); S.msgs.push({ role: "assistant", content: reply });
+    if ($("#voice").checked) say(reply, { rate: 1 });
+  } catch (e) {
+    w.remove(); S.msgs.pop(); $("#inp").value = text;
+    note(e && e.code === "rate_limited" ? "잠깐 쉬었다가 다시 보내 주세요." : "토리가 대답하지 못했어요. 다시 보내 볼까요?", true);
+  } finally {
+    $("#send").disabled = false;
+    $("#make").disabled = S.msgs.filter((m) => m.role === "user").length < 3;
+  }
+}
+
+// 그림책 원고
+async function makeBook() {
+  const b = $("#make"); b.disabled = true; b.textContent = "원고 쓰는 중…"; note("토리가 그림책 원고를 쓰고 있어요. 30초쯤 걸려요.");
+  const talk = S.msgs.map((m) => `${m.role === "user" ? "아이" : "토리"}: ${m.content}`).join("\n");
+  try {
+    const v = await S.sample.json(`너는 어린이 그림책 작가야. 아래 대화로 6쪽짜리 그림책을 만들어.
+아이 아이디어(이름, 색깔, 엉뚱한 설정)를 그대로 살리고, 소리 내어 읽기 좋은 쉬운 한국어로 쪽마다 2~3문장, 의성어·의태어를 조금 섞어. 마지막 쪽은 행복한 끝.
+JSON만 출력: {"title": "제목", "look": "모든 쪽에서 똑같이 그릴 등장인물 생김새(색, 옷, 소품)를 한국어로 자세히", "palette": ["#hex",5개], "pages": [{"text": "읽어 줄 글", "scene": "이 쪽 그림에 그릴 장면 한 문장"}]}
+
+대화:
+${talk}`, { modelTier: "default" });
+    if (!v || !Array.isArray(v.pages) || !v.pages.length) throw new Error("bad");
+    S.book = { id: Date.now().toString(36), title: String(v.title || "우리들의 동화"), look: String(v.look || ""), palette: Array.isArray(v.palette) ? v.palette.map(String).slice(0, 6) : [], pages: v.pages.slice(0, 8).map((p) => ({ text: String(p.text || ""), scene: String(p.scene || ""), svg: "" })) };
+    note(""); showBook(); storeBook(); drawMissing();
+  } catch (e) {
+    note("그림책을 만들지 못했어요. 토리와 조금 더 이야기한 뒤 다시 눌러 주세요.", true);
+  } finally { b.disabled = false; b.textContent = "그림책으로 만들기"; }
+}
+
+// 그림 (Claude가 그린 SVG를 정리해서 이미지로만 보여 준다)
+function cleanSvg(raw) {
+  const m = String(raw).match(/<svg[\s\S]*<\/svg>/i); if (!m) return "";
+  const doc = new DOMParser().parseFromString(m[0], "image/svg+xml");
+  const svg = doc.documentElement; if (svg.nodeName.toLowerCase() !== "svg") return "";
+  doc.querySelectorAll("script,foreignObject,image,a,iframe,style").forEach((n) => n.remove());
+  doc.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => {
+    if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !a.value.startsWith("#"))) n.removeAttribute(a.name);
+  }));
+  if (!svg.getAttribute("viewBox")) svg.setAttribute("viewBox", "0 0 800 600");
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  return new XMLSerializer().serializeToString(svg);
+}
+const svgUrl = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+
+async function drawPage(i) {
+  const bk = S.book, p = bk.pages[i]; setPic(i, true);
+  try {
+    const r = await S.sample(`어린이 그림책의 한 장면을 SVG 하나로 그려 줘.
+- viewBox="0 0 800 600", 화면을 꽉 채우는 배경(하늘·땅·방 등)부터 그리고, 주인공을 크고 또렷하게.
+- 둥글고 귀여운 도형, 부드러운 그라데이션, 그림자와 밝은 테두리로 입체감. 글자·텍스트는 넣지 마.
+- 무섭지 않고 따뜻한 분위기. 12KB 이하.
+- 색 팔레트: ${bk.palette.join(", ") || "따뜻한 파스텔"}
+- 등장인물 생김새(모든 쪽 동일): ${bk.look}
+- 이 쪽 장면: ${p.scene}
+- 이 쪽 글: ${p.text}
+<svg>로 시작해서 </svg>로 끝나는 코드만 출력해.`, { modelTier: "default" });
+    const svg = cleanSvg(r.text); if (!svg) throw new Error("no svg");
+    p.svg = svg; storeBook();
+  } catch (e) { $("#prog").textContent = `${i + 1}쪽 그림을 못 그렸어요. "빠진 그림 그리기"를 눌러 주세요.`; }
+  setPic(i, false); progress();
+}
+async function drawMissing() {
+  const bk = S.book; $("#redraw").disabled = true;
+  const todo = bk.pages.map((p, i) => i).filter((i) => !bk.pages[i].svg);
+  const run = async () => { while (todo.length && S.book === bk) await drawPage(todo.shift()); };
+  await Promise.all([run(), run()]);
+  $("#redraw").disabled = false;
+}
+
+function showBook() {
+  const bk = S.book; $("#bookArea").classList.remove("hide"); $("#title").textContent = bk.title;
+  $("#pages").innerHTML = "";
+  bk.pages.forEach((p, i) => {
+    const el = document.createElement("article"); el.className = "pg";
+    el.innerHTML = `<div class="pic"></div><div class="t"><div class="small">${i + 1}쪽</div><textarea aria-label="${i + 1}쪽 글"></textarea><button class="re">다시 그리기</button></div>`;
+    const ta = el.querySelector("textarea"); ta.value = p.text;
+    ta.onchange = () => { p.text = ta.value; storeBook(); };
+    el.querySelector(".re").onclick = () => drawPage(i);
+    $("#pages").append(el); setPic(i, false);
+  });
+  progress(); $("#bookArea").scrollIntoView({ behavior: "smooth" });
+}
+function setPic(i, busy) {
+  const box = $("#pages").children[i]?.querySelector(".pic"); if (!box) return;
+  const p = S.book.pages[i]; box.classList.toggle("busy", busy); box.innerHTML = "";
+  if (!busy && p.svg) { const img = new Image(); img.alt = p.scene; img.src = svgUrl(p.svg); box.append(img); }
+  else if (!busy) box.textContent = "아직 그림이 없어요";
+}
+function progress() {
+  const bk = S.book, n = bk.pages.filter((p) => p.svg).length;
+  $("#prog").textContent = n === bk.pages.length ? `그림 ${n}장 완성! ▶ 영상으로 보기를 눌러 보세요.` : `그림 ${n} / ${bk.pages.length}장 그리는 중…`;
+}
+function storeBook() {
+  const bk = S.book; shelf = [bk, ...shelf.filter((b) => b.id !== bk.id)]; saveShelf(); renderShelf();
+}
+function renderShelf() {
+  $("#shelfArea").classList.toggle("hide", !shelf.length); $("#shelf").innerHTML = "";
+  shelf.forEach((b) => { const x = document.createElement("button"); x.textContent = b.title; x.onclick = () => { S.book = b; showBook(); }; $("#shelf").append(x); });
+}
+
+// 영상처럼 보기
+async function playAt(i) {
+  const bk = S.book; if (i < 0) i = 0;
+  if (i >= bk.pages.length) return closePlayer();
+  const token = {}; S.play = { i, token, paused: false };
+  const img = $("#pimg"), p = bk.pages[i];
+  img.className = ""; void img.offsetWidth;
+  img.src = p.svg ? svgUrl(p.svg) : ""; img.alt = p.scene; img.className = p.svg ? "kb" : "";
+  $("#ptext").textContent = p.text; $("#ppause").textContent = "⏸";
+  hush();
+  const ok = await say(i === 0 ? `${bk.title}. ${p.text}` : p.text);
+  if (S.play?.token !== token) return;
+  await new Promise((r) => setTimeout(r, ok ? 1200 : 6000));
+  if (S.play?.token === token && !S.play.paused) playAt(i + 1);
+}
+function closePlayer() { S.play = null; hush(); $("#player").classList.add("hide"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+
+$("#send").onclick = send;
+$("#inp").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) send(); };
+$("#make").onclick = makeBook;
+$("#restart").onclick = restart;
+$("#redraw").onclick = drawMissing;
+$("#play").onclick = () => { $("#player").classList.remove("hide"); $("#player").requestFullscreen?.().catch(() => {}); playAt(0); };
+$("#pprev").onclick = () => S.play && playAt(S.play.i - 1);
+$("#pnext").onclick = () => S.play && playAt(S.play.i + 1);
+$("#pclose").onclick = closePlayer;
+$("#ppause").onclick = () => {
+  const P = S.play; if (!P) return; P.paused = !P.paused;
+  $("#pimg").style.animationPlayState = P.paused ? "paused" : "running";
+  $("#ppause").textContent = P.paused ? "▶" : "⏸";
+  if (P.paused) hush(); else playAt(P.i);
+};
+document.addEventListener("keydown", (e) => {
+  if (!S.play) return;
+  if (e.key === "Escape") closePlayer();
+  if (e.key === "ArrowRight") playAt(S.play.i + 1);
+  if (e.key === "ArrowLeft") playAt(S.play.i - 1);
+});
+
+$("#mic").onclick = () => {
+  const d = S.dict; if (!d) return;
+  if ($("#mic").classList.contains("on")) { d.stop().catch(() => {}); return; }
+  hush(); $("#inp").value = "";
+  d.start().catch((e) => { if (e && e.code === "not_granted") { S.dict = null; $("#mic").classList.add("hide"); } });
+};
+
+restart(); renderShelf();
+
+if (window.claude && claude.use) {
+  claude.use("sample").then((s) => { S.sample = s; if (!s) { note("이 화면에서는 Claude에 연결할 수 없어요.", true); $("#send").disabled = true; } });
+  claude.use("tts").then((t) => { S.tts = t; });
+  claude.use("dictation").then((d) => {
+    S.dict = d; if (!d) return;
+    $("#mic").classList.remove("hide");
+    let base = "";
+    d.onState(({ state }) => {
+      const on = state === "listening"; $("#mic").classList.toggle("on", on); $("#mic").textContent = on ? "그만" : "말하기";
+      if (on) base = ""; else if ($("#inp").value.trim()) send();
+    });
+    d.onPartial(({ text }) => { $("#inp").value = (base + " " + text).trim(); });
+    d.onFinal(({ text }) => { base = (base + " " + text).trim(); $("#inp").value = base; });
+  });
+} else { note("Claude 안에서 열어야 토리와 이야기할 수 있어요.", true); }
+}
+</script>
+</body>
+</html>
