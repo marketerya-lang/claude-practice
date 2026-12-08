@@ -97,6 +97,11 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .dcard.drag{z-index:20;cursor:grabbing;filter:drop-shadow(0 12px 14px rgba(0,0,0,.3))}
 .dcard.back{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
 .tray .dcard{transition:width .25s}.tray .dcard .fbox{transition:height .25s}
+.mapbox.picking{touch-action:none;cursor:grab}.mapbox.picking:active{cursor:grabbing}
+.mzoom{position:absolute;right:8px;bottom:8px;display:none;flex-direction:column;gap:6px}
+.mapbox.picking .mzoom{display:flex}
+.mzoom button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:var(--pink,#ff6f91);color:#fff;font:700 26px/1 Jua,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer;padding:0}
+.mzoom button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .tray.picking{gap:5px;margin-top:8px;min-height:0;align-items:center}
 @media(max-width:600px){.mapbox.picking .mlegend{display:none}.mlegend span{font-size:10px;padding:1px 6px 1px 3px}.mlegend i{width:9px;height:9px}}
 .tray .dcard.back{transition:transform .4s cubic-bezier(.3,1.5,.5,1),width .25s}
@@ -415,7 +420,7 @@ function paintMap(box,skip){return mapText().then(t=>{box.innerHTML=t;const svg=
  return svg}).catch(()=>{box.innerHTML='<p class="note">지도를 불러오지 못했어요.</p>';return null})}
 function fitBox(b){let[x,y,w,h]=b.split(' ').map(Number);const R=1000/521;if(w/h>R){const nh=w/R;y-=(nh-h)/2;h=nh}else{const nw=h*R;x-=(nw-w)/2;w=nw}return[x,y,w,h]}
 function zoom(svg,to,ms){return new Promise(res=>{const from=svg.getAttribute('viewBox').split(' ').map(Number);const t0=performance.now();
- const step=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;svg.setAttribute('viewBox',from.map((v,i)=>v+(to[i]-v)*e).join(' '));k<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
+ const step=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-(-2*k+2)**2/2;svg.setAttribute('viewBox',from.map((v,i)=>v+(to[i]-v)*e).join(' '));if(G&&svg===G.svg)pinScale();k<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)})}
 function celebrate(box,c){paintMap(box,c).then(svg=>{if(!svg)return;
  const els=[...svg.querySelectorAll(`[data-c="${c}"]`)].map(e=>{let x=0;try{const b=e.getBBox();x=b.x+b.width/2}catch(_){}return[x,e]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(e=>e.classList.add('full'));return}
@@ -471,15 +476,16 @@ function drawPlay(){
  paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;
   G.nb=fitBox(CN[G.c][2]);G.picking=false;svg.setAttribute('viewBox',G.nb.join(' '));
   G.done.forEach(k=>{plant(k,false);flagFill(k,false)});
-  svg.addEventListener('click',e=>{if(!G.sel)return;tryDrop(G.sel,e.clientX,e.clientY)})})}
+  const gm=document.getElementById('gmap');gm.addEventListener('click',e=>{if(e.target.closest('.mzoom'))return;if(G.panned){G.panned=false;return}if(!G.sel)return;tryDrop(G.sel,e.clientX,e.clientY)});
+  mapGestures(gm)})}
 function plant(k,anim){const svg=G.svg,x=C.find(y=>y.k===k),cp=svg.querySelector(`[data-cap="${k}"]`);if(!cp)return;
  svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('todo');e.classList.add('got')});
  const vb=G.nb||svg.getAttribute('viewBox').split(' ').map(Number),u=vb[2]/100,fw=u*5.2,fh=fw/Math.max(1.2,Math.min(x.r,2)),cx=+cp.getAttribute('cx'),cy=+cp.getAttribute('cy');
  const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('class','pin'+(anim?' new':''));g.dataset.k=k;
- g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${u*.55}" class="pdot"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-u*7}" class="pole" stroke-width="${u*.35}"/>
+ g.innerHTML=`<g class="pz"><circle cx="${cx}" cy="${cy}" r="${u*.55}" class="pdot"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-u*7}" class="pole" stroke-width="${u*.35}"/>
   <g class="wave" style="transform-origin:${cx}px ${cy-u*7}px"><image href="flags/${k}.svg" x="${cx}" y="${cy-u*7}" width="${fw}" height="${fh}" preserveAspectRatio="none"/></g>
-  <g class="plab"><rect x="${cx-u*7}" y="${cy+u*1}" width="${u*14}" height="${u*4.4}" rx="${u*2.2}"/><text x="${cx}" y="${cy+u*2.95}" font-size="${u*1.75}">${x.n}</text><text x="${cx}" y="${cy+u*4.7}" font-size="${u*1.4}" class="pc">${x.c}</text></g>`;
- svg.querySelector('.pins').appendChild(g);
+  <g class="plab"><rect x="${cx-u*7}" y="${cy+u*1}" width="${u*14}" height="${u*4.4}" rx="${u*2.2}"/><text x="${cx}" y="${cy+u*2.95}" font-size="${u*1.75}">${x.n}</text><text x="${cx}" y="${cy+u*4.7}" font-size="${u*1.4}" class="pc">${x.c}</text></g></g>`;
+ svg.querySelector('.pins').appendChild(g);pinScale();
  const lab=g.querySelector('.plab rect'),t1=g.querySelectorAll('text');try{const w=Math.max(t1[0].getBBox().width,t1[1].getBBox().width)+u*2.4;lab.setAttribute('x',cx-w/2);lab.setAttribute('width',w)}catch(e){}
  layoutPins(svg)}
 /* 깃발·이름표가 서로 겹치지 않게 자리 잡기 */
@@ -498,7 +504,7 @@ function layoutPins(svg){const P=[...svg.querySelectorAll('.pins .pin')],used=[]
   const d=cand.find(c=>!hit(box(c))&&inv(box(c)))||cand.find(c=>!hit(box(c)))||[0,0];
   lab.setAttribute('transform',`translate(${d[0]} ${d[1]})`);used.push(box(d));
   let ln=g.querySelector('.lead');if(d[0]||d[1]){const[bx,by]=box(d),px=Math.max(bx,Math.min(cx,bx+w)),py=Math.max(by,Math.min(cy,by+h));
-   if(!ln){ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','lead');g.insertBefore(ln,lab)}
+   if(!ln){ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','lead');lab.parentNode.insertBefore(ln,lab)}
    ln.setAttribute('x1',cx);ln.setAttribute('y1',cy);ln.setAttribute('x2',px);ln.setAttribute('y2',py);ln.setAttribute('stroke-width',u*.25);ln.setAttribute('stroke-dasharray',`${u*.6} ${u*.4}`)}else if(ln)ln.remove()})}
 /* 맞힌 나라를 그 나라 국기 무늬로 칠하기: 수도에서부터 잉크처럼 퍼져요 */
 function flagFill(k,anim){const svg=G&&G.svg;if(!svg)return;const NS='http://www.w3.org/2000/svg';
@@ -528,7 +534,7 @@ function tryDrop(card,px,py){if(!G||!G.svg){back(card);return}const k=card.datas
  if(hitOK(k,px,py)){const first=!G.miss[k];G.stars.push(first);rec('geo',first,k);G.done.add(k);beep(true);card.remove();G.sel=null;unpickLater(1600);
   plant(k,true);setTimeout(()=>flagFill(k,true),350);m.textContent=`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}.`;say(`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}`);
   if(G.done.size===G.list.length)setTimeout(geoDone,2200)}
- else{G.miss[k]=(G.miss[k]||0)+1;buzz();back(card);m.textContent=`여기는 ${josa(x.n,'이','가')} 아니에요. 다시 찾아볼까요?`;
+ else{G.miss[k]=(G.miss[k]||0)+1;buzz();if(card.classList.contains('sel')){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');setTimeout(()=>card.classList.remove('shake'),450)}else back(card);m.textContent=`여기는 ${josa(x.n,'이','가')} 아니에요. 다시 찾아볼까요?`;
   if(G.miss[k]>=2){G.svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('hintk');e.getBoundingClientRect();e.classList.add('hintk')});m.textContent+=' 반짝이는 곳을 잘 보세요!'}}}
 function back(card){card.classList.add('back');card.style.transform='';card.classList.remove('sel');G.sel=null;unpickLater(900);setTimeout(()=>card.classList.remove('back','shake'),450);card.classList.add('shake')}
 function geoDone(){if(!G)return;const n=G.stars.filter(Boolean).length;
@@ -546,10 +552,36 @@ function setPick(on){if(!G||G.phase!=='play'||!G.svg||!G.nb)return;clearTimeout(
  if(on===G.picking)return;G.picking=on;const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:600;
  tray.classList.toggle('picking',on);mb.classList.toggle('picking',on);
  if(on){const b=tightBox(),W=mb.clientWidth,FULL=1000/521,H=Math.max(W/FULL,Math.min(innerHeight-(innerWidth<600?150:175),W/.7)),R=Math.min(FULL,Math.max(.7,W/H,b[2]/b[3]));
-  mb.style.aspectRatio=R;zoom(G.svg,fitR(b,R),ms);
+  const base=fitR(b,R);G.pk={base,R};mb.style.aspectRatio=R;zoom(G.svg,base,ms);
   if(!(D&&D.moved)){const t=mb.getBoundingClientRect().top+scrollY-(innerWidth<600?6:12);if(Math.abs(t-scrollY)>4)scrollTo({top:t,behavior:ms>1?'smooth':'auto'})}}
  else{mb.style.aspectRatio='';zoom(G.svg,G.nb,ms)}
  [0,120,300].forEach(t=>setTimeout(()=>{if(D&&D.moved&&D.lp)dragTo(...D.lp)},t))}
+/* 카드를 고른 동안: 손가락으로 대륙 안에서만 움직이고 키우기 */
+function pinScale(){if(!G||!G.svg)return;const vb=G.svg.getAttribute('viewBox').split(' ').map(Number),bw=G.pk&&G.picking?G.pk.base[2]:vb[2],k=Math.min(1,vb[2]/bw);
+ G.svg.querySelectorAll('.pins .pin').forEach(g=>{const c=g.querySelector('.pdot'),z=g.querySelector('.pz');if(!c||!z)return;const cx=c.getAttribute('cx'),cy=c.getAttribute('cy');
+  z.setAttribute('transform',k>.999?'':`translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`)});
+ G.svg.querySelectorAll('.marks circle[data-k],.flagfills circle[data-k]').forEach(c=>{if(!c.dataset.r0)c.dataset.r0=c.getAttribute('r');c.setAttribute('r',c.dataset.r0*Math.max(k,.25))})}
+function setView(v){const P=G.pk;if(!P||!G.svg)return;const B=P.base;let w=Math.max(B[2]/6,Math.min(B[2],v[2])),h=w/P.R;
+ let x=Math.max(B[0],Math.min(B[0]+B[2]-w,v[0]+(v[2]-w)/2)),y=Math.max(B[1],Math.min(B[1]+B[3]-h,v[1]+(v[3]-h)/2));
+ G.svg.setAttribute('viewBox',[x,y,w,h].join(' '));pinScale()}
+function zoomAt(f,px,py){const r=document.getElementById('gmap').getBoundingClientRect(),v=G.svg.getAttribute('viewBox').split(' ').map(Number);
+ const fx=(px-r.left)/r.width,fy=(py-r.top)/r.height,ax=v[0]+fx*v[2],ay=v[1]+fy*v[3],w=v[2]/f,h=v[3]/f;setView([ax-fx*w,ay-fy*h,w,h])}
+function mapGestures(mb){if(!mb||mb.dataset.gest)return;mb.dataset.gest=1;const P=new Map();let last=null;
+ mb.insertAdjacentHTML('beforeend','<div class="mzoom"><button type="button" data-z="1.6" aria-label="크게 보기">+</button><button type="button" data-z="0.625" aria-label="작게 보기">−</button></div>');
+ mb.querySelector('.mzoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!G.picking)return;e.stopPropagation();const r=mb.getBoundingClientRect();
+  const v0=G.svg.getAttribute('viewBox').split(' ').map(Number);zoomAt(+b.dataset.z,r.left+r.width/2,r.top+r.height/2);const v1=G.svg.getAttribute('viewBox').split(' ').map(Number);
+  G.svg.setAttribute('viewBox',v0.join(' '));zoom(G.svg,v1,matchMedia('(prefers-reduced-motion: reduce)').matches?1:250)});
+ mb.addEventListener('pointerdown',e=>{if(!G||!G.picking||e.target.closest('.mzoom'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){G.panned=false;last={x:e.clientX,y:e.clientY,moved:0}}try{mb.setPointerCapture(e.pointerId)}catch(_){}});
+ mb.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!G.picking)return;const prev=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  const r=mb.getBoundingClientRect(),v=G.svg.getAttribute('viewBox').split(' ').map(Number);
+  if(P.size===1){const dx=e.clientX-prev[0],dy=e.clientY-prev[1];last.moved+=Math.abs(dx)+Math.abs(dy);if(last.moved>8)G.panned=true;
+   if(G.panned)setView([v[0]-dx*v[2]/r.width,v[1]-dy*v[3]/r.height,v[2],v[3]])}
+  else if(P.size===2){G.panned=true;
+   const others=[...P.entries()].filter(([id])=>id!==e.pointerId)[0][1],d1=Math.hypot(e.clientX-others[0],e.clientY-others[1]),d0=Math.hypot(prev[0]-others[0],prev[1]-others[1]);
+   if(d0>0){const mx=(e.clientX+others[0])/2,my=(e.clientY+others[1])/2;zoomAt(d1/d0,mx,my);const v2=G.svg.getAttribute('viewBox').split(' ').map(Number);
+    setView([v2[0]-(e.clientX-prev[0])/2*v2[2]/r.width,v2[1]-(e.clientY-prev[1])/2*v2[3]/r.height,v2[2],v2[3]])}}});
+ const up=e=>{P.delete(e.pointerId)};mb.addEventListener('pointerup',up);mb.addEventListener('pointercancel',up);
+ mb.addEventListener('wheel',e=>{if(!G||!G.picking)return;e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false})}
 /* 끌기 */
 let D=null;
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('.dcard');if(!c||!G)return;e.preventDefault();
@@ -561,7 +593,7 @@ function dragTo(px,py){if(!D)return;const r=D.c.getBoundingClientRect(),lx=r.lef
  D.tx=px-D.gx-lx;D.ty=py-D.gy-ly;D.c.style.transform=`translate(${D.tx}px,${D.ty}px) rotate(-4deg) scale(1.05)`}
 const endDrag=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;d.c.classList.remove('drag');
  if(!d.moved){document.querySelectorAll('.dcard.sel').forEach(x=>{if(x!==d.c)x.classList.remove('sel')});d.c.classList.toggle('sel');G.sel=d.c.classList.contains('sel')?d.c:null;setPick(!!G.sel);
-  if(G.sel){const x=C.find(y=>y.k===d.c.dataset.g);document.getElementById('msg').textContent=`이제 지도에서 ${josa(x.n,'을','를')} 눌러 보세요.`;say(x.n)}return}
+  if(G.sel){const x=C.find(y=>y.k===d.c.dataset.g);document.getElementById('msg').textContent=`이제 지도에서 ${josa(x.n,'을','를')} 눌러 보세요. 지도를 손가락으로 밀거나 + 버튼으로 크게 볼 수 있어요.`;say(x.n)}return}
  d.c.style.visibility='hidden';const px=e.clientX,py=e.clientY;d.c.style.visibility='';d.c.style.pointerEvents='none';tryDrop(d.c,px,py);d.c.style.pointerEvents=''};
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.id){back(D.c);D=null}});
 
