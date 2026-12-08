@@ -57,15 +57,25 @@
     <div id="pages" class="pages"></div>
   </main>
 
-  <!-- 재생: 그림 + 자막 + 읽어 주기 -->
+  <!-- 따라 말하기: 토리가 읽기 → 아이가 녹음 버튼 누르고 따라 말하기 → 별 -->
   <div id="player" class="player hidden">
-    <div class="stage"><img id="player-img" alt="" /></div>
-    <p id="player-text" class="subtitle"></p>
-    <div class="player-controls">
-      <button id="prev">◀</button>
-      <button id="pause">⏸</button>
-      <button id="next">▶</button>
-      <button id="close">✕</button>
+    <div class="pbar"><div id="stars" class="stars"></div><button id="close" class="plain">닫기 ✕</button></div>
+    <div id="ppage" class="ppage">
+      <div class="frame"><img id="player-img" alt="" /></div>
+      <div id="words" class="words" aria-live="polite"></div>
+      <p id="hint" class="hint"></p>
+      <div class="ctl">
+        <button id="again" class="side">다시<br />듣기</button>
+        <button id="rec" class="big">따라<br />말하기</button>
+        <button id="mine" class="side" disabled>내 목소리<br />듣기</button>
+      </div>
+      <div class="pnav"><button id="prev" class="plain">← 앞 쪽</button><button id="next" class="plain">다음 쪽 →</button></div>
+    </div>
+    <div id="pdone" class="pdone hidden">
+      <h2>다 해냈어!</h2>
+      <p id="done-msg"></p>
+      <div id="done-stars" class="stars"></div>
+      <button id="replay" class="primary">한 번 더 하기</button>
     </div>
   </div>
 

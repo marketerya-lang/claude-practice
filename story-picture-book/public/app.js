@@ -179,7 +179,7 @@ function speak(text, { onend, rate = 0.9 } = {}) {
   u.voice = koVoice() || null;
   u.rate = rate;
   u.pitch = 1.1;
-  if (onend) u.onend = onend;
+  if (onend) u.onend = u.onerror = onend;
   speechSynthesis.speak(u);
   return u;
 }
@@ -271,62 +271,203 @@ async function drawAll() {
 }
 $("#draw-all").onclick = drawAll;
 
-// ───────── 영상처럼 보기 ─────────
-function playPage(i) {
-  const pages = state.book.pages;
-  if (i < 0) i = 0;
-  if (i >= pages.length) return closePlayer();
-  state.playing = { index: i, paused: false };
-  const img = $("#player-img");
-  img.className = "";
-  void img.offsetWidth; // 애니메이션 다시 시작
-  img.src = pages[i].image || "";
-  img.className = pages[i].image ? "fade kenburns" : "";
-  $("#player-text").textContent = pages[i].text;
-  $("#pause").textContent = "⏸";
-  // 따라 말하기: 토리가 읽고 → 아이가 따라 말할 시간(문장 길이만큼) → 다음 쪽
-  const line = pages[i].text;
-  const repeatMs = 2000 + line.replace(/\s/g, "").length * 450;
-  speak(line, {
-    rate: 0.82,
-    onend: () => {
-      if (!state.playing || state.playing.index !== i || state.playing.paused) return;
-      $("#player-text").textContent = `${line}\n🎤 따라 말해 봐!`;
-      setTimeout(() => state.playing?.index === i && !state.playing.paused && playPage(i + 1), repeatMs);
-    },
-  });
+// ───────── 따라 말하기 ─────────
+// 토리가 읽기 → 아이가 [따라 말하기]를 눌러 녹음(+음성 인식) → 별. 저절로 다음 쪽으로 넘어가지 않는다.
+const PRAISE = ["우와, 또박또박 정말 잘했어!", "멋지다! 별 하나 줄게!", "토리도 깜짝 놀랐어! 최고야!", "목소리가 아주 씩씩해!"];
+const norm = (s) => String(s).replace(/[^가-힣a-zA-Z0-9]/g, "").toLowerCase();
+function lcs(a, b) {
+  const row = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const t = row[j];
+      row[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(row[j], row[j - 1]);
+      prev = t;
+    }
+  }
+  return row[b.length];
+}
+const wordHit = (w, heard) => { const n = norm(w); return !n || heard.includes(n) || (n.length >= 3 && lcs(n, heard) / n.length >= 0.75); };
+function lightWords(heard) {
+  const h = norm(heard);
+  let all = true;
+  document.querySelectorAll("#words .w").forEach((w) => { const hit = wordHit(w.textContent, h); w.classList.toggle("lit", hit); if (!hit) all = false; });
+  return all;
+}
+const hint = (t) => ($("#hint").textContent = t);
+function speakAsync(text, rate = 0.9) {
+  return new Promise((ok) => speak(text, { rate, onend: () => ok() }));
+}
+function renderStars(box, total, got, now) {
+  box.innerHTML = "";
+  for (let i = 0; i < total; i++) { const s = document.createElement("span"); s.textContent = "★"; s.className = got[i] ? "on" : i === now ? "now" : ""; box.append(s); }
+}
+
+const P = { i: 0, got: [], tries: 0, heard: "", voices: [], token: null, lid: 0 };
+const R = { active: false, stream: null, media: null, recog: null, timer: null };
+
+function openPractice() {
+  Object.assign(P, { i: 0, got: [], tries: 0, heard: "", voices: [] });
+  state.playing = P;
+  $("#player").classList.remove("hidden");
+  $("#pdone").classList.add("hidden");
+  $("#ppage").style.display = "contents";
+  showPage(0);
 }
 function closePlayer() {
+  stopRec(true);
   state.playing = null;
   speechSynthesis.cancel();
   $("#player").classList.add("hidden");
-  document.fullscreenElement && document.exitFullscreen();
 }
-$("#play").onclick = () => {
-  $("#player").classList.remove("hidden");
-  $("#player").requestFullscreen?.().catch(() => {});
-  playPage(0);
-};
-$("#prev").onclick = () => playPage(state.playing.index - 1);
-$("#next").onclick = () => playPage(state.playing.index + 1);
-$("#close").onclick = closePlayer;
-$("#pause").onclick = () => {
-  const p = state.playing;
-  p.paused = !p.paused;
-  if (p.paused) {
-    speechSynthesis.pause();
-    $("#player-img").style.animationPlayState = "paused";
-  } else {
-    speechSynthesis.resume();
-    $("#player-img").style.animationPlayState = "running";
+async function showPage(i) {
+  const pages = state.book.pages;
+  if (i < 0) i = 0;
+  if (i >= pages.length) return finish();
+  stopRec(true);
+  Object.assign(P, { i, tries: 0, heard: "" });
+  const token = (P.token = {});
+  $("#player-img").src = pages[i].image || "";
+  const words = $("#words");
+  words.innerHTML = "";
+  pages[i].text.split(/\s+/).filter(Boolean).forEach((w) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; words.append(s); });
+  $("#mine").disabled = !P.voices[i];
+  $("#next").classList.remove("ready");
+  $("#prev").disabled = i === 0;
+  renderStars($("#stars"), pages.length, P.got, i);
+  await listen(token, 0.85);
+}
+async function listen(token, rate) {
+  if (P.token !== token || !state.playing) return;
+  $("#rec").classList.remove("turn");
+  $("#words").classList.add("say");
+  document.querySelectorAll("#words .w").forEach((w) => w.classList.remove("lit"));
+  hint("토리가 읽어 줄게. 잘 들어 봐!");
+  const id = ++P.lid;
+  await speakAsync(state.book.pages[P.i].text, rate);
+  if (P.token !== token || P.lid !== id || !state.playing || R.active) return;
+  $("#words").classList.remove("say");
+  $("#rec").classList.add("turn");
+  hint("이제 네 차례! 빨간 단추를 누르면 녹음이 시작돼.");
+}
+
+async function startRec() {
+  if (R.active) return stopRec();
+  speechSynthesis.cancel();
+  P.heard = "";
+  document.querySelectorAll("#words .w").forEach((w) => w.classList.remove("lit"));
+  $("#words").classList.remove("say");
+  R.active = true;
+  $("#rec").classList.remove("turn");
+  $("#rec").classList.add("on");
+  $("#rec").innerHTML = "다 했어";
+  hint("녹음 중… 또박또박 따라 말해 봐!");
+  const page = P.i;
+  // 1) 목소리 녹음
+  try {
+    R.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!R.active) { R.stream.getTracks().forEach((t) => t.stop()); return; }
+    const chunks = [];
+    R.media = new MediaRecorder(R.stream);
+    R.media.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    R.media.onstop = () => {
+      if (chunks.length) {
+        if (P.voices[page]) URL.revokeObjectURL(P.voices[page]);
+        P.voices[page] = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type }));
+        if (P.i === page) $("#mine").disabled = false;
+      }
+    };
+    R.media.start();
+  } catch (e) {
+    R.media = null;
+    if (!Recognition) {
+      R.active = false;
+      resetRecButton();
+      hint("마이크를 켤 수 없어요. 주소창 옆 마이크 권한을 '허용'으로 바꿔 주세요.");
+      return;
+    }
   }
-  $("#pause").textContent = p.paused ? "▶" : "⏸";
-};
+  // 2) 음성 인식 (낱말 불 켜기·판정)
+  if (Recognition) {
+    const r = (R.recog = new Recognition());
+    r.lang = "ko-KR";
+    r.interimResults = true;
+    r.continuous = true;
+    r.onresult = (e) => {
+      P.heard = [...e.results].map((x) => x[0].transcript).join(" ");
+      if (lightWords(P.heard)) setTimeout(() => stopRec(), 400);
+    };
+    r.onerror = (e) => { if (e.error === "not-allowed") hint("마이크 권한을 '허용'으로 바꿔 주세요."); };
+    r.onend = () => R.active && R.recog === r && stopRec();
+    try { r.start(); } catch {}
+  }
+  R.timer = setTimeout(() => stopRec(), 12000); // 너무 길어지지 않게
+}
+function resetRecButton() {
+  $("#rec").classList.remove("on");
+  $("#rec").innerHTML = "따라<br />말하기";
+}
+function stopRec(silent = false) {
+  if (!R.active) return;
+  R.active = false;
+  clearTimeout(R.timer);
+  const recog = R.recog;
+  R.recog = null;
+  try { recog && recog.stop(); } catch {}
+  try { R.media && R.media.state !== "inactive" && R.media.stop(); } catch {}
+  R.stream && R.stream.getTracks().forEach((t) => t.stop());
+  R.stream = R.media = null;
+  resetRecButton();
+  if (!silent) judge();
+}
+async function judge() {
+  const token = P.token;
+  const total = state.book.pages.length;
+  if (Recognition && !norm(P.heard)) {
+    hint("토리가 잘 못 들었어. 빨간 단추를 누르고 조금 더 크게 말해 줘!");
+    $("#rec").classList.add("turn");
+    return;
+  }
+  const target = norm(state.book.pages[P.i].text);
+  const ok = !Recognition || lightWords(P.heard) || (target && lcs(target, norm(P.heard)) / target.length >= 0.7);
+  if (ok || P.tries >= 1) {
+    P.got[P.i] = true;
+    renderStars($("#stars"), total, P.got, P.i);
+    document.querySelectorAll("#words .w").forEach((w) => w.classList.add("lit"));
+    const msg = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : "열심히 했으니 별 하나!";
+    hint(`${msg} 내 목소리도 들어 보고, 다음 쪽으로 가자!`);
+    $("#next").classList.add("ready");
+    await speakAsync(msg, 1);
+  } else {
+    P.tries++;
+    hint("거의 다 왔어! 토리랑 한 번 더 해 볼까?");
+    await speakAsync("거의 다 왔어! 토리랑 한 번 더 해 볼까?", 1);
+    listen(token, 0.72);
+  }
+}
+function finish() {
+  stopRec(true);
+  speechSynthesis.cancel();
+  const n = P.got.filter(Boolean).length;
+  $("#ppage").style.display = "none";
+  $("#pdone").classList.remove("hidden");
+  renderStars($("#stars"), state.book.pages.length, P.got, -1);
+  renderStars($("#done-stars"), state.book.pages.length, P.got, -1);
+  $("#done-msg").textContent = `${state.book.title} — 별 ${n}개를 모았어!`;
+  speak(`다 해냈어! 별 ${n}개를 모았어. 정말 멋지다!`, { rate: 1 });
+}
+
+$("#play").onclick = openPractice;
+$("#replay").onclick = openPractice;
+$("#rec").onclick = startRec;
+$("#again").onclick = () => { stopRec(true); listen(P.token, 0.85); };
+$("#mine").onclick = () => { const u = P.voices[P.i]; if (u) { speechSynthesis.cancel(); new Audio(u).play().catch(() => {}); } };
+$("#prev").onclick = () => showPage(P.i - 1);
+$("#next").onclick = () => showPage(P.i + 1);
+$("#close").onclick = closePlayer;
 document.addEventListener("keydown", (e) => {
   if (!state.playing) return;
   if (e.key === "Escape") closePlayer();
-  if (e.key === "ArrowRight") playPage(state.playing.index + 1);
-  if (e.key === "ArrowLeft") playPage(state.playing.index - 1);
 });
 
 checkComfy();
