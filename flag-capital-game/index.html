@@ -423,7 +423,7 @@ function drawLearn(){
   svg.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;const i=G.tour.findIndex(x=>x.k===t.dataset.k);if(i>=0){G.li=i;showLesson(true)}});
   showLesson(false)})}
 function showLesson(fly){const x=G.tour[G.li],svg=G.svg,box=document.getElementById('lesson');if(!x||!svg||!box)return;G.seen.add(x.k);
- svg.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));svg.querySelector('.pins').innerHTML='';
+ svg.querySelectorAll('.land path,.marks [data-k]').forEach(e=>e.classList.remove('focus','got','todo','full'));svg.querySelector('.pins').innerHTML='';
  plant(x.k,true);svg.querySelectorAll(`[data-k="${x.k}"]`).forEach(e=>e.classList.add('focus'));
  const cp=svg.querySelector(`[data-cap="${x.k}"]`),cb=CN[G.c][2].split(' ').map(Number),w=cb[2]*.62,h=cb[3]*.62;
  const cx=+cp.getAttribute('cx'),cy=+cp.getAttribute('cy');const nb=fitBox(`${cx-w/2} ${cy-h/2} ${w} ${h}`);
