@@ -84,7 +84,7 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .ld{width:16px;height:16px;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.15);cursor:pointer}.ld.seen{background:#ffc93c}.ld.on{background:#d13a63;transform:scale(1.3)}
 .lnav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:10px}.lnav .chip:disabled{opacity:.4}
 .world .land path.tap{cursor:pointer}
-.world .land path.focus.focus{fill:#ff6f91;stroke:#d13a63;stroke-width:.5;animation:fpulse 1.6s ease-in-out infinite}
+.world .land path.focus.focus{fill:#ff6f91;stroke:#d13a63;stroke-width:2.5px;animation:fpulse 1.6s ease-in-out infinite}
 .world .mk.focus.focus{fill:#ff6f91}
 @keyframes fpulse{50%{fill:#ffa3b8}}
 .tray{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px;min-height:120px}
@@ -96,7 +96,7 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .dcard.sel .card{box-shadow:0 0 0 5px #d13a63,0 7px 0 rgba(0,0,0,.18)}
 .dcard:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radius:20px}
 .world .caps circle{fill:none;stroke:none}
-.world .ff{stroke:#5a3b1a;stroke-width:.35;stroke-opacity:.55}
+.world .ff{stroke:#4a2f12;stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .world .pin .pdot{fill:#d13a63;stroke:#fff;stroke-width:.3}
 .world .pin .pole{stroke:#5a3b1a;stroke-linecap:round}
 .world .pin image{filter:drop-shadow(0 .3px .6px rgba(0,0,0,.4))}
@@ -111,7 +111,7 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .mapbox{width:100%;aspect-ratio:1000/521;border-radius:14px;overflow:hidden;background:#cfeaff}
 .world{display:block;width:100%;height:100%}
 .world .sea{fill:#cfeaff}.world .grat{fill:none;stroke:#fff;stroke-width:.4;opacity:.8}.world .rim{fill:none;stroke:#8cc3e6;stroke-width:1.2}
-.world .land path{fill:#f4ecd6;stroke:#c2b28d;stroke-width:.3;transition:fill .6s ease}
+.world .land path{fill:#f4ecd6;stroke:#7a6440;stroke-width:1.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .6s ease}
 .world .land path.todo{fill:#e6d7ae}
 .world .land path.full{fill:color-mix(in srgb,var(--c0) 55%,#fff)}
 .world [data-c=as]{--c0:var(--as)}.world [data-c=eu]{--c0:var(--eu)}.world [data-c=af]{--c0:var(--af)}.world [data-c=am]{--c0:var(--am)}.world [data-c=oc]{--c0:var(--oc)}
