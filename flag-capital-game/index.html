@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국기 카드 놀이</title>
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 국기 카드를 보고 수도나 나라 이름을 고르는 퀴즈, 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 신나는 유치원 그림카드 상자
+   IDEA: 장난감 상자 속 두꺼운 그림 카드 한 벌 — 물방울 무늬 테두리, 바느질 선, 스티커
+   PICTURE: 실제 비율 그대로의 국기가 담긴 큰 카드 자체
+   COLOUR and TYPE: 버터 노랑 바탕, 하늘색 보조, 딸기 분홍 강조 / Jua 한 가지
+   LAYOUT: 작은 제목과 놀이 탭 아래 바로 카드 판, 600px 아래는 한 줄씩 쌓기 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffe27a,#1f2450);--bg2:light-dark(#ffd23f,#2a3070);
+ --ink:light-dark(#3b2a1a,#fff6dc);--soft:light-dark(#7a5a2e,#c9c3ee);
+ --card:light-dark(#ffffff,#fffdf6);--cardink:#3b2a1a;
+ --sky:#5cc3ff;--pink:#ff6f91;--mint:#4fd1a5;--grape:#a98bff;--orange:#ff9f43;--sun:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;
+ background-image:radial-gradient(circle at 20px 20px,var(--bg2) 6px,transparent 7px);background-size:56px 56px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(14px,3vw,28px) max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:400;text-wrap:balance;display:flex;align-items:center;gap:10px}
+h1 svg{width:1em;height:1em;flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab,.chip,.big{border:0;border-radius:999px;padding:10px 18px;min-height:48px;background:var(--card);color:var(--cardink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.tab[aria-pressed=true],.chip[aria-pressed=true]{background:var(--pink);color:#fff}
+.tab:active,.chip:active,.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.sound{width:52px;padding:0;display:grid;place-items:center}
+.sound svg{width:26px;height:26px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:20px 0 14px}
+.bar .lab{color:var(--soft);font-size:16px;margin-inline-end:4px}
+.chip{font-size:16px;min-height:44px;padding:8px 14px}
+.big{background:var(--sky);color:#fff;font-size:22px;padding:12px 28px;min-height:56px}
+/* 카드 */
+.card{--c:var(--pink);position:relative;border-radius:28px;padding:11px;background:var(--c);
+ background-image:radial-gradient(circle,rgba(255,255,255,.55) 3.5px,transparent 4.5px);background-size:16px 16px;
+ box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.face{position:relative;height:100%;background:var(--card);color:var(--cardink);border-radius:19px;border:3px dashed var(--c);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center}
+.star{position:absolute;width:30px;height:30px;top:-8px;right:-8px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.fbox{container-type:size;width:100%;flex:1;display:grid;place-items:center;min-height:60px}
+.fbox img{display:block;width:min(100cqw,calc(100cqh * var(--r)));aspect-ratio:var(--r);height:auto;border-radius:4px;box-shadow:0 0 0 1.5px rgba(0,0,0,.14),0 3px 8px rgba(0,0,0,.12)}
+.nm{font-size:clamp(20px,3.4vw,28px);line-height:1.1}
+.cap{font-size:clamp(17px,2.8vw,22px);color:#8a5a12}
+.cap b{font-weight:400;color:#d13a63}
+/* 퀴즈 */
+.quiz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:stretch}
+.qcard{min-height:340px}
+.qcard .fbox{min-height:200px}
+.qtxt{font-size:clamp(20px,3vw,26px)}
+.opts{display:grid;gap:14px}
+.opt{border:0;padding:0;background:none;text-align:inherit;width:100%}
+.opt .face{min-height:84px;flex-direction:row;font-size:clamp(24px,4vw,32px);justify-content:flex-start;padding-inline:20px;gap:14px}
+.opt .dot{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+.opt.ok .face{background:#e8fff4}.opt.no{opacity:.45}
+.opt.no .face{background:#ffeef1}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.06) rotate(-1deg)}}
+.stars{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+.stars svg{width:26px;height:26px}
+.msg{min-height:1.6em;font-size:clamp(20px,3vw,26px);margin:14px 0 0;text-align:center}
+.done{text-align:center;padding:30px 10px}
+.done .face{padding:30px 16px;gap:14px}
+.done .score{font-size:clamp(40px,8vw,64px);line-height:1;color:#d13a63}
+.done .row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.done .row svg{width:40px;height:40px}
+/* 짝 맞추기 */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,18px)}
+.mc{border:0;padding:0;background:none;aspect-ratio:3/4;perspective:900px}
+.in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.side.front{transform:rotateY(180deg)}
+.back .face{background:var(--c);border-color:#fff;color:#fff}
+.back svg{width:46%;height:auto;color:var(--c)}
+.mc .face{padding:8px;gap:4px}
+.mc .nm{font-size:clamp(17px,3.4vw,26px)}
+.mc .tag{font-size:13px;color:#8a5a12}
+.mc.got .card{box-shadow:0 0 0 5px var(--mint),0 7px 0 rgba(0,0,0,.18)}
+.mc .small{font-size:clamp(13px,2vw,16px);color:#8a5a12}
+/* 카드 구경 */
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.deck .mc{aspect-ratio:4/5}
+.deck .fbox{min-height:80px}
+.hint{color:var(--soft);font-size:16px;margin:0 0 14px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.conf i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(max-width:700px){.quiz{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:150px}.opt .face{min-height:70px}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
+@media(prefers-reduced-motion:reduce){.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="st" viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffc93c" stroke="#e08a00" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.6" cy="11.6" r=".9" fill="#5a3500"/><circle cx="14.4" cy="11.6" r=".9" fill="#5a3500"/><path d="M10.3 13.8q1.7 1.3 3.4 0" fill="none" stroke="#5a3500" stroke-width=".9" stroke-linecap="round"/></symbol>
+ <symbol id="st0" viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.18)" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="gl" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" opacity=".95"/><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".5"/><path d="M4 20h32M20 4c-6 5-6 27 0 32M20 4c6 5 6 27 0 32" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><text x="20" y="27" text-anchor="middle" font-size="20" fill="currentColor" stroke="currentColor" stroke-width=".6" font-family="Jua,sans-serif">?</text></symbol>
+</svg>
+<div class="wrap">
+ <header>
+  <h1><svg><use href="#st"/></svg>국기 카드 놀이</h1>
+  <nav class="tabs" aria-label="놀이 고르기">
+   <button class="tab" data-m="quiz" aria-pressed="true">국기 퀴즈</button>
+   <button class="tab" data-m="match" aria-pressed="false">짝 맞추기</button>
+   <button class="tab" data-m="deck" aria-pressed="false">카드 구경</button>
+   <button class="tab sound" id="snd" aria-pressed="true" aria-label="소리 켜기/끄기"></button>
+  </nav>
+ </header>
+ <main id="app"></main>
+</div>
+<div class="conf" id="conf"></div>
+<script>
+{
+const C=[
+["kr","대한민국","서울",1.5,"아시아"],["jp","일본","도쿄",1.5,"아시아"],["cn","중국","베이징",1.5,"아시아"],["mn","몽골","울란바토르",2,"아시아"],
+["vn","베트남","하노이",1.5,"아시아"],["th","태국","방콕",1.5,"아시아"],["ph","필리핀","마닐라",2,"아시아"],["id","인도네시아","자카르타",1.5,"아시아"],
+["sg","싱가포르","싱가포르",1.5,"아시아"],["in","인도","뉴델리",1.5,"아시아"],["sa","사우디아라비아","리야드",1.5,"아시아"],["tr","튀르키예","앙카라",1.5,"유럽"],
+["gb","영국","런던",2,"유럽"],["fr","프랑스","파리",1.5,"유럽"],["de","독일","베를린",5/3,"유럽"],["it","이탈리아","로마",1.5,"유럽"],
+["es","스페인","마드리드",1.5,"유럽"],["pt","포르투갈","리스본",1.5,"유럽"],["nl","네덜란드","암스테르담",1.5,"유럽"],["ch","스위스","베른",1,"유럽"],
+["gr","그리스","아테네",1.5,"유럽"],["ie","아일랜드","더블린",2,"유럽"],["pl","폴란드","바르샤바",1.6,"유럽"],["ru","러시아","모스크바",1.5,"유럽"],
+["se","스웨덴","스톡홀름",1.6,"유럽"],["no","노르웨이","오슬로",11/8,"유럽"],["fi","핀란드","헬싱키",18/11,"유럽"],["dk","덴마크","코펜하겐",37/28,"유럽"],
+["us","미국","워싱턴 D.C.",1.9,"아메리카"],["ca","캐나다","오타와",2,"아메리카"],["mx","멕시코","멕시코시티",1.75,"아메리카"],["br","브라질","브라질리아",10/7,"아메리카"],
+["ar","아르헨티나","부에노스아이레스",1.6,"아메리카"],["cl","칠레","산티아고",1.5,"아메리카"],["pe","페루","리마",1.5,"아메리카"],
+["eg","이집트","카이로",1.5,"아프리카"],["ke","케냐","나이로비",1.5,"아프리카"],["za","남아프리카공화국","프리토리아",1.5,"아프리카"],
+["au","오스트레일리아","캔버라",2,"오세아니아"],["nz","뉴질랜드","웰링턴",2,"오세아니아"]
+].map(([k,n,c,r,g])=>({k,n,c,r,g}));
+const COL=["var(--pink)","var(--sky)","var(--mint)","var(--grape)","var(--orange)","var(--sun)"];
+const REG=["모두","아시아","유럽","아메리카","아프리카","오세아니아"];
+const app=document.getElementById('app'),conf=document.getElementById('conf'),sndB=document.getElementById('snd');
+const S={mode:'quiz',sound:true,ask:'cap',reg:'모두',pairs:6};
+try{const v=JSON.parse(localStorage.getItem('flagcards')||'{}');Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('flagcards',JSON.stringify({sound:S.sound,ask:S.ask,reg:S.reg,pairs:S.pairs,mode:S.mode}))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>S.reg==='모두'?C:C.filter(x=>x.g===S.reg);
+const josa=(w,a,b)=>{const ch=w.charCodeAt(w.length-1);return w+((ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28)?a:b)};
+const flag=x=>`<div class="fbox"><img src="flags/${x.k}.svg" alt="${x.n} 국기" style="--r:${x.r}" draggable="false"></div>`;
+const starSvg=(on=true)=>`<svg aria-hidden="true"><use href="#${on?'st':'st0'}"/></svg>`;
+/* 소리 */
+let ac;
+function beep(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ (ok?[523,659,784]:[330,262]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.3);
+ o.connect(g).connect(ac.destination);o.start(t+i*.12);o.stop(t+i*.12+.32)})}catch(e){}}
+function say(t){if(!S.sound)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=1.15;s.speak(u)}catch(e){}}
+function drawSnd(){sndB.setAttribute('aria-pressed',S.sound);sndB.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${S.sound?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`}
+function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f91','#5cc3ff','#4fd1a5','#a98bff','#ff9f43','#ffc93c'];
+ conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>conf.innerHTML='',2300)}
+const regBar=()=>`<span class="lab">어느 대륙?</span>${REG.map(r=>`<button class="chip" data-reg="${r}" aria-pressed="${S.reg===r}">${r}</button>`).join('')}`;
+
+/* 퀴즈 */
+let Q;
+function newQuiz(){const p=shuf(pool());Q={list:p.slice(0,Math.min(10,p.length)),i:0,stars:[],tries:0,lock:false};drawQuiz()}
+function drawQuiz(){
+ const bar=`<div class="bar"><span class="lab">무엇을 맞출까?</span>
+  <button class="chip" data-ask="cap" aria-pressed="${S.ask==='cap'}">수도</button>
+  <button class="chip" data-ask="name" aria-pressed="${S.ask==='name'}">나라 이름</button>
+  <span class="lab" style="margin-inline-start:10px"></span>${regBar()}</div>`;
+ if(Q.i>=Q.list.length){const n=Q.stars.filter(Boolean).length;
+  app.innerHTML=bar+`<div class="done"><div class="card" style="--c:var(--grape);max-width:520px;margin:0 auto"><div class="face">
+   <div class="qtxt">${n===Q.list.length?'와, 모두 한 번에 맞혔어요!':'참 잘했어요!'}</div>
+   <div class="score">${n} / ${Q.list.length}</div><div class="row">${Q.stars.map(s=>starSvg(s)).join('')}</div>
+   <button class="big" id="again">한 번 더 하기</button></div></div></div>`;
+  say(`참 잘했어요! 별을 ${n}개 모았어요`);party();return}
+ const x=Q.list[Q.i],key=S.ask==='cap'?'c':'n';
+ const wrong=shuf(C.filter(y=>y!==x&&y[key]!==x[key])).slice(0,2);
+ Q.opts=shuf([x,...wrong]);Q.tries=0;Q.lock=false;
+ app.innerHTML=bar+`<div class="quiz">
+  <div class="card qcard" style="--c:${COL[Q.i%6]}" id="qc"><div class="face">
+   <svg class="star"><use href="#st"/></svg>${flag(x)}
+   <div class="qtxt">${S.ask==='cap'?`<b style="font-weight:400;color:#d13a63">${x.n}</b>의 수도는 어디일까요?`:'이 국기는 어느 나라일까요?'}</div></div></div>
+  <div class="opts">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><div class="card" style="--c:${COL[(i+2)%6]}"><div class="face"><span class="dot">${i+1}</span>${S.ask==='cap'?o.c:o.n}</div></div></button>`).join('')}</div>
+ </div>
+ <p class="msg" id="msg" aria-live="polite">${Q.i+1}번째 카드예요. 정답 카드를 눌러 보세요!</p>
+ <div class="bar"><span class="lab">모은 별</span><div class="stars" style="margin:0">${Q.list.map((_,i)=>starSvg(Q.stars[i]===true)).join('')}</div></div>`;
+}
+function pick(i,btn){if(Q.lock)return;const x=Q.list[Q.i],o=Q.opts[i],m=document.getElementById('msg');
+ if(o===x){Q.lock=true;Q.stars[Q.i]=Q.tries===0;btn.classList.add('ok','pop');beep(true);
+  m.textContent=`딩동댕! ${x.n}의 수도는 ${josa(x.c,'이에요','예요')}.`;say(`딩동댕! ${x.n}의 수도는 ${josa(x.c,'이에요','예요')}`);
+  if(Q.tries===0)party();const q=Q;setTimeout(()=>{if(Q!==q||S.mode!=='quiz')return;Q.i++;drawQuiz()},2200)}
+ else{Q.tries++;btn.classList.add('no','shake');btn.disabled=true;beep(false);
+  m.textContent=`${josa(S.ask==='cap'?o.c:o.n,'은','는')} 아니에요. 다시 골라 볼까요?`;say('다시 골라 볼까요?')}}
+
+/* 짝 맞추기 */
+let M;
+function newMatch(){const p=shuf(pool()).slice(0,Math.min(S.pairs,pool().length));
+ M={cards:shuf(p.flatMap((x,j)=>[{x,t:'f',j},{x,t:'c',j}])),open:[],got:new Set(),moves:0,lock:false};drawMatch()}
+function drawMatch(){
+ const left=M.cards.length/2-M.got.size;
+ app.innerHTML=`<div class="bar"><span class="lab">카드 수</span>${[4,6,8].map(n=>`<button class="chip" data-pairs="${n}" aria-pressed="${S.pairs===n}">${n}쌍</button>`).join('')}
+  <span class="lab" style="margin-inline-start:10px"></span>${regBar()}</div>
+  <p class="hint">카드 두 장을 뒤집어서 <b style="font-weight:400;color:#d13a63">국기</b>와 그 나라의 <b style="font-weight:400;color:#d13a63">수도</b>를 짝지어 보세요.</p>
+  <div class="grid">${M.cards.map((d,i)=>{const up=M.open.includes(i)||M.got.has(d.j);return`<button class="mc ${up?'up':''} ${M.got.has(d.j)?'got':''}" data-c="${i}" aria-label="${up?(d.t==='f'?d.x.n+' 국기':d.x.c):'뒤집힌 카드'}">
+   <div class="in"><div class="side back"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face" style="color:#fff"><svg><use href="#gl"/></svg></div></div></div>
+   <div class="side front"><div class="card" style="--c:${COL[d.j%6]};height:100%"><div class="face">
+   ${d.t==='f'?flag(d.x)+(M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''):`<span class="tag">수도</span><div class="nm">${d.x.c}</div>${M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''}`}
+   </div></div></div></div></button>`}).join('')}</div>
+  <p class="msg" id="msg" aria-live="polite">${left?`뒤집은 횟수 ${M.moves}번 · 남은 짝 ${left}개`:''}</p>
+  ${left?'':`<div class="done"><div class="card" style="--c:var(--mint);max-width:520px;margin:0 auto"><div class="face"><div class="qtxt">짝을 모두 찾았어요!</div><div class="score">${M.moves}번 만에</div><button class="big" id="again">한 번 더 하기</button></div></div></div>`}`;
+}
+function flip(i){if(M.lock||M.open.includes(i)||M.got.has(M.cards[i].j))return;const d=M.cards[i];
+ M.open.push(i);say(d.t==='f'?d.x.n:d.x.c);drawMatch();
+ if(M.open.length===2){const m0=M;M.moves++;const[a,b]=M.open.map(k=>M.cards[k]);M.lock=true;
+  if(a.j===b.j){setTimeout(()=>{if(M!==m0||S.mode!=='match')return;M.got.add(a.j);M.open=[];M.lock=false;beep(true);
+    say(`짝꿍! ${a.x.n}의 수도는 ${josa(a.x.c,'이에요','예요')}`);drawMatch();if(M.got.size===M.cards.length/2){party();say('짝을 모두 찾았어요! 최고예요')}},600)}
+  else setTimeout(()=>{if(M!==m0||S.mode!=='match')return;M.open=[];M.lock=false;beep(false);drawMatch()},1300)}}
+
+/* 카드 구경 */
+const flipped=new Set();
+function drawDeck(){
+ app.innerHTML=`<div class="bar">${regBar()}</div><p class="hint">카드를 누르면 뒤집혀요. 나라 이름과 수도를 소리 내어 읽어 줘요.</p>
+ <div class="deck">${pool().map((x,i)=>`<button class="mc ${flipped.has(x.k)?'up':''}" data-k="${x.k}" aria-label="${x.n} 카드">
+  <div class="in"><div class="side back"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face">${flag(x)}<div class="small" style="color:#8a5a12;font-size:15px">어느 나라일까?</div></div></div></div>
+  <div class="side front"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face"><div class="nm">${x.n}</div><span class="tag" style="font-size:14px;color:#8a5a12">수도</span><div class="cap"><b>${x.c}</b></div><div class="small" style="font-size:14px;color:#8a5a12">${x.g}</div></div></div></div>
+ </div></button>`).join('')}</div>`;
+}
+
+function render(){document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+ if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else drawDeck()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.m){S.mode=t.dataset.m;save();render();return}
+ if(t===sndB){S.sound=!S.sound;if(!S.sound)try{speechSynthesis.cancel()}catch(e){};save();drawSnd();return}
+ if(t.dataset.reg){S.reg=t.dataset.reg;save();render();return}
+ if(t.dataset.ask){S.ask=t.dataset.ask;save();newQuiz();return}
+ if(t.dataset.pairs){S.pairs=+t.dataset.pairs;save();newMatch();return}
+ if(t.id==='again'){render();return}
+ if(t.classList.contains('opt'))return pick(+t.dataset.i,t);
+ if(t.dataset.c!==undefined)return flip(+t.dataset.c);
+ if(t.dataset.k){const k=t.dataset.k,x=C.find(y=>y.k===k);if(flipped.has(k))flipped.delete(k);else{flipped.add(k);say(`${x.n}, 수도는 ${x.c}`)}t.classList.toggle('up')}
+});
+document.addEventListener('keydown',e=>{if(S.mode==='quiz'&&/^[1-3]$/.test(e.key)){const b=document.querySelector(`.opt[data-i="${e.key-1}"]`);if(b&&!b.disabled)pick(e.key-1,b)}});
+drawSnd();render();
+}
+</script>
+</body>
+</html>
