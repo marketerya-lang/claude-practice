@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국기 카드 놀이</title>
-<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 색깔이 비슷해 헷갈리는 두 국기 중 맞는 쪽을 고르는 놀이도 있습니다. 모은 별로 레벨이 오르고, 놀이별 기록과 날짜별 성장 기록, 자주 헷갈리는 국기를 볼 수 있습니다. 퀴즈를 모두 맞히면 수도의 대표 건물 이름을 맞히는 히든 게임이 열립니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -73,6 +73,22 @@ h1 svg{width:1em;height:1em;flex:none}
 .stars svg{width:26px;height:26px}
 .msg{min-height:1.6em;font-size:clamp(20px,3vw,26px);margin:14px 0 0;text-align:center}
 .done{text-align:center;padding:30px 10px}
+.lvline{font-size:17px;color:#8a5a12}.lvline b{font-weight:400;color:#d13a63;font-size:20px}
+.me h2{font-weight:400;font-size:clamp(24px,4vw,30px);margin:34px 0 6px}
+.me .note{color:var(--soft);font-size:16px;margin:0 0 12px}
+.lvcard{margin-top:20px}.lvcard .face{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:18px 26px;padding:22px;text-align:start}
+.badge{position:relative;width:110px;height:110px;flex:none}.badge svg{width:100%;height:100%}.badge span{position:absolute;inset:0;display:grid;place-items:center;padding-top:30px;font-size:22px;color:#5a3500}
+.lvtx{flex:1 1 260px}.lab2{font-size:15px;color:#8a5a12}.lvn{font-size:clamp(32px,6vw,44px);line-height:1.05;color:#d13a63}.lvd{font-size:16px;color:#7a5a2e;margin:4px 0}.lvd b{font-weight:400;color:#d13a63}
+.pbar{height:18px;border-radius:999px;background:#f1e6cc;overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;border-radius:999px;background:var(--pc,linear-gradient(90deg,#ffc93c,#ff6f91))}
+.lvs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}.lvs li{background:#f1e6cc;color:#7a5a2e;border-radius:12px;padding:6px 12px;font-size:15px;display:flex;flex-direction:column;line-height:1.25}.lvs li small{font-size:12px;opacity:.8}.lvs li.on{background:#ffc93c;color:#3b2a1a}
+.sks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sk{background:var(--card);color:var(--cardink);border-radius:20px;padding:14px 18px;box-shadow:0 5px 0 rgba(0,0,0,.14)}.skh{display:flex;justify-content:space-between;gap:10px;font-size:20px}.skh b{font-weight:400}.skh span{color:#d13a63;white-space:nowrap}.sk small{display:block;font-size:14px;color:#8a5a12;line-height:1.4}
+.grow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:14px}
+.gnum{background:var(--card);color:var(--cardink);border-radius:20px;padding:14px 18px;font-size:19px;box-shadow:0 5px 0 rgba(0,0,0,.14)}.gnum b{font-weight:400;font-size:40px;color:#d13a63;margin-inline-end:4px}.gnum span{display:block;font-size:16px;color:#2a9d6f}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:170px;background:var(--card);border-radius:20px;padding:14px 12px 8px;box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.dy{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0}.dy i{display:block;width:70%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(#ffc93c,#ff9f43)}.dy small{font-size:11px;color:#8a5a12;white-space:nowrap}.dv{font-size:12px;color:#d13a63;min-height:1.2em}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:14px}
+.mi{background:var(--card);color:var(--cardink);border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.14)}.mi small{font-size:13px;color:#8a5a12}
 .tq{text-align:center;margin:4px 0 16px}
 .twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,32px);max-width:960px;margin:0 auto}
 .twin{width:100%;cursor:pointer;border-radius:28px}.twin:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
@@ -126,7 +142,7 @@ h1 svg{width:1em;height:1em;flex:none}
 .conf i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(max-width:700px){.hcard .city{height:200px}.opts .cf{flex-direction:row!important;align-items:center}.opt .cf .city{width:42%;height:76px;flex:none}.opt .cf .city .lm{display:none}.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
-@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
+@media(max-width:600px){.days small{font-size:9px}.badge{width:84px;height:84px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
 </style>
 </head>
@@ -144,6 +160,7 @@ h1 svg{width:1em;height:1em;flex:none}
    <button class="tab" data-m="match" aria-pressed="false">짝 맞추기</button>
    <button class="tab" data-m="twin" aria-pressed="false">헷갈리는 국기</button>
    <button class="tab" data-m="deck" aria-pressed="false">카드 구경</button>
+   <button class="tab" data-m="me" aria-pressed="false">내 기록</button>
    <button class="tab sound" id="snd" aria-pressed="true" aria-label="소리 켜기/끄기"></button>
   </nav>
  </header>
@@ -175,6 +192,26 @@ const REG=["모두","아시아","유럽","아메리카","아프리카","오세�
 const app=document.getElementById('app'),conf=document.getElementById('conf'),sndB=document.getElementById('snd');
 const S={mode:'quiz',sound:true,ask:'cap',reg:'모두',pairs:6};
 try{const v=JSON.parse(localStorage.getItem('flagcards')||'{}');Object.assign(S,v)}catch(e){}
+/* 기록: 이 브라우저에만 저장되는 게임 기록 (아이큐가 아님) */
+const LV=[[0,'새싹','처음 시작했어요'],[20,'꼬마 탐험가','국기와 친해지는 중'],[60,'탐험가','세계를 돌아보는 중'],[150,'국기 박사','국기를 척척 알아요'],[300,'세계 여행가','세계 곳곳을 다 아는 여행가']];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const blank=()=>({stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0]},kf:{},kc:{},day:{},miss:{}});
+let ST=blank();
+try{const v=JSON.parse(localStorage.getItem('flagstats')||'null');if(v&&v.sk)ST=Object.assign(blank(),v)}catch(e){}
+const saveST=()=>{try{localStorage.setItem('flagstats',JSON.stringify(ST))}catch(e){}};
+const lvOf=n=>{let i=0;LV.forEach((l,j)=>{if(n>=l[0])i=j});return i};
+/* 기록하기: kind = flag(국기 알아보기) cap(수도) eye(관찰력) mem(기억력) lm(건물) */
+function rec(kind,ok,key){const d=today(),dy=ST.day[d]||(ST.day[d]={});const a=dy[kind]||(dy[kind]=[0,0]);
+ ST.sk[kind][1]++;a[1]++;if(ok){ST.sk[kind][0]++;a[0]++;ST.stars++;dy.st=(dy.st||0)+1}
+ if(key){if(ok&&kind==='flag'&&!ST.kf[key])ST.kf[key]=d;if(ok&&kind==='cap'&&!ST.kc[key])ST.kc[key]=d;
+  if(!ok)ST.miss[key]=(ST.miss[key]||0)+1;else if(ST.miss[key]){ST.miss[key]--;if(!ST.miss[key])delete ST.miss[key]}}
+ saveST()}
+function recMatch(pairs,moves){const d=today(),dy=ST.day[d]||(ST.day[d]={});const a=dy.mem||(dy.mem=[0,0]);
+ ST.sk.mem[0]+=pairs;ST.sk.mem[1]+=moves;a[0]+=pairs;a[1]+=moves;const st=Math.max(1,Math.round(pairs*pairs/moves));ST.stars+=st;dy.st=(dy.st||0)+st;saveST();return st}
+/* 결과 화면 아래 레벨 한 줄 */
+function lvLine(got){const now=lvOf(ST.stars),was=lvOf(ST.stars-got);
+ return`<div class="lvline">${now>was?`<b>레벨이 올랐어요! → ${LV[now][1]}</b><br>`:''}지금 레벨: ${LV[now][1]} · 모든 별 ${ST.stars}개</div>`}
 const save=()=>{try{localStorage.setItem('flagcards',JSON.stringify({sound:S.sound,reg:S.reg,pairs:S.pairs,mode:S.mode}))}catch(e){}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pool=()=>S.reg==='모두'?C:C.filter(x=>x.g===S.reg);
@@ -204,8 +241,8 @@ function drawQuiz(){
    <div class="qtxt">${n===total?'와, 모두 한 번에 맞혔어요!':'참 잘했어요!'}</div>
    <div class="score">${n} / ${total}</div><div class="row">${Q.stars.map(s=>starSvg(s)).join('')}</div>
    ${n===total?`<div class="unlock"><svg aria-hidden="true"><use href="#st"/></svg>히든 게임이 열렸어요!</div>
-   <button class="big gold" id="hidden">히든 게임: 건물 이름 맞히기</button>`:`<p class="hint" style="margin:0">20개 별을 모두 모으면 히든 게임이 열려요!</p>`}
-   <button class="big" id="again">한 번 더 하기</button></div></div></div>`;
+   <button class="big gold" id="hidden">히든 게임: 건물 이름 맞히기</button>`:`<p class="hint" style="margin:0">별 ${total}개를 모두 모으면 히든 게임이 열려요!</p>`}
+   ${lvLine(n)}<button class="big" id="again">한 번 더 하기</button></div></div></div>`;
   say(n===total?'와! 모두 맞혔어요! 히든 게임이 열렸어요':`참 잘했어요! 별을 ${n}개 모았어요`);party();return}
  const x=Q.list[Q.i],key=Q.step?'c':'n';
  const wrong=shuf(C.filter(y=>y!==x&&y[key]!==x[key])).slice(0,2);
@@ -221,7 +258,7 @@ function drawQuiz(){
  <div class="bar"><span class="lab">모은 별</span><div class="stars" style="margin:0">${Array.from({length:total},(_,i)=>starSvg(Q.stars[i]===true)).join('')}</div></div>`;
 }
 function pick(i,btn){if(Q.lock)return;const x=Q.list[Q.i],o=Q.opts[i],m=document.getElementById('msg');
- if(o===x){Q.lock=true;Q.stars[Q.i*2+Q.step]=Q.tries===0;btn.classList.add('ok','pop');beep(true);
+ if(o===x){Q.lock=true;Q.stars[Q.i*2+Q.step]=Q.tries===0;rec(Q.step?'cap':'flag',Q.tries===0,x.k);btn.classList.add('ok','pop');beep(true);
   const t=Q.step?`딩동댕! ${x.n}의 수도는 ${josa(x.c,'이에요','예요')}`+(LM[x.k]?`. ${x.c}에는 ${LM[x.k][1].replace(/ \(.*\)/,'')} ${josa(LM[x.k][0],'이','가')} 있어요.`:''):`딩동댕! ${josa(x.n,'이에요','예요')}! 그럼 ${x.n}의 수도는 어디일까요?`;
   m.textContent=t;say(t);
   if(Q.tries===0)party();const q=Q;setTimeout(()=>{if(Q!==q||S.mode!=='quiz')return;if(Q.step){Q.i++;Q.step=0}else Q.step=1;drawQuiz()},Q.step?2200:2600)}
@@ -236,7 +273,7 @@ function drawHidden(){
   app.innerHTML=`<div class="done"><div class="card gold-c" style="max-width:560px;margin:0 auto"><div class="face">
    <div class="ribbon">히든 게임</div><div class="qtxt">${n===H.list.length?'건물 박사님이에요!':'멋지게 해냈어요!'}</div>
    <div class="score">${n} / ${H.list.length}</div><div class="row">${H.stars.map(s=>starSvg(s)).join('')}</div>
-   <button class="big" id="again">처음부터 다시 하기</button></div></div></div>`;
+   ${lvLine(n)}<button class="big" id="again">처음부터 다시 하기</button></div></div></div>`;
   say(n===H.list.length?'건물 박사님이에요! 최고예요':'멋지게 해냈어요!');party();H=null;return}
  const x=H.list[H.i],d=LM[x.k];
  const wrong=shuf(C.filter(y=>y!==x&&LM[y.k]&&LM[y.k][0]!==d[0])).slice(0,2);
@@ -253,7 +290,7 @@ function drawHidden(){
  say(`${x.c}에 있는 이 건물의 이름은 무엇일까요?`);
 }
 function hpick(i,btn){if(!H||H.lock)return;const x=H.list[H.i],o=H.opts[i],m=document.getElementById('msg'),d=LM[x.k];
- if(o===x){H.lock=true;H.stars[H.i]=H.tries===0;btn.classList.add('ok','pop');beep(true);
+ if(o===x){H.lock=true;H.stars[H.i]=H.tries===0;rec('lm',H.tries===0);btn.classList.add('ok','pop');beep(true);
   const t=`딩동댕! ${josa(d[0],'이에요','예요')}. ${x.c}에 있는 ${josa(d[1].replace(/ \(.*\)/,''),'이에요','예요')}.`;m.textContent=t;say(t);
   if(H.tries===0)party();const h=H;setTimeout(()=>{if(H!==h||S.mode!=='quiz')return;H.i++;drawHidden()},2600)}
  else{H.tries++;btn.classList.add('no','shake');btn.disabled=true;beep(false);
@@ -274,17 +311,63 @@ function drawMatch(){
    ${d.t==='f'?flag(d.x)+(M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''):`${city(d.x,false)}<div class="nm">${d.x.c}</div>${M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''}`}
    </div></div></div></div></button>`}).join('')}</div>
   <p class="msg" id="msg" aria-live="polite">${left?`뒤집은 횟수 ${M.moves}번 · 남은 짝 ${left}개`:''}</p>
-  ${left?'':`<div class="done"><div class="card" style="--c:var(--mint);max-width:520px;margin:0 auto"><div class="face"><div class="qtxt">짝을 모두 찾았어요!</div><div class="score">${M.moves}번 만에</div><button class="big" id="again">한 번 더 하기</button></div></div></div>`}`;
+  ${left?'':`<div class="done"><div class="card" style="--c:var(--mint);max-width:520px;margin:0 auto"><div class="face"><div class="qtxt">짝을 모두 찾았어요!</div><div class="score">${M.moves}번 만에</div><div class="qtxt" style="font-size:18px">별 ${M.st||0}개를 받았어요</div>${lvLine(M.st||0)}<button class="big" id="again">한 번 더 하기</button></div></div></div>`}`;
 }
 function flip(i){if(M.lock||M.open.includes(i)||M.got.has(M.cards[i].j))return;const d=M.cards[i];
  M.open.push(i);say(d.t==='f'?d.x.n:d.x.c);drawMatch();
  if(M.open.length===2){const m0=M;M.moves++;const[a,b]=M.open.map(k=>M.cards[k]);M.lock=true;
   if(a.j===b.j){setTimeout(()=>{if(M!==m0||S.mode!=='match')return;M.got.add(a.j);M.open=[];M.lock=false;beep(true);
-    say(`짝꿍! ${a.x.n}의 수도는 ${josa(a.x.c,'이에요','예요')}`);drawMatch();if(M.got.size===M.cards.length/2){party();say('짝을 모두 찾았어요! 최고예요')}},600)}
+    say(`짝꿍! ${a.x.n}의 수도는 ${josa(a.x.c,'이에요','예요')}`);if(M.got.size===M.cards.length/2)M.st=recMatch(M.cards.length/2,M.moves);drawMatch();if(M.got.size===M.cards.length/2){party();say('짝을 모두 찾았어요! 최고예요')}},600)}
   else setTimeout(()=>{if(M!==m0||S.mode!=='match')return;M.open=[];M.lock=false;beep(false);drawMatch()},1300)}}
 
 /* 카드 구경 */
 const flipped=new Set();
+
+/* 내 기록 */
+const pct=a=>a[1]?Math.round(a[0]/a[1]*100):null;
+const SK=[['flag','국기 알아보기','퀴즈 1단계에서 국기를 보고 나라를 한 번에 맞힌 비율','var(--pink)'],
+ ['cap','수도 알기','퀴즈 2단계에서 수도를 한 번에 맞힌 비율','var(--sky)'],
+ ['eye','관찰력','헷갈리는 국기에서 맞는 쪽을 한 번에 고른 비율','var(--grape)'],
+ ['mem','기억력','짝 맞추기에서 짝 수 ÷ 뒤집은 횟수 (모두 한 번에 찾으면 100%)','var(--mint)'],
+ ['lm','건물 알기','히든 게임에서 건물 이름을 한 번에 맞힌 비율','var(--orange)']];
+let wipe=false;
+function drawMe(){
+ const lv=lvOf(ST.stars),nx=LV[lv+1],base=LV[lv][0],prog=nx?Math.round((ST.stars-base)/(nx[0]-base)*100):100;
+ const wk=daysAgo(6);const nf=Object.values(ST.kf).filter(d=>d>=wk).length,nc=Object.values(ST.kc).filter(d=>d>=wk).length;
+ const days=Array.from({length:14},(_,i)=>daysAgo(13-i));const mx=Math.max(1,...days.map(d=>(ST.day[d]||{}).st||0));
+ const miss=Object.entries(ST.miss).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>{const tw=k.startsWith('t:');const kk=tw?k.slice(2):k;const f=fx(kk);
+  return`<div class="mi"><div class="fbox" style="height:56px"><img src="flags/${kk}.svg" alt="${f.n} 국기" style="--r:${f.r}"></div><span>${f.n}</span><small>${n}번 헷갈렸어요</small></div>`}).join('');
+ app.innerHTML=`<div class="me">
+ <div class="card lvcard" style="--c:var(--orange)"><div class="face">
+  <div class="badge"><svg aria-hidden="true"><use href="#st"/></svg></div>
+  <div class="lvtx"><div class="lab2">지금 레벨</div><div class="lvn">${LV[lv][1]}</div><div class="lvd">${LV[lv][2]}</div>
+   <div class="pbar"><i style="width:${prog}%"></i></div>
+   <div class="lvd">${nx?`모든 별 ${ST.stars}개 · <b>${nx[1]}</b>까지 별 ${nx[0]-ST.stars}개 남았어요`:`모든 별 ${ST.stars}개 · 가장 높은 레벨이에요!`}</div></div>
+  <ol class="lvs">${LV.map((l,i)=>`<li class="${i<=lv?'on':''}">${l[1]}<small>별 ${l[0]}개</small></li>`).join('')}</ol>
+ </div></div>
+ <h2>놀이별 실력 카드</h2>
+ <p class="note">이 숫자들은 게임 기록이에요. 아이큐(지능)를 재는 점수가 아니에요. 많이 놀수록 자라는 숫자예요!</p>
+ <div class="sks">${SK.map(([k,n,d,c])=>{const v=pct(ST.sk[k]);return`<div class="sk"><div class="skh"><b>${n}</b><span>${v===null?'아직 안 해 봤어요':v+'%'}</span></div>
+  <div class="pbar" style="--pc:${c}"><i style="width:${v||0}%"></i></div><small>${d}${ST.sk[k][1]?` · ${k==='mem'?`짝 ${ST.sk[k][0]}개 / ${ST.sk[k][1]}번`:`${ST.sk[k][0]} / ${ST.sk[k][1]}문제`}`:''}</small></div>`}).join('')}</div>
+ <h2>성장 기록</h2>
+ <div class="grow">
+  <div class="gnum"><b>${Object.keys(ST.kf).length}</b>개 나라 국기를 알아요${nf?`<span>이번 주에 ${nf}개 더 알게 됐어요!</span>`:''}</div>
+  <div class="gnum"><b>${Object.keys(ST.kc).length}</b>개 수도를 알아요${nc?`<span>이번 주에 ${nc}개 더 알게 됐어요!</span>`:''}</div>
+ </div>
+ <div class="days" role="img" aria-label="최근 14일 동안 날마다 모은 별">${days.map(d=>{const v=(ST.day[d]||{}).st||0;return`<div class="dy"><span class="dv">${v||''}</span><i style="height:${Math.round(v/mx*100)}%"></i><small>${+d.slice(8)}일</small></div>`}).join('')}</div>
+ <p class="note">최근 14일 동안 날마다 모은 별이에요.</p>
+ <h2>자주 틀린 국기</h2>
+ ${miss?`<div class="miss">${miss}</div><button class="big" id="practice">자주 틀린 국기로 퀴즈 하기</button>`:`<p class="note">아직 없어요. 틀린 국기가 생기면 여기에 모여요. 다시 맞히면 사라져요.</p>`}
+ <p class="note" style="margin-top:28px">기록은 이 기기의 브라우저에만 저장돼요.
+  <button class="chip" id="wipe">${wipe?'정말 지울까요? 한 번 더 누르면 지워져요':'기록 지우기'}</button></p>
+ </div>`;
+}
+/* 자주 틀린 국기로 퀴즈 */
+function practice(){const ks=Object.keys(ST.miss).map(k=>k.replace('t:','')).filter(k=>C.find(x=>x.k===k));
+ const pool0=[...new Set(ks)].map(k=>C.find(x=>x.k===k));const extra=shuf(C.filter(x=>!pool0.includes(x)));
+ const list=[...shuf(pool0),...extra].slice(0,Math.max(5,Math.min(10,pool0.length)));
+ S.mode='quiz';document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==='quiz'));
+ H=null;Q={list,i:0,step:0,stars:[],tries:0,lock:false};drawQuiz();scrollTo(0,0)}
 
 /* 헷갈리는 국기: 색은 비슷한데 배치가 다른 두 국기 중 맞는 쪽 고르기 */
 const EX={be:["벨기에",450/390],ci:["코트디부아르",1.5],is:["아이슬란드",25/18],cr:["코스타리카",5/3],lr:["라이베리아",209/110],
@@ -319,7 +402,7 @@ function drawTwin(){
   app.innerHTML=`<div class="done"><div class="card" style="--c:var(--sky);max-width:560px;margin:0 auto"><div class="face">
    <div class="qtxt">${n===T.list.length?'눈이 반짝반짝! 국기 탐정이에요!':'참 잘 찾았어요!'}</div>
    <div class="score">${n} / ${T.list.length}</div><div class="row">${T.stars.map(s=>starSvg(s)).join('')}</div>
-   <button class="big" id="again">한 번 더 하기</button></div></div></div>`;
+   ${lvLine(n)}<button class="big" id="again">한 번 더 하기</button></div></div></div>`;
   say(n===T.list.length?'국기 탐정이에요! 최고예요':`참 잘 찾았어요! 별을 ${n}개 모았어요`);party();return}
  const q=T.list[T.i],a=fx(q.ans);T.tries=0;T.lock=false;
  app.innerHTML=`<p class="hint" style="margin-top:20px">색깔이 비슷해서 헷갈리는 국기들이에요. 줄의 방향, 색의 순서, 별과 무늬를 잘 보세요!</p>
@@ -333,7 +416,7 @@ function drawTwin(){
  say(`${a.n} 국기는 어느 쪽일까요?`);
 }
 function tpick(i,btn){if(T.lock||btn.classList.contains('dis'))return;const q=T.list[T.i],k=q.pair[i],m=document.getElementById('msg');
- if(k===q.ans){T.lock=true;T.stars[T.i]=T.tries===0;btn.classList.add('ok','pop');beep(true);
+ if(k===q.ans){T.lock=true;T.stars[T.i]=T.tries===0;rec('eye',T.tries===0,'t:'+q.ans);btn.classList.add('ok','pop');beep(true);
   document.querySelectorAll('.twin').forEach((b,j)=>{b.querySelector('.tn').textContent=fx(q.pair[j]).n;b.classList.add('dis');b.setAttribute('aria-disabled','true')});
   const t=`딩동댕! ${q.tip}`;m.textContent=t;say(t);if(T.tries===0)party();
   document.getElementById('tnext').innerHTML=`<button class="big" id="tgo" style="margin:0 auto">${T.i+1<T.list.length?'다음 카드':'결과 보기'}</button>`;document.getElementById('tgo').focus()}
@@ -347,8 +430,8 @@ function drawDeck(){
  </div></button>`).join('')}</div>`;
 }
 
-function render(){H=null;document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
- if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else if(S.mode==='twin')newTwin();else drawDeck()}
+function render(){H=null;wipe=false;document.querySelectorAll('.tab[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+ if(S.mode==='quiz')newQuiz();else if(S.mode==='match')newMatch();else if(S.mode==='twin')newTwin();else if(S.mode==='me')drawMe();else drawDeck()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[role=button]');if(!t)return;
  if(t.dataset.m){S.mode=t.dataset.m;save();render();return}
@@ -357,6 +440,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[role=but
  if(t.dataset.pairs){S.pairs=+t.dataset.pairs;save();newMatch();return}
  if(t.id==='again'){H=null;render();return}
  if(t.id==='hidden'){startHidden();return}
+ if(t.id==='practice'){practice();return}
+ if(t.id==='wipe'){if(wipe){ST=blank();saveST();wipe=false}else wipe=true;drawMe();return}
  if(t.id==='tgo'){T.i++;drawTwin();return}
  if(t.dataset.t!==undefined)return tpick(+t.dataset.t,t);
  if(t.dataset.h!==undefined)return hpick(+t.dataset.h,t);
