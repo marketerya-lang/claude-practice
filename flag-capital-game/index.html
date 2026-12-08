@@ -96,6 +96,7 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .dcard.sel .card{box-shadow:0 0 0 5px #d13a63,0 7px 0 rgba(0,0,0,.18)}
 .dcard:focus-visible{outline:4px solid var(--sky);outline-offset:3px;border-radius:20px}
 .world .caps circle{fill:none;stroke:none}
+.world .ff{stroke:#5a3b1a;stroke-width:.35;stroke-opacity:.55}
 .world .pin .pdot{fill:#d13a63;stroke:#fff;stroke-width:.3}
 .world .pin .pole{stroke:#5a3b1a;stroke-linecap:round}
 .world .pin image{filter:drop-shadow(0 .3px .6px rgba(0,0,0,.4))}
@@ -448,7 +449,7 @@ function drawPlay(){
  <p class="msg" id="msg" aria-live="polite">${G.done.size?`${G.done.size}개 나라를 찾았어요!`:'어느 나라부터 해 볼까요?'}</p>`;
  paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;
   svg.setAttribute('viewBox',fitBox(CN[G.c][2]).join(' '));
-  G.done.forEach(k=>plant(k,false));
+  G.done.forEach(k=>{plant(k,false);flagFill(k,false)});
   svg.addEventListener('click',e=>{if(!G.sel)return;tryDrop(G.sel,e.clientX,e.clientY)})})}
 function plant(k,anim){const svg=G.svg,x=C.find(y=>y.k===k),cp=svg.querySelector(`[data-cap="${k}"]`);if(!cp)return;
  svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('todo');e.classList.add('got')});
@@ -459,6 +460,25 @@ function plant(k,anim){const svg=G.svg,x=C.find(y=>y.k===k),cp=svg.querySelector
   <g class="plab"><rect x="${cx-u*7}" y="${cy+u*1}" width="${u*14}" height="${u*4.4}" rx="${u*2.2}"/><text x="${cx}" y="${cy+u*2.95}" font-size="${u*1.75}">${x.n}</text><text x="${cx}" y="${cy+u*4.7}" font-size="${u*1.4}" class="pc">${x.c}</text></g>`;
  svg.querySelector('.pins').appendChild(g);
  const lab=g.querySelector('.plab rect'),t1=g.querySelectorAll('text');try{const w=Math.max(t1[0].getBBox().width,t1[1].getBBox().width)+u*2.4;lab.setAttribute('x',cx-w/2);lab.setAttribute('width',w)}catch(e){}}
+/* 맞힌 나라를 그 나라 국기 무늬로 칠하기: 수도에서부터 잉크처럼 퍼져요 */
+function flagFill(k,anim){const svg=G&&G.svg;if(!svg)return;const NS='http://www.w3.org/2000/svg';
+ let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.prepend(defs)}
+ let layer=svg.querySelector('.flagfills');if(!layer){layer=document.createElementNS(NS,'g');layer.setAttribute('class','flagfills');svg.querySelector('.land').after(layer)}
+ if(layer.querySelector(`[data-ff="${k}"]`))return;
+ const src=[...svg.querySelectorAll(`.land [data-k="${k}"],.marks [data-k="${k}"]`)];if(!src.length)return;
+ const main=src.find(e=>e.dataset.mb)||src[0];let b;
+ if(main.dataset.mb)b=main.dataset.mb.split(' ').map(Number);else{const r=main.getBBox();b=[r.x,r.y,r.width,r.height]}
+ const pid='fp-'+k,cid='fc-'+k;
+ defs.insertAdjacentHTML('beforeend',`<pattern id="${pid}" patternUnits="userSpaceOnUse" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"><image href="flags/${k}.svg" x="0" y="0" width="${b[2]}" height="${b[3]}" preserveAspectRatio="xMidYMid slice"/></pattern>`);
+ const cp=svg.querySelector(`[data-cap="${k}"]`),cx=cp?+cp.getAttribute('cx'):b[0]+b[2]/2,cy=cp?+cp.getAttribute('cy'):b[1]+b[3]/2;
+ const R=Math.max(...src.map(e=>{const r=e.getBBox();return Math.max(Math.hypot(r.x-cx,r.y-cy),Math.hypot(r.x+r.width-cx,r.y-cy),Math.hypot(r.x-cx,r.y+r.height-cy),Math.hypot(r.x+r.width-cx,r.y+r.height-cy))}))+2;
+ const g=document.createElementNS(NS,'g');g.dataset.ff=k;
+ g.innerHTML=`<clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${anim?0:R}"/></clipPath>`;
+ src.forEach(e=>{const c=e.cloneNode(false);c.removeAttribute('class');c.removeAttribute('data-k');c.removeAttribute('data-c');c.setAttribute('fill',`url(#${pid})`);c.setAttribute('clip-path',`url(#${cid})`);c.setAttribute('class','ff');if(c.tagName==='circle')c.setAttribute('r','5');g.appendChild(c)});
+ layer.appendChild(g);
+ if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){g.querySelector('clipPath circle').setAttribute('r',R);return}
+ const circ=g.querySelector('clipPath circle'),t0=performance.now(),ms=1100;
+ const step=t=>{const q=Math.min(1,(t-t0)/ms),e=1-(1-q)**3;circ.setAttribute('r',(R*e).toFixed(2));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function hitOK(k,px,py){const el=document.elementFromPoint(px,py);if(el&&el.closest&&el.closest(`[data-k="${k}"]`))return true;
  const cp=G.svg.querySelector(`[data-cap="${k}"]`).getBoundingClientRect();if(Math.hypot(px-(cp.left+cp.width/2),py-(cp.top+cp.height/2))<18)return true;
  return [...G.svg.querySelectorAll(`.land [data-k="${k}"],.marks [data-k="${k}"]`)].some(e=>{const r=e.getBoundingClientRect();return r.width<14&&r.height<14&&px>r.left-10&&px<r.right+10&&py>r.top-10&&py<r.bottom+10})}
@@ -466,7 +486,7 @@ function tryDrop(card,px,py){if(!G||!G.svg){back(card);return}const k=card.datas
  const r=G.svg.getBoundingClientRect(),onMap=px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom;
  if(!onMap){back(card);return}
  if(hitOK(k,px,py)){const first=!G.miss[k];G.stars.push(first);rec('geo',first,k);G.done.add(k);beep(true);card.remove();G.sel=null;
-  plant(k,true);m.textContent=`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}.`;say(`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}`);
+  plant(k,true);setTimeout(()=>flagFill(k,true),350);m.textContent=`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}.`;say(`딩동댕! ${x.n}, 수도는 ${josa(x.c,'이에요','예요')}`);
   if(G.done.size===G.list.length)setTimeout(geoDone,2200)}
  else{G.miss[k]=(G.miss[k]||0)+1;buzz();back(card);m.textContent=`여기는 ${josa(x.n,'이','가')} 아니에요. 다시 찾아볼까요?`;
   if(G.miss[k]>=2){G.svg.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{e.classList.remove('hintk');e.getBoundingClientRect();e.classList.add('hintk')});m.textContent+=' 반짝이는 곳을 잘 보세요!'}}}
