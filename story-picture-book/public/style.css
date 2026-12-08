@@ -1,0 +1,75 @@
+:root {
+  --bg: #fff8ef;
+  --card: #ffffff;
+  --ink: #3b2f2a;
+  --muted: #8a7b72;
+  --accent: #ff8a5b;
+  --accent-2: #6cc3a0;
+  --kid: #ffe3a3;
+  --tori: #e4f3ff;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+button { font: inherit; cursor: pointer; border: none; border-radius: 14px; padding: 10px 16px; background: #f1e6da; color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+.primary { background: var(--accent); color: #fff; font-weight: 700; }
+.big { font-size: 1.3rem; padding: 16px 28px; background: var(--accent); color: #fff; font-weight: 700; border-radius: 20px; }
+.round { width: 52px; height: 52px; border-radius: 50%; padding: 0; font-size: 1.3rem; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; }
+.logo { background: none; font-size: 1.15rem; font-weight: 800; padding: 0; }
+.status { font-size: .85rem; padding: 4px 10px; border-radius: 999px; background: #eee; }
+.status.ok { background: #dcf5e9; color: #1e7a52; }
+.status.bad { background: #ffe1dc; color: #b23b26; }
+
+.screen { max-width: 960px; margin: 0 auto; padding: 8px 20px 40px; }
+.hero { text-align: center; padding: 40px 0 32px; }
+.hero h1 { font-size: 2rem; margin: 0 0 8px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.shelf-item { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px #0001; cursor: pointer; }
+.shelf-item .cover { aspect-ratio: 5/4; background: #f4ebe1 center/cover; display: grid; place-items: center; font-size: 2rem; }
+.shelf-item p { margin: 8px 10px 12px; font-weight: 700; }
+
+/* 대화 */
+#chat { display: flex; flex-direction: column; height: calc(100vh - 64px); }
+.messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 0; }
+.bubble { max-width: 78%; padding: 12px 16px; border-radius: 20px; font-size: 1.15rem; line-height: 1.5; white-space: pre-wrap; }
+.bubble.assistant { background: var(--tori); align-self: flex-start; border-bottom-left-radius: 4px; }
+.bubble.assistant::before { content: "🐻 토리  "; font-weight: 700; font-size: .9rem; display: block; }
+.bubble.user { background: var(--kid); align-self: flex-end; border-bottom-right-radius: 4px; }
+.bubble.typing { color: var(--muted); }
+.composer { display: flex; gap: 8px; align-items: center; }
+.composer input { flex: 1; font: inherit; font-size: 1.1rem; padding: 14px 16px; border-radius: 26px; border: 2px solid #eadccd; outline: none; }
+#mic.listening { background: #ff5b5b; color: #fff; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.chat-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; }
+.toggle { font-size: .9rem; color: var(--muted); }
+
+/* 그림책 */
+.book-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.book-head h1 { margin: 12px 0; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.page { background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: 0 2px 10px #0001; }
+.page .pic { aspect-ratio: 5/4; background: #f4ebe1 center/cover no-repeat; display: grid; place-items: center; color: var(--muted); position: relative; }
+.page .pic.loading::after { content: "🎨 그리는 중…"; animation: pulse 1.2s infinite; }
+.page .body { padding: 12px 14px; }
+.page .num { font-size: .8rem; color: var(--muted); }
+.page textarea { width: 100%; border: none; font: inherit; font-size: 1rem; resize: vertical; min-height: 4.5em; background: transparent; color: var(--ink); }
+.page .redo { font-size: .85rem; padding: 6px 10px; }
+
+/* 재생 */
+.player { position: fixed; inset: 0; background: #1b1512; color: #fff; display: flex; flex-direction: column; z-index: 10; }
+.stage { flex: 1; overflow: hidden; display: grid; place-items: center; }
+.stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.stage img.kenburns { animation: kenburns 14s ease-in-out forwards; }
+.stage img.fade { animation: fadein .8s ease; }
+@keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.12) translate(-2%, -1%); } }
+@keyframes fadein { from { opacity: 0; } }
+.subtitle { margin: 0; padding: 18px 24px; text-align: center; font-size: clamp(1.1rem, 2.6vw, 1.7rem); line-height: 1.5; background: #0008; min-height: 4.5em; }
+.player-controls { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
+.player-controls button { background: #fff3; color: #fff; }

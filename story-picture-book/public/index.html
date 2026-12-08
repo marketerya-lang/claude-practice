@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>우리 아이 동화 그림책</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button class="logo" data-go="home">📚 우리 아이 동화 그림책</button>
+    <span id="comfy-status" class="status">ComfyUI 확인 중…</span>
+  </header>
+
+  <!-- 홈: 새 이야기 + 내 책장 -->
+  <main id="home" class="screen">
+    <section class="hero">
+      <h1>오늘은 어떤 이야기를 만들까?</h1>
+      <p>토리랑 이야기를 나누면 그림책이 되고, 읽어 주는 영상이 돼요.</p>
+      <button class="big" id="start">✨ 새 이야기 시작하기</button>
+    </section>
+    <h2>내 책장</h2>
+    <div id="shelf" class="shelf"><p class="muted">아직 만든 그림책이 없어요.</p></div>
+  </main>
+
+  <!-- 대화: 아이와 토리 -->
+  <main id="chat" class="screen hidden">
+    <div id="messages" class="messages"></div>
+    <div class="composer">
+      <button id="mic" class="round" title="말로 하기">🎤</button>
+      <input id="input" placeholder="여기에 이야기를 써 주세요" autocomplete="off" />
+      <button id="send" class="round">➤</button>
+    </div>
+    <div class="chat-actions">
+      <label class="toggle"><input type="checkbox" id="speak-replies" checked /> 토리 목소리 듣기</label>
+      <button id="make-book" class="primary" disabled>📖 그림책으로 만들기</button>
+    </div>
+  </main>
+
+  <!-- 그림책: 페이지 목록 + 그림 생성 -->
+  <main id="book" class="screen hidden">
+    <div class="book-head">
+      <h1 id="book-title"></h1>
+      <div>
+        <button id="draw-all" class="primary">🎨 그림 그리기</button>
+        <button id="play" class="primary">▶ 영상으로 보기</button>
+      </div>
+    </div>
+    <p id="book-progress" class="muted"></p>
+    <div id="pages" class="pages"></div>
+  </main>
+
+  <!-- 재생: 그림 + 자막 + 읽어 주기 -->
+  <div id="player" class="player hidden">
+    <div class="stage"><img id="player-img" alt="" /></div>
+    <p id="player-text" class="subtitle"></p>
+    <div class="player-controls">
+      <button id="prev">◀</button>
+      <button id="pause">⏸</button>
+      <button id="next">▶</button>
+      <button id="close">✕</button>
+    </div>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
