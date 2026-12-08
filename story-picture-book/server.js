@@ -25,7 +25,7 @@ app.use(express.static(path.join(here, "public")));
 app.use("/books", express.static(BOOKS_DIR));
 
 // ───────────────────────── 1. 아이와 이야기 만들기 대화 ─────────────────────────
-const CHAT_SYSTEM = `너는 4~8살 아이와 함께 동화를 만드는 다정한 이야기 친구 "토리"야.
+const CHAT_SYSTEM = `너는 7살 아이와 함께 동화를 만드는 다정한 이야기 친구 "토리"야. 이 동화는 나중에 아이가 한 문장씩 따라 말하는 연습에 쓰여.
 - 아주 쉬운 한국어로, 한 번에 1~3문장만 말해. 마지막엔 질문을 딱 하나만 해. 질문은 두 가지를 번갈아 섞어 써:
   (1) 고르는 질문: 질문 문장을 쓰고, 다음 줄부터 한 줄에 하나씩 "A. 보기", "B. 보기", "C. 보기"처럼 2~3개. 보기는 짧고 재미있게.
   (2) 열린 질문: "주인공 이름은 뭐라고 지어 줄까?"처럼 아이가 마음대로 대답하는 질문. 이때는 보기를 쓰지 마.
@@ -64,7 +64,8 @@ app.post("/api/chat", async (req, res) => {
 
 // ───────────────────────── 2. 그림책 원고 만들기 ─────────────────────────
 const StoryBook = z.object({
-  title: z.string().describe("그림책 제목 (한국어)"),
+  title: z.string().describe("그림책 제목 (한국어, 짧게)"),
+  charm: z.string().describe("책 전체에 되풀이되는 주문 같은 말 (한국어 2~3어절)"),
   style: z
     .string()
     .describe("English. Illustration style shared by every page, e.g. 'soft watercolor children's picture book illustration, pastel colors, warm light'"),
@@ -74,11 +75,11 @@ const StoryBook = z.object({
   pages: z
     .array(
       z.object({
-        text: z.string().describe("이 쪽에서 읽어 줄 문장 (한국어, 2~3문장, 아이 눈높이)"),
+        text: z.string().describe("아이가 따라 말할 문장 딱 하나 (한국어 2~5어절, 공백 빼고 16글자 이하)"),
         scene: z.string().describe("English. What to draw on this page: characters, action, place, mood. No text or letters in the image."),
       }),
     )
-    .describe("6~8 pages"),
+    .describe("exactly 6 pages"),
 });
 
 // 그림체 프리셋 (SD/ComfyUI용 영어 프롬프트)
@@ -89,10 +90,12 @@ const STYLE_PRESETS = {
 };
 const STYLE_NEGATIVE = { flat: "3d, realistic, photo, detailed shading, gradient, thick outline", water: "3d, photo", crayon: "3d, photo, realistic" };
 
-const BOOK_SYSTEM = `너는 어린이 그림책 작가이자 아트 디렉터야.
-아이와 나눈 대화를 바탕으로 6~8쪽짜리 그림책을 만들어.
+const BOOK_SYSTEM = `너는 7살 아이의 따라 말하기(말하기·발음 연습)용 그림책 작가이자 아트 디렉터야.
+아이와 나눈 대화를 바탕으로 6쪽 그림책을 만들어.
+- 쪽마다 아이가 따라 말할 문장 딱 하나(text). 2~5어절, 공백 빼고 16글자 이하.
+- 7살이 또박또박 소리 내기 쉬운 낱말로. 어려운 겹받침, 긴 외래어, 숫자는 피해. 앞쪽은 짧게, 뒤로 갈수록 조금씩 길게.
+- 깡충깡충, 반짝반짝 같은 리듬 있는 의성어·의태어를 섞고, 되풀이되는 주문(charm)을 2~3쪽의 text에 그대로 넣어.
 - 아이가 낸 아이디어(이름, 색깔, 엉뚱한 설정)는 최대한 그대로 살려.
-- 본문은 소리 내어 읽기 좋은 쉬운 한국어로, 의성어·의태어를 조금 섞어.
 - 따뜻하고 안전한 내용으로, 마지막 쪽은 행복한 끝맺음.
 - style, characters, scene은 이미지 생성 AI용이므로 영어로 쓰고, 등장인물 생김새는 characters에 한 번 정해서 모든 쪽에서 똑같이 유지해.`;
 

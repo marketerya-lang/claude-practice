@@ -77,6 +77,6 @@ button:disabled { opacity: .45; cursor: default; }
 .stage img.fade { animation: fadein .8s ease; }
 @keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.12) translate(-2%, -1%); } }
 @keyframes fadein { from { opacity: 0; } }
-.subtitle { margin: 0; padding: 18px 24px; text-align: center; font-size: clamp(1.1rem, 2.6vw, 1.7rem); line-height: 1.5; background: #0008; min-height: 4.5em; }
+.subtitle { margin: 0; padding: 18px 24px; text-align: center; white-space: pre-line; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.5; background: #0008; min-height: 4.5em; }
 .player-controls { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
 .player-controls button { background: #fff3; color: #fff; }

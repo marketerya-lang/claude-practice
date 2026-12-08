@@ -284,10 +284,15 @@ function playPage(i) {
   img.className = pages[i].image ? "fade kenburns" : "";
   $("#player-text").textContent = pages[i].text;
   $("#pause").textContent = "⏸";
-  const text = i === 0 ? `${state.book.title}. ${pages[i].text}` : pages[i].text;
-  speak(text, {
+  // 따라 말하기: 토리가 읽고 → 아이가 따라 말할 시간(문장 길이만큼) → 다음 쪽
+  const line = pages[i].text;
+  const repeatMs = 2000 + line.replace(/\s/g, "").length * 450;
+  speak(line, {
+    rate: 0.82,
     onend: () => {
-      if (state.playing && state.playing.index === i && !state.playing.paused) setTimeout(() => state.playing?.index === i && playPage(i + 1), 1200);
+      if (!state.playing || state.playing.index !== i || state.playing.paused) return;
+      $("#player-text").textContent = `${line}\n🎤 따라 말해 봐!`;
+      setTimeout(() => state.playing?.index === i && !state.playing.paused && playPage(i + 1), repeatMs);
     },
   });
 }
