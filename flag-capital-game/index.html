@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국기 카드 놀이</title>
-<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈, 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
+<meta name="claude:search" content="어린이를 위한 세계 국기와 수도 맞추기 카드 게임입니다. 실제 비율의 큰 국기 카드를 보고 먼저 나라 이름을, 이어서 그 나라의 수도를 고르는 퀴즈(수도 카드에는 그 도시의 대표 건물 사진이 들어 있음), 국기와 수도 카드를 뒤집어 짝을 찾는 기억력 게임, 카드를 넘겨 보는 그림 카드 모드가 있습니다. 노란 바탕에 물방울 무늬 테두리의 귀여운 카드와 소리 읽어주기 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -57,6 +57,7 @@ h1 svg{width:1em;height:1em;flex:none}
 .stp{background:var(--card);color:var(--cardink);border-radius:999px;padding:6px 14px;font-size:17px;opacity:.6}.stp.now{background:var(--pink);color:#fff;opacity:1}.stp.past{opacity:.85}.arr{font-size:13px;color:var(--soft)}
 .qcard{width:100%;max-width:680px;margin:0 auto;min-height:clamp(300px,52vh,460px)}
 .qcard .fbox{min-height:clamp(180px,38vh,340px)}
+.qcard.s2{max-width:520px;min-height:0}.qcard.s2 .fbox{min-height:clamp(120px,22vh,200px)}
 .qtxt{font-size:clamp(20px,3vw,26px)}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;width:100%;margin:0 auto}
 .opt{border:0;padding:0;background:none;text-align:inherit;width:100%}
@@ -94,11 +95,20 @@ h1 svg{width:1em;height:1em;flex:none}
 .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
 .deck .mc{aspect-ratio:4/5}
 .deck .fbox{min-height:80px}
+.city{position:relative;width:100%;flex:1;min-height:70px;border-radius:12px;background:#bfe6ff center/cover no-repeat;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 6px rgba(0,0,0,.12)}
+.city .lm{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);background:rgba(255,255,255,.93);color:#3b2a1a;border-radius:999px;padding:2px 10px;font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .face.cf{flex-direction:column;justify-content:flex-start;padding:10px;gap:8px}
+.opt .cf .city{flex:none;height:clamp(110px,16vw,150px)}
+.opt .cf .r2{display:flex;align-items:center;gap:10px;justify-content:center}
+.mc .face.cf{padding:6px;gap:4px}
+.deck .front .face{padding:10px;gap:4px}
+.credits{margin-top:36px;font-size:14px;color:var(--soft)}.credits summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.credits ul{margin:6px 0 0;padding-inline-start:18px;columns:2 280px;column-gap:28px;font-family:system-ui,sans-serif;font-size:13px}.credits li{break-inside:avoid;margin-bottom:4px}.credits a{color:inherit}
 .hint{color:var(--soft);font-size:16px;margin:0 0 14px}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .conf i{position:absolute;top:-20px;width:12px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
-@media(max-width:700px){.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
+@media(max-width:700px){.opts .cf{flex-direction:row!important;align-items:center}.opt .cf .city{width:42%;height:76px;flex:none}.opt .cf .city .lm{display:none}.opts{grid-template-columns:minmax(0,1fr)}.qcard{min-height:260px}.qcard .fbox{min-height:160px}.opt .face{min-height:66px;justify-content:flex-start}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:8px;border-radius:22px}.face{border-radius:15px}h1{font-size:32px}.tab{padding:8px 12px;font-size:16px;min-height:44px}.sound{width:44px}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}.shake,.pop,.conf i{animation:none}.conf{display:none}}
 </style>
@@ -120,6 +130,7 @@ h1 svg{width:1em;height:1em;flex:none}
   </nav>
  </header>
  <main id="app"></main>
+ <details class="credits"><summary>사진 출처 (위키미디어 공용)</summary><ul id="cr"></ul></details>
 </div>
 <div class="conf" id="conf"></div>
 <script>
@@ -137,6 +148,10 @@ const C=[
 ["eg","이집트","카이로",1.5,"아프리카"],["ke","케냐","나이로비",1.5,"아프리카"],["za","남아프리카공화국","프리토리아",1.5,"아프리카"],
 ["au","오스트레일리아","캔버라",2,"오세아니아"],["nz","뉴질랜드","웰링턴",2,"오세아니아"]
 ].map(([k,n,c,r,g])=>({k,n,c,r,g}));
+const LM={"kr": "경복궁 광화문", "jp": "도쿄 타워", "cn": "천단", "mn": "수흐바타르 광장", "vn": "한기둥 사원", "th": "왓 아룬", "ph": "마닐라 대성당", "sg": "머라이언", "in": "인디아 게이트", "sa": "킹덤 센터", "tr": "아느트카비르", "gb": "빅 벤", "de": "브란덴부르크 문", "it": "콜로세움", "es": "마드리드 왕궁", "pt": "벨렝 탑", "nl": "암스테르담 운하", "ch": "치트글로게 시계탑", "gr": "파르테논 신전", "ie": "하페니 다리", "pl": "문화과학궁전", "ru": "성 바실리 대성당", "se": "스톡홀름 시청", "no": "오슬로 오페라 하우스", "fi": "헬싱키 대성당", "dk": "뉘하운 항구", "us": "미국 국회의사당", "ca": "팔러먼트 힐 국회의사당", "mx": "예술궁전", "br": "브라질리아 대성당", "ar": "오벨리스크", "cl": "라 모네다 궁전", "pe": "아르마스 광장", "eg": "기자 피라미드", "ke": "케냐타 국제회의장", "za": "유니언 빌딩", "au": "호주 국회의사당", "nz": "비하이브 국회 건물", "id": "모나스 국립기념탑", "fr": "에펠탑"};
+const CR=[["kr", "경복궁 광화문", "서울관광 아카이브", "KOGL Type 1", "https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg"], ["jp", "도쿄 타워", "Akonnchiroll", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2023.jpg"], ["cn", "천단", "Shujianyang", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_20160323_01.jpg"], ["mn", "수흐바타르 광장", "Zazaa Mongolia", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Chinggis_Square.jpg"], ["vn", "한기둥 사원", "Clay Gilliland", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Hanoi,_Vietnam_(12041825854).jpg"], ["th", "왓 아룬", "Mastertongapollo", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg"], ["ph", "마닐라 대성당", "Diego Delso", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Catedral_de_la_Inmaculada_Concepci%C3%B3n,_Manila,_Filipinas,_2023-08-26,_DD_21.jpg"], ["sg", "머라이언", "Unwicked", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Singapore_Skyline_2019-10.jpg"], ["in", "인디아 게이트", "AKS.9955", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:India_Gate_front.jpg"], ["sa", "킹덤 센터", "Hamza A. Durrani", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Kingdom_Centre_Riyadh_2024.jpeg"], ["tr", "아느트카비르", "William Neuheisel from DC, US", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Ataturk%27s_Mausoleum_(6225341313).jpg"], ["gb", "빅 벤", "Christian David", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg"], ["de", "브란덴부르크 문", "Thomas Wolf, www.foto-tw.de", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg"], ["it", "콜로세움", "FeaturedPics", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"], ["es", "마드리드 왕궁", "Tim Adams", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Palacio_Real_de_Madrid_Julio_2016_(cropped).jpg"], ["pt", "벨렝 탑", "Alvesgaspar", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg"], ["nl", "암스테르담 운하", "Andrés Barrios", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png"], ["ch", "치트글로게 시계탑", "Mike Lehmann, Mike Switzerland 13:37,  2 July 2006 (UTC)", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Zytglogge_01.jpg"], ["gr", "파르테논 신전", "Steve Swayne", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg"], ["ie", "하페니 다리", "", "Public domain", "https://commons.wikimedia.org/wiki/File:HalfPennyBridge.jpg"], ["pl", "문화과학궁전", "Maciurella", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pa%C5%82ac_Kultury_i_Nauki_24-05-2026.jpg"], ["ru", "성 바실리 대성당", "Tsy1980", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_in_Moscow.jpg"], ["se", "스톡홀름 시청", "ArildV", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_February_2026_02.jpg"], ["no", "오슬로 오페라 하우스", "Pierre Blaché", "CC0", "https://commons.wikimedia.org/wiki/File:Oslo_Opera_House_-_2025.jpg"], ["fi", "헬싱키 대성당", "Manster323", "CC0", "https://commons.wikimedia.org/wiki/File:Kirkko3.png"], ["dk", "뉘하운 항구", "European Commission", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:The_Nyhavn_Canal_3.jpg"], ["us", "미국 국회의사당", "Martin Falbisoner", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:US_Capitol_east_side.JPG"], ["ca", "팔러먼트 힐 국회의사당", "Wladyslaw", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Stadtansicht.jpg"], ["mx", "예술궁전", "Xavier Quetzalcoatl Contreras Castillo", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Bellas_Artes_01.jpg"], ["br", "브라질리아 대성당", "Tissiana de A. de Souza", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg"], ["ar", "오벨리스크", "Luis Santos", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Panorama_Obelisco_de_Buenos_Aires_2019.jpg"], ["cl", "라 모네다 궁전", "Miguel hernandez", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Palacio_de_La_Moneda_-_miguelreflex.jpg"], ["pe", "아르마스 광장", "Murray Foubister", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Lima,_Peru%E2%80%A6the_Plaza_de_Armas_de_Lima_by_day_(8444360764).jpg"], ["eg", "기자 피라미드", "KennyOMG", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg"], ["ke", "케냐타 국제회의장", "Original uploader was Mkimemia at en.wikipedia", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:KICC_nairobi_kenya.jpg"], ["za", "유니언 빌딩", "Davinci77", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Uniegebou.jpg"], ["au", "호주 국회의사당", "Thennicke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Parliament_House_at_dusk,_Canberra_ACT.jpg"], ["nz", "비하이브 국회 건물", "Ulrich Lange, Bochum, Germany", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Beehive,_Wellington,_New_Zealand.jpg"], ["id", "모나스 국립기념탑", "Ramayoni", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Monumen_Nasional,_Jakarta,_Indonesia.jpg"], ["fr", "에펠탑", "Benh LIEU SONG", "Public domain", "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg"]];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const city=(x,lm=true)=>LM[x.k]?`<div class="city" style="background-image:url(landmarks/${x.k}.jpg)" role="img" aria-label="${x.c}의 ${LM[x.k]}">${lm?`<span class="lm">${LM[x.k]}</span>`:''}</div>`:'';
 const COL=["var(--pink)","var(--sky)","var(--mint)","var(--grape)","var(--orange)","var(--sun)"];
 const REG=["모두","아시아","유럽","아메리카","아프리카","오세아니아"];
 const app=document.getElementById('app'),conf=document.getElementById('conf'),sndB=document.getElementById('snd');
@@ -177,10 +192,10 @@ function drawQuiz(){
  Q.opts=shuf([x,...wrong]);Q.tries=0;Q.lock=false;
  app.innerHTML=bar+`<div class="steps"><span class="stp ${Q.step?'past':'now'}">1. 어느 나라?</span><span class="arr">▶</span><span class="stp ${Q.step?'now':''}">2. 수도는?</span><span class="lab">${Q.i+1} / ${Q.list.length}번째 카드</span></div>
  <div class="quiz">
-  <div class="card qcard" style="--c:${COL[Q.i%6]}" id="qc"><div class="face">
+  <div class="card qcard ${Q.step?'s2':''}" style="--c:${COL[Q.i%6]}" id="qc"><div class="face">
    <svg class="star"><use href="#st"/></svg>${flag(x)}
    <div class="qtxt">${Q.step?`<b style="font-weight:400;color:#d13a63">${x.n}</b>의 수도는 어디일까요?`:'이 국기는 어느 나라일까요?'}</div></div></div>
-  <div class="opts">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><div class="card" style="--c:${COL[(i+2)%6]}"><div class="face"><span class="dot">${i+1}</span>${Q.step?o.c:o.n}</div></div></button>`).join('')}</div>
+  <div class="opts">${Q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><div class="card" style="--c:${COL[(i+2)%6]}">${Q.step?`<div class="face cf">${city(o)}<div class="r2"><span class="dot">${i+1}</span>${o.c}</div></div>`:`<div class="face"><span class="dot">${i+1}</span>${o.n}</div>`}</div></button>`).join('')}</div>
  </div>
  <p class="msg" id="msg" aria-live="polite">${Q.step?'이제 수도 카드를 골라 보세요!':'나라 이름 카드를 골라 보세요!'}</p>
  <div class="bar"><span class="lab">모은 별</span><div class="stars" style="margin:0">${Array.from({length:total},(_,i)=>starSvg(Q.stars[i]===true)).join('')}</div></div>`;
@@ -204,8 +219,8 @@ function drawMatch(){
   <p class="hint">카드 두 장을 뒤집어서 <b style="font-weight:400;color:#d13a63">국기</b>와 그 나라의 <b style="font-weight:400;color:#d13a63">수도</b>를 짝지어 보세요.</p>
   <div class="grid">${M.cards.map((d,i)=>{const up=M.open.includes(i)||M.got.has(d.j);return`<button class="mc ${up?'up':''} ${M.got.has(d.j)?'got':''}" data-c="${i}" aria-label="${up?(d.t==='f'?d.x.n+' 국기':d.x.c):'뒤집힌 카드'}">
    <div class="in"><div class="side back"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face" style="color:#fff"><svg><use href="#gl"/></svg></div></div></div>
-   <div class="side front"><div class="card" style="--c:${COL[d.j%6]};height:100%"><div class="face">
-   ${d.t==='f'?flag(d.x)+(M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''):`<span class="tag">수도</span><div class="nm">${d.x.c}</div>${M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''}`}
+   <div class="side front"><div class="card" style="--c:${COL[d.j%6]};height:100%"><div class="face ${d.t==='c'?'cf':''}">
+   ${d.t==='f'?flag(d.x)+(M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''):`${city(d.x,false)}<div class="nm">${d.x.c}</div>${M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''}`}
    </div></div></div></div></button>`}).join('')}</div>
   <p class="msg" id="msg" aria-live="polite">${left?`뒤집은 횟수 ${M.moves}번 · 남은 짝 ${left}개`:''}</p>
   ${left?'':`<div class="done"><div class="card" style="--c:var(--mint);max-width:520px;margin:0 auto"><div class="face"><div class="qtxt">짝을 모두 찾았어요!</div><div class="score">${M.moves}번 만에</div><button class="big" id="again">한 번 더 하기</button></div></div></div>`}`;
@@ -223,7 +238,7 @@ function drawDeck(){
  app.innerHTML=`<div class="bar">${regBar()}</div><p class="hint">카드를 누르면 뒤집혀요. 나라 이름과 수도를 소리 내어 읽어 줘요.</p>
  <div class="deck">${pool().map((x,i)=>`<button class="mc ${flipped.has(x.k)?'up':''}" data-k="${x.k}" aria-label="${x.n} 카드">
   <div class="in"><div class="side back"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face">${flag(x)}<div class="small" style="color:#8a5a12;font-size:15px">어느 나라일까?</div></div></div></div>
-  <div class="side front"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face"><div class="nm">${x.n}</div><span class="tag" style="font-size:14px;color:#8a5a12">수도</span><div class="cap"><b>${x.c}</b></div><div class="small" style="font-size:14px;color:#8a5a12">${x.g}</div></div></div></div>
+  <div class="side front"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face"><div class="nm">${x.n}</div>${city(x)}<div class="cap">수도 <b>${x.c}</b></div></div></div></div>
  </div></button>`).join('')}</div>`;
 }
 
@@ -241,6 +256,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.k){const k=t.dataset.k,x=C.find(y=>y.k===k);if(flipped.has(k))flipped.delete(k);else{flipped.add(k);say(`${x.n}, 수도는 ${x.c}`)}t.classList.toggle('up')}
 });
 document.addEventListener('keydown',e=>{if(S.mode==='quiz'&&/^[1-3]$/.test(e.key)){const b=document.querySelector(`.opt[data-i="${e.key-1}"]`);if(b&&!b.disabled)pick(e.key-1,b)}});
+document.getElementById('cr').innerHTML=CR.map(([k,lm,a,l,u])=>`<li>${esc(C.find(x=>x.k===k).c)} · ${esc(lm)} — ${esc(a||'작자 미상')}, ${esc(l)} · <a href="${esc(u)}" target="_blank" rel="noopener">원본</a></li>`).join('');
 drawSnd();render();
 }
 </script>
