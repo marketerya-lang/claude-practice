@@ -289,6 +289,10 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .world .pin.on .plab rect{stroke:#d13a63;stroke-width:.6;fill:#fff}
 @media(max-width:820px){.fmbody{flex-direction:column}.fminfo{width:auto;max-height:42%}.fmc{padding:8px;gap:6px}.fmtop .fbox{width:64px;height:42px}.fmtop .nm{font-size:20px}.fmtop .cap{font-size:15px}
  .fmc .city{height:110px;min-height:0}.fmgeo{font-size:15px}.fmhint{display:none}}
+
+.mapbox.pan .mzoom{display:flex}.mapbox.pan{cursor:grab}
+.world .land path.dim.dim{fill:#e8edf1;stroke-opacity:.4}
+.world .marks .dim{fill:#e8edf1}
 </style>
 </head>
 <body>
@@ -560,7 +564,7 @@ function drawLearn(){
  app.innerHTML=greg()+geoSteps()+`<p class="hint">${G.reg}의 나라들이 세계지도 어디에 있는지 하나씩 알아봐요. 지도에서 나라를 직접 눌러도 돼요.</p>
  <div class="card geomap" style="--c:var(--sky)"><div class="face"><div class="mapbox" id="gmap"></div></div></div>
  <div class="lesson" id="lesson"></div>`;
- G.nb=null;G.picking=false;paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;svg.setAttribute('viewBox',fitBox(CN[G.c][2]).join(' '));
+ G.nb=null;G.map=false;G.picking=false;paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;svg.setAttribute('viewBox',fitBox(CN[G.c][2]).join(' '));
   svg.querySelectorAll('.land [data-k],.marks [data-k]').forEach(e=>{if(G.tour.some(x=>x.k===e.dataset.k))e.classList.add('tap')});
   svg.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;const i=G.tour.findIndex(x=>x.k===t.dataset.k);if(i>=0){G.li=i;showLesson(true)}});
   showLesson(false)})}
@@ -591,7 +595,7 @@ function drawPlay(){
   <div class="fbox"><img src="flags/${x.k}.svg" alt="${x.n} 국기" style="--r:${x.r}" draggable="false"></div><div class="gn">${x.n}</div></div></div></div>`).join('')}</div>
  <p class="msg" id="msg" aria-live="polite">${G.done.size?`${G.done.size}개 나라를 찾았어요!`:'어느 나라부터 해 볼까요?'}</p>`;
  paintMap(document.getElementById('gmap')).then(svg=>{if(!svg)return;G.svg=svg;
-  G.nb=fitBox(CN[G.c][2]);G.picking=false;svg.setAttribute('viewBox',G.nb.join(' '));
+  G.picking=false;fitPlay();
   G.done.forEach(k=>{plant(k,false);flagFill(k,false)});
   const gm=document.getElementById('gmap');gm.addEventListener('click',e=>{if(e.target.closest('.mzoom'))return;if(G.panned){G.panned=false;return}if(G.full){fmTap(e);return}if(!G.sel)return;tryDrop(G.sel,e.clientX,e.clientY)});
   mapGestures(gm)})}
@@ -690,7 +694,7 @@ function fmTap(e){let t=e.target.closest('[data-k]'),k=t&&t.dataset.k;if(!k||!G.
   G.done.forEach(kk=>{const r=G.svg.querySelector(`[data-cap="${kk}"]`).getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=kk}});k=best}
  if(k&&G.done.has(k))fmSelect(k)}
 function closeFull(){const el=document.querySelector('.fm');if(!el)return;if(G&&G.full){const mb=document.getElementById('gmap');
-  if(mb&&G.home){G.home.insertBefore(mb,G.next&&G.next.parentNode===G.home?G.next:null);mb.classList.remove('picking','full')}
+  if(mb&&G.home){G.home.insertBefore(mb,G.next&&G.next.parentNode===G.home?G.next:null);mb.classList.remove('full');mb.classList.toggle('picking',!!G.picking);if(G.pkPlay){G.pk=G.pkPlay;mb.style.aspectRatio=G.pk.R}}
   G.full=false;G.svg.querySelectorAll('.pins .pin.on').forEach(g=>g.classList.remove('on'));if(G.nb){G.svg.setAttribute('viewBox',G.nb.join(' '));pinScale()}}
  try{speechSynthesis.cancel()}catch(e){}el.remove();const r=G&&G.fmret;if(r&&r.isConnected&&r.focus)r.focus()}
 window.addEventListener('resize',()=>{if(G&&G.full)fitFull()});
@@ -703,17 +707,21 @@ function tightBox(){const ps=G.tour.map(x=>G.svg.querySelector(`[data-cap="${x.k
 function fitR(b,R){let[x,y,w,h]=b;if(w/h>R){const nh=w/R;y-=(nh-h)/2;h=nh}else{const nw=h*R;x-=(nw-w)/2;w=nw}return[x,y,w,h]}
 function unpickLater(ms){if(!G)return;clearTimeout(G.pt);G.pt=setTimeout(()=>{if(G&&!G.sel&&!D)setPick(false)},ms)}
 function setPick(on){if(!G||G.full||G.phase!=='play'||!G.svg||!G.nb)return;clearTimeout(G.pt);const tray=document.getElementById('tray'),mb=document.getElementById('gmap');if(!tray||!mb)return;
- if(on===G.picking)return;G.picking=on;const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?1:600;
- tray.classList.toggle('picking',on);mb.classList.toggle('picking',on);
- if(on){const b=tightBox(),W=mb.clientWidth,FULL=1000/521,H=Math.max(W/FULL,Math.min(innerHeight-(innerWidth<600?150:175),W/.7)),R=Math.min(FULL,Math.max(.7,W/H,b[2]/b[3]));
-  const base=fitR(b,R);G.pk={base,R};mb.style.aspectRatio=R;zoom(G.svg,base,ms);
-  if(!(D&&D.moved)){const t=mb.getBoundingClientRect().top+scrollY-(innerWidth<600?6:12);if(Math.abs(t-scrollY)>4)scrollTo({top:t,behavior:ms>1?'smooth':'auto'})}}
- else{mb.style.aspectRatio='';zoom(G.svg,G.nb,ms)}
+ if(on===G.picking)return;G.picking=on;tray.classList.toggle('picking',on);mb.classList.toggle('picking',on);
+ if(on&&!(D&&D.moved)){const r=mb.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight){const t=r.top+scrollY-(innerWidth<600?6:12);scrollTo({top:t,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
  [0,120,300].forEach(t=>setTimeout(()=>{if(D&&D.moved&&D.lp)dragTo(...D.lp)},t))}
+/* 고른 대륙만 크게: 지도 칸 모양과 보이는 범위를 그 대륙에 맞춤 */
+function fitPlay(){if(!G||!G.svg||G.full)return;const mb=document.getElementById('gmap');if(!mb)return;
+ const b=tightBox(),W=mb.clientWidth,FULL=1000/521,H=Math.max(W/FULL,Math.min(innerHeight-(innerWidth<600?150:175),W/.7)),R=Math.min(FULL,Math.max(.7,W/H,b[2]/b[3]));
+ const base=fitR(b,R);mb.style.aspectRatio=R;G.nb=base;G.pk={base,R};G.pkPlay=G.pk;G.map=true;mb.classList.add('pan');
+ G.svg.setAttribute('viewBox',base.join(' '));const tk=new Set(G.tour.map(x=>x.k));
+ G.svg.querySelectorAll('.land path,.marks [data-k]').forEach(p=>p.classList.toggle('dim',p.dataset.c!==G.c&&!tk.has(p.dataset.k)));
+ G.svg.querySelectorAll('.pins .pin').forEach(g=>{const k=g.dataset.k;g.remove();plant(k,false)});pinScale()}
+window.addEventListener('resize',()=>{if(G&&G.map&&!G.full&&G.phase==='play'){clearTimeout(G.rz);G.rz=setTimeout(fitPlay,250)}});
 /* 카드를 고른 동안: 손가락으로 대륙 안에서만 움직이고 키우기 */
 function pinScale(){if(!G||!G.svg)return;const vb=G.svg.getAttribute('viewBox').split(' ').map(Number);let k;
  if(G.full&&G.nb){const pw=G.svg.getBoundingClientRect().width||1,T=Math.max(40,Math.min(64,pw*.06));k=vb[2]/G.nb[2]*(T/pw)/.052}
- else{const bw=G.pk&&G.picking?G.pk.base[2]:vb[2];k=Math.min(1,vb[2]/bw)}
+ else{k=G.nb?Math.min(1,vb[2]/G.nb[2]):1}
  G.svg.querySelectorAll('.pins .pin').forEach(g=>{const c=g.querySelector('.pdot'),z=g.querySelector('.pz');if(!c||!z)return;const cx=c.getAttribute('cx'),cy=c.getAttribute('cy');
   z.setAttribute('transform',Math.abs(k-1)<.001?'':`translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`)});
  G.svg.querySelectorAll('.marks circle[data-k],.flagfills circle[data-k]').forEach(c=>{if(!c.dataset.r0)c.dataset.r0=c.getAttribute('r');c.setAttribute('r',c.dataset.r0*Math.max(k,.25))})}
@@ -725,11 +733,11 @@ function zoomAt(f,px,py){const r=document.getElementById('gmap').getBoundingClie
  const fx=(px-r.left)/r.width,fy=(py-r.top)/r.height,ax=v[0]+fx*v[2],ay=v[1]+fy*v[3],w=v[2]/f,h=v[3]/f;setView([ax-fx*w,ay-fy*h,w,h])}
 function mapGestures(mb){if(!mb||mb.dataset.gest)return;mb.dataset.gest=1;const P=new Map();let last=null;
  mb.insertAdjacentHTML('beforeend','<div class="mzoom"><button type="button" data-z="1.6" aria-label="크게 보기">+</button><button type="button" data-z="0.625" aria-label="작게 보기">−</button></div>');
- mb.querySelector('.mzoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!(G.picking||G.full))return;e.stopPropagation();const r=mb.getBoundingClientRect();
+ mb.querySelector('.mzoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!(G.map||G.picking||G.full))return;e.stopPropagation();const r=mb.getBoundingClientRect();
   const v0=G.svg.getAttribute('viewBox').split(' ').map(Number);zoomAt(+b.dataset.z,r.left+r.width/2,r.top+r.height/2);const v1=G.svg.getAttribute('viewBox').split(' ').map(Number);
   G.svg.setAttribute('viewBox',v0.join(' '));zoom(G.svg,v1,matchMedia('(prefers-reduced-motion: reduce)').matches?1:250)});
- mb.addEventListener('pointerdown',e=>{if(!G||!(G.picking||G.full)||e.target.closest('.mzoom'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){G.panned=false;last={x:e.clientX,y:e.clientY,moved:0}}try{mb.setPointerCapture(e.pointerId)}catch(_){}});
- mb.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!(G.picking||G.full))return;const prev=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+ mb.addEventListener('pointerdown',e=>{if(!G||!(G.picking||G.full||(G.map&&e.pointerType!=='touch'))||e.target.closest('.mzoom'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){G.panned=false;last={x:e.clientX,y:e.clientY,moved:0}}try{mb.setPointerCapture(e.pointerId)}catch(_){}});
+ mb.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!(G.picking||G.full||G.map))return;const prev=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
   const r=mb.getBoundingClientRect(),v=G.svg.getAttribute('viewBox').split(' ').map(Number);
   if(P.size===1){const dx=e.clientX-prev[0],dy=e.clientY-prev[1];last.moved+=Math.abs(dx)+Math.abs(dy);if(last.moved>8)G.panned=true;
    if(G.panned)setView([v[0]-dx*v[2]/r.width,v[1]-dy*v[3]/r.height,v[2],v[3]])}
