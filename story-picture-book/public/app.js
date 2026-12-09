@@ -225,6 +225,7 @@ function openBook(book) {
     setPic(i);
   });
   updateProgress();
+  refreshGames();
   show("book");
 }
 
@@ -456,6 +457,24 @@ function finish() {
   $("#done-msg").textContent = `${state.book.title} — 별 ${n}개를 모았어!`;
   speak(`다 해냈어! 별 ${n}개를 모았어. 정말 멋지다!`, { rate: 1 });
 }
+
+// ───────── 국어 놀이 (games.js) ─────────
+function refreshGames() {
+  const ok = window.ToriGames && state.book ? ToriGames.available(state.book, state.book.pages.map((p) => p.text)) : {};
+  document.querySelectorAll("[data-game]").forEach((b) => (b.hidden = !ok[b.dataset.game]));
+}
+function openGame(kind) {
+  if (!window.ToriGames || !state.book) return;
+  stopRec(true);
+  speechSynthesis.cancel();
+  ToriGames.open(kind, {
+    book: state.book,
+    lines: state.book.pages.map((p) => p.text),
+    say: (t, r) => speakAsync(t, r),
+    pic: (i) => state.book.pages[i]?.image || "",
+  });
+}
+document.querySelectorAll("[data-game]").forEach((b) => (b.onclick = () => openGame(b.dataset.game)));
 
 $("#play").onclick = openPractice;
 $("#replay").onclick = openPractice;

@@ -58,6 +58,8 @@ button:disabled{opacity:.4;cursor:default}
 .charm{display:inline-block;background:var(--sun);border-radius:999px;padding:4px 14px;font:16px Jua,sans-serif}
 .cta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
 .cta .go{font-size:20px;padding:14px 28px}
+.games{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.games button{background:var(--card);box-shadow:0 1px 0 var(--line);font-size:16px}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px;margin-top:18px}
 .pg{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
 .pic{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;color:var(--mute);font-size:14px}
@@ -141,6 +143,11 @@ button:disabled{opacity:.4;cursor:default}
       <div class="cta">
         <button id="start" class="go">🎤 따라 말하기 시작</button>
       </div>
+      <div class="games" aria-label="국어 놀이">
+        <button data-game="build">🧩 문장 만들기</button>
+        <button data-game="words">📖 낱말 카드</button>
+        <button data-game="quiz">❓ 이야기 퀴즈</button>
+      </div>
       <p id="prog" class="small"></p>
     </div>
     <div id="pages" class="pages"></div>
@@ -164,10 +171,17 @@ button:disabled{opacity:.4;cursor:default}
     <h2>다 해냈어!</h2>
     <p id="doneMsg"></p>
     <div id="doneStars" class="stars"></div>
-    <button id="replay" class="go">한 번 더 하기</button>
+    <p class="small" style="margin:0 0 8px">놀이도 해 볼까?</p>
+    <div class="games">
+      <button data-game="build">🧩 문장 만들기</button>
+      <button data-game="words">📖 낱말 카드</button>
+      <button data-game="quiz">❓ 이야기 퀴즈</button>
+    </div>
+    <p style="margin:14px 0 0"><button id="replay" class="go">한 번 더 하기</button></p>
   </div>
 </div>
 
+<script src="games.js"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -289,14 +303,20 @@ async function makeBook() {
 - 책 전체에 되풀이되는 주문 같은 말(charm, 2~3어절)을 하나 정해서 2~3쪽의 line에 그대로 넣어.
 - 아이 아이디어(이름, 색깔, 엉뚱한 설정)를 그대로 살리고, 마지막 쪽은 행복한 끝.
 - 등장인물 생김새는 이 그림체에 맞게: ${STYLES[S.style].look}. 유명 만화 캐릭터를 따라 하지 말고 새 캐릭터로.
-JSON만 출력: {"title": "짧은 제목", "charm": "되풀이 주문", "look": "모든 쪽에서 똑같이 그릴 등장인물 생김새(색, 옷, 소품)", "palette": ["#hex",5개], "pages": [{"line": "따라 말할 문장", "scene": "이 쪽 그림 장면 한 문장"}]}
+- 국어 놀이용으로 words와 quiz도 만들어:
+  words: 책에 나온 낱말 4~5개(의성어·의태어, 새로 배우면 좋은 낱말 위주). meaning은 7살이 아는 쉬운 말로 한 문장.
+  quiz: 이야기 이해 문제 3개(누가, 어디서, 무슨 일, 기분). 보기 3개는 짧게, 정답 위치(answer: 0~2)는 문제마다 다르게.
+JSON만 출력: {"title": "짧은 제목", "charm": "되풀이 주문", "look": "모든 쪽에서 똑같이 그릴 등장인물 생김새(색, 옷, 소품)", "palette": ["#hex",5개], "pages": [{"line": "따라 말할 문장", "scene": "이 쪽 그림 장면 한 문장"}], "words": [{"word": "낱말", "meaning": "쉬운 뜻"}], "quiz": [{"q": "문제", "options": ["보기1","보기2","보기3"], "answer": 0}]}
 
 대화:
 ${transcript()}`, { modelTier: "default" });
     if (!v || !Array.isArray(v.pages) || !v.pages.length) throw new Error("bad");
     S.book = { id: Date.now().toString(36), style: S.style, title: String(v.title || "우리들의 동화"), charm: String(v.charm || ""), look: String(v.look || ""),
       palette: Array.isArray(v.palette) ? v.palette.map(String).slice(0, 6) : [],
-      pages: v.pages.slice(0, 8).map((p) => ({ line: String(p.line || p.text || ""), scene: String(p.scene || ""), svg: "" })) };
+      pages: v.pages.slice(0, 8).map((p) => ({ line: String(p.line || p.text || ""), scene: String(p.scene || ""), svg: "" })),
+      words: (Array.isArray(v.words) ? v.words : []).slice(0, 6).map((w) => ({ word: String(w?.word || "").trim(), meaning: String(w?.meaning || "") })).filter((w) => w.word),
+      quiz: (Array.isArray(v.quiz) ? v.quiz : []).slice(0, 4).map((q) => ({ q: String(q?.q || ""), options: (Array.isArray(q?.options) ? q.options : []).slice(0, 4).map(String), answer: Number(q?.answer) }))
+        .filter((q) => q.q && q.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length) };
     note(""); showBook(); storeBook(); drawMissing();
   } catch (e) {
     note("그림책을 만들지 못했어요. 토리와 조금 더 이야기한 뒤 다시 눌러 주세요.", true);
@@ -352,8 +372,19 @@ function showBook() {
     el.querySelector(".re").onclick = () => drawPage(i);
     $("#pages").append(el); setPic(i, false);
   });
-  progress();
+  progress(); refreshGames();
 }
+function refreshGames() {
+  if (!window.ToriGames || !S.book) return document.querySelectorAll("[data-game]").forEach((b) => (b.hidden = true));
+  const ok = ToriGames.available(S.book, S.book.pages.map(L));
+  document.querySelectorAll("[data-game]").forEach((b) => (b.hidden = !ok[b.dataset.game]));
+}
+function openGame(kind) {
+  if (!window.ToriGames || !S.book) return;
+  hush(); if (S.dict && S.mode === "practice") S.dict.stop().catch(() => {});
+  ToriGames.open(kind, { book: S.book, lines: S.book.pages.map(L), say: (t, r) => say(t, r), pic: (i) => (S.book.pages[i]?.svg ? svgUrl(S.book.pages[i].svg) : "") });
+}
+document.querySelectorAll("[data-game]").forEach((b) => (b.onclick = () => openGame(b.dataset.game)));
 function setPic(i, busy) {
   const box = $("#pages").children[i]?.querySelector(".pic"); if (!box) return;
   const p = S.book.pages[i]; box.classList.toggle("busy", busy); box.innerHTML = "";

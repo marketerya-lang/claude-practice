@@ -80,6 +80,12 @@ const StoryBook = z.object({
       }),
     )
     .describe("exactly 6 pages"),
+  words: z
+    .array(z.object({ word: z.string().describe("책에 나온 낱말"), meaning: z.string().describe("7살이 아는 쉬운 말로 한 문장 뜻") }))
+    .describe("국어 놀이용 낱말 4~5개 (의성어·의태어, 새로 배우면 좋은 낱말 위주)"),
+  quiz: z
+    .array(z.object({ q: z.string(), options: z.array(z.string()).describe("짧은 보기 3개"), answer: z.number().int().describe("정답 보기 번호 0~2") }))
+    .describe("이야기 이해 문제 3개 (누가, 어디서, 무슨 일, 기분). 정답 위치는 문제마다 다르게"),
 });
 
 // 그림체 프리셋 (SD/ComfyUI용 영어 프롬프트)
@@ -97,6 +103,7 @@ const BOOK_SYSTEM = `너는 7살 아이의 따라 말하기(말하기·발음 �
 - 깡충깡충, 반짝반짝 같은 리듬 있는 의성어·의태어를 섞고, 되풀이되는 주문(charm)을 2~3쪽의 text에 그대로 넣어.
 - 아이가 낸 아이디어(이름, 색깔, 엉뚱한 설정)는 최대한 그대로 살려.
 - 따뜻하고 안전한 내용으로, 마지막 쪽은 행복한 끝맺음.
+- 국어 놀이용 words(책에 나온 낱말과 쉬운 뜻)와 quiz(이야기 이해 문제)도 함께 만들어.
 - style, characters, scene은 이미지 생성 AI용이므로 영어로 쓰고, 등장인물 생김새는 characters에 한 번 정해서 모든 쪽에서 똑같이 유지해.`;
 
 app.post("/api/storybook", async (req, res) => {

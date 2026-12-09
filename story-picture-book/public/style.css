@@ -94,6 +94,8 @@ button:disabled { opacity: .45; cursor: default; }
 .big.on { background: #e5484d; animation: pulse .9s ease-in-out infinite; }
 .pnav { display: flex; gap: 12px; margin-top: 10px; }
 #next.ready { background: var(--accent-2); color: #fff; font-weight: 700; }
+.games { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+.games button { background: #fff; box-shadow: 0 1px 4px #0001; }
 .pdone { text-align: center; margin: auto; }
 .pdone h2 { font-size: clamp(30px, 6vw, 46px); margin: 0 0 8px; }
 .pdone .stars { justify-content: center; font-size: 38px; margin: 12px 0 22px; }
