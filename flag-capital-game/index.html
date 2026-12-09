@@ -373,6 +373,12 @@ function beep(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window
  o.connect(g).connect(ac.destination);o.start(t+i*.12);o.stop(t+i*.12+.32)})}catch(e){}}
 function buzz(){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=196;
  g.gain.setValueAtTime(.12,t);g.gain.setValueAtTime(.12,t+.32);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.42)}catch(e){}}
+/* 말이 끝난 뒤에 다음으로: 소리가 켜져 있으면 읽기가 끝날 때까지 기다림 */
+let sayU=null;
+function sayThen(t,cb,min){let done=false;const t0=Date.now();const fin=()=>{if(done)return;done=true;setTimeout(cb,Math.max(0,min-(Date.now()-t0))+(S.sound?600:0))};
+ if(!S.sound||!window.speechSynthesis){fin();return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=1.15;u.onend=fin;u.onerror=fin;sayU=u;speechSynthesis.speak(u)}catch(e){fin();return}
+ setTimeout(fin,min+t.length*250+4000)}
 function say(t){if(!S.sound)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=1.15;s.speak(u)}catch(e){}}
 function drawSnd(){sndB.setAttribute('aria-pressed',S.sound);sndB.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${S.sound?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`}
 function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f91','#5cc3ff','#4fd1a5','#a98bff','#ff9f43','#ffc93c'];
@@ -414,8 +420,8 @@ function drawQuiz(){
 function pick(i,btn){if(Q.lock)return;const x=Q.list[Q.i],o=Q.opts[i],m=document.getElementById('msg');
  if(o===x){Q.lock=true;Q.stars[Q.i*2+Q.step]=Q.tries===0;rec(Q.step?'cap':'flag',Q.tries===0,x.k);btn.classList.add('ok','pop');beep(true);
   const t=Q.step?`딩동댕! ${x.n}의 수도는 ${josa(x.c,'이에요','예요')}`+(LM[x.k]?`. ${x.c}에는 ${LM[x.k][1].replace(/ \(.*\)/,'')} ${josa(LM[x.k][0],'이','가')} 있어요.`:''):`딩동댕! ${josa(x.n,'이에요','예요')}! 그럼 ${x.n}의 수도는 어디일까요?`;
-  m.textContent=t;say(t);
-  if(Q.tries===0)party();const q=Q;setTimeout(()=>{if(Q!==q||S.mode!=='quiz')return;if(Q.step){Q.i++;Q.step=0}else Q.step=1;drawQuiz()},Q.step?2200:2600)}
+  m.textContent=t;
+  if(Q.tries===0)party();const q=Q,st=Q.step;sayThen(t,()=>{if(Q!==q||S.mode!=='quiz'||Q.step!==st)return;if(Q.step){Q.i++;Q.step=0}else Q.step=1;drawQuiz()},st?2200:2600)}
  else{Q.tries++;btn.classList.add('no','shake');btn.disabled=true;beep(false);
   m.textContent=`${josa(Q.step?o.c:o.n,'은','는')} 아니에요. 다시 골라 볼까요?`;say('다시 골라 볼까요?')}}
 
@@ -445,8 +451,8 @@ function drawHidden(){
 }
 function hpick(i,btn){if(!H||H.lock)return;const x=H.list[H.i],o=H.opts[i],m=document.getElementById('msg'),d=LM[x.k];
  if(o===x){H.lock=true;H.stars[H.i]=H.tries===0;rec('lm',H.tries===0);btn.classList.add('ok','pop');beep(true);
-  const t=`딩동댕! ${josa(d[0],'이에요','예요')}. ${x.c}에 있는 ${josa(d[1].replace(/ \(.*\)/,''),'이에요','예요')}.`;m.textContent=t;say(t);
-  if(H.tries===0)party();const h=H;setTimeout(()=>{if(H!==h||S.mode!=='quiz')return;H.i++;drawHidden()},2600)}
+  const t=`딩동댕! ${josa(d[0],'이에요','예요')}. ${x.c}에 있는 ${josa(d[1].replace(/ \(.*\)/,''),'이에요','예요')}.`;m.textContent=t;
+  if(H.tries===0)party();const h=H,hi=H.i;sayThen(t,()=>{if(H!==h||S.mode!=='quiz'||H.i!==hi)return;H.i++;drawHidden()},2600)}
  else{H.tries++;btn.classList.add('no','shake');btn.disabled=true;beep(false);
   m.textContent=`${josa(LM[o.k][0],'은','는')} 아니에요. ${josa(LM[o.k][0],'은','는')} ${o.c}에 있어요. 다시 골라 볼까요?`;say('다시 골라 볼까요?')}}
 
