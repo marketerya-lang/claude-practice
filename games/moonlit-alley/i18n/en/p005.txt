@@ -1,0 +1,344 @@
+@@ 660
+Set a parent password, and next time you'll confirm with it.
+@@ 661
+Parent check
+@@ 662
+Homework checked! Keep playing 🎉
+@@ 663
+<div class="rest"><div class="moon">🌙</div><h2>That's all the play time for today!</h2>
+   <p class="sub">You played all ${S.lim} minutes you agreed on with your parents.<br>Horongi is turning off the lantern to rest too. See you tomorrow!</p>
+   <button class="ghost" id="rsmore">Parents: 10 more minutes</button></div>
+@@ 664
+That's all the play time for today! See you tomorrow.
+@@ 665
+<div class="pgate"><h2>${title||'Grown-up check'}</h2><p class="sub">This area is for parents only.<br>Please enter the answer to the sum below.</p>
+   <div class="gq">${a} × ${b} = ?</div><input id="pgin" type="number" inputmode="numeric" autocomplete="off" style="width:8em;text-align:center">
+   <button class="next" id="pgok">OK</button><p class="uerr" id="pgmsg" aria-live="polite"></p>${back?'<button class="ghost" id="pgback">Go back</button>':''}</div>
+@@ 666
+That's not the right answer. Please try again.
+@@ 667
+First-try accuracy is lower for subtraction than addition. Try a snack game: put out a few treats and ask "If you eat one, how many are left?"
+@@ 668
+There are some misses in the ${weak.join('·')} times tables. The game will review them with say-it-aloud practice in the next surprise mission. Try skip-counting as you climb the stairs: "${weak[0]}, ${weak[0]*2}, ${weak[0]*3}…"
+@@ 669
+Accuracy on '${LVN[lvTop]}' is 90% or higher. It may be a good time to try the next level up.
+@@ 670
+'${LVN[lvLow]}' is still tricky (${lvRows.find(r=>+r.k===lvLow).p}% correct). Try dropping one level to build confidence.
+@@ 671
+${tot} minutes of play this week. You can set a daily limit in the 'Play rules' tab.
+@@ 672
+Personalized tips will appear once there's a bit more data. Asking your child to explain a solved question out loud helps deepen understanding.
+@@ 673
+<div class="pmeter"><span>${t}</span><u><b style="width:${p||0}%"></b></u><span>${p==null?'No data':p+'%'}${n?` <small>(${n})</small>`:''}</span></div>
+@@ 674
+<div class="pcsec">
+   <div class="pcard"><h3>Play time this week · ${tot} min total</h3><div class="pbars">${wk.map(x=>`<div><small>${x.m}</small><i style="height:${Math.round(x.m/mx*80)}%"></i><span>${['Su','Mo','Tu','We','Th','Fr','Sa'][new Date(x.k).getDay()]}</span></div>`).join('')}</div></div>
+   <div class="pcard"><h3>Right on the first try</h3>${meter('Addition',ad,l.op['+']&&l.op['+'][1])}${meter('Subtraction',sb,l.op['-']&&l.op['-'][1])}
+    ${lvRows.map(r=>meter(LVN[r.k].split(' · ')[0],r.p,r.n)).join('')}</div>
+   <div class="pcard"><h3>Times-table surprise missions</h3>${dans.length?`<div class="pdan">${dans.map(d=>`<span class="${weak.includes(d)?'weak':''}">×${d} ⭕${l.mul[d][0]} ❌${l.mul[d][1]}</span>`).join('')}</div>`:'<p>No times-table mission records yet.</p>'}${weak.length?`<p>Tables to review: <b>×${weak.join(', ×')}</b></p>`:''}</div>
+   <div class="pcard"><h3>Progress</h3><p>Journeys finished <b>${S.clears||0}</b> · highest level <b>${S.best?LVN[S.best]:'-'}</b> · villains beaten <b>${S.wins||0}</b> · Horongi <b>${esc(heroAt(grow()).kind)}</b> · stickers <b>${S.stk||0}</b></p></div>
+   <div class="pcard"><h3>Today's tips</h3>${tips.map(t=>`<p class="ptip">${t}</p>`).join('')}</div>
+   <button class="ghost" id="pccopy">📋 Copy report as text (share with family)</button><p class="msg" id="pcmsg" aria-live="polite"></p></div>
+@@ 675
+[Horongi Math Adventure · My child's report ${today()}]\nPlay time this week: ${wk} min\nAddition right first try: ${ad==null?'-':ad+'%'} / Subtraction: ${sb==null?'-':sb+'%'}\nJourneys finished ${S.clears||0} · highest level ${S.best?LVN[S.best]:'-'} · Horongi ${heroAt(grow()).kind}\n${weak.length?`Times tables to review: ×${weak.join(', ×')}`:'Times tables to review: none'}
+@@ 676
+<div class="pcsec"><div class="pcard"><h3>Daily play time limit</h3><p>When the set time is up, a "That's all for today" screen appears at the next scene. A parent check adds 10 minutes at a time.</p>
+   <div class="plim">${[0,15,20,30,45].map(m=>`<button class="ghost" data-lim="${m}" aria-pressed="${L===m}" style="${L===m?'border-color:var(--gold);background:#474a85':''}">${m?m+' min':'No limit'}</button>`).join('')}</div>
+   <p>Played today: <b>${todayMin()} min</b>${L?` / limit ${L} min`:''}</p></div>
+   <div class="pcard"><h3>📚 Homework check pop-up</h3><p>After the set play time each day, an "Is your homework done?" window appears. A parent password is needed to keep playing.</p>
+   <div class="plim">${[0,10,20,30].map(m=>{const on=hwMin()===m;return `<button class="ghost" data-hw="${m}" aria-pressed="${on}" style="${on?'border-color:var(--gold);background:#474a85':''}">${m?'after '+m+' min':'Off'}</button>`}).join('')}</div>
+   <p>${S.hwd===today()?'✅ Homework check is done for today.':hwMin()?`The window appears after ${Math.max(0,hwMin()-todayMin())} more minutes of play today.`:'The homework check pop-up is off.'}</p></div>
+   <div class="pcard"><h3>🔊 Read-aloud mode</h3><p>For kids who can't read well yet: when a new window opens, the first sentence is read aloud automatically, and tapping any text reads that sentence. (Your child's name is never spoken aloud.)</p>
+   <div class="plim">${['1','0'].map(v=>{const on=(rdOn()?'1':'0')===v;return `<button class="ghost" data-rdm="${v}" aria-pressed="${on}" style="${on?'border-color:var(--gold);background:#474a85':''}">${v==='1'?'On':'Off'}</button>`}).join('')}</div></div>
+   <div class="pcard"><h3>Suggested use</h3><p>· For preschoolers, 15–20 minutes at a time and under 30 minutes a day works well.</p><p>· After playing, ask about it like a story: "Which villain did you beat today?" Explaining the math out loud helps it stick.</p><p>· After a week of daily check-ins, you can unlock a gift code with the parent password.</p></div></div>
+@@ 677
+Story & pictures
+@@ 678
+Battles & magic
+@@ 679
+Times-table picture help
+@@ 680
+Raising & dressing Horongi
+@@ 681
+Voices & sounds
+@@ 682
+Check-in & sticker rewards
+@@ 683
+<div class="pcsec"><div class="pcard"><h3>Thanks for the survey! 💛</h3><p>You already sent one today. We'll use your feedback in the next update.</p></div></div>
+@@ 684
+<div class="pcsec"><div class="pcard"><h3>Parent survey (1 min)</h3><p class="sub">We don't collect names or contact details.</p>
+   <label for="psage">Child's age</label><select id="psage"><option value="">Choose</option><option>4 or under</option><option>5</option><option>6</option><option>7</option><option>8 or older</option></select>
+   <label>How much does your child enjoy it?</label><div class="pstars" id="psat">${[1,2,3,4,5].map(n=>`<button data-v="${n}" aria-pressed="false">${'⭐'.repeat(n)}</button>`).join('')}</div>
+   <label>How likely are you to recommend it to other parents? (0–10)</label><div class="pnps" id="psnps">${[...Array(11)].map((_,n)=>`<button data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+   <label>What you liked most (pick any)</label><div class="pchk" id="psbest">${PBEST.map((t,i)=>`<button data-v="${i}" aria-pressed="false">${t}</button>`).join('')}</div>
+   <label for="pslearn">Has it helped with math skills?</label><select id="pslearn"><option value="">Choose</option><option>A lot</option><option>A little</option><option>Not sure</option><option>Not really</option></select>
+   <label for="psmsg">Wishes or problems</label><textarea id="psmsg" rows="3" maxlength="400" placeholder="Write freely (please leave out names and contact details)"></textarea>
+   <button class="next" id="psok">Send survey</button><p class="uerr" id="psmsg2" aria-live="polite"></p></div></div>
+@@ 685
+<div class="pcsec">${pcPwCard()}<div class="pcard"><h3>What we store</h3>
+   <p>· On your child's device: progress, Horongi's growth and learning records (accuracy, play time). The name (ID) is stored only on this device and as an encrypted key made with the secret code.</p>
+   <p>· Feedback & surveys: only the buttons chosen, a short note and the level, with no names, used to improve the game.</p>
+   <p>· Anonymous learning stats: totals of accuracy and play time, with no names, used to tune question difficulty.</p>
+   <p>· No ads, no outside links, no payments. The microphone is used only when you tap "Say it aloud", and no recordings are saved.</p></div>
+   <div class="pcard"><h3>About the game</h3><p>A picture-book counting game where kids travel Moonlit Alley with the original character Horongi and learn addition and subtraction (10–100) and times tables. Missed questions come back in 'surprise battles', and missed times tables are reviewed with picture explanations and say-it-aloud practice.</p></div></div>
+@@ 686
+Finished ${x.clears||0} · stickers ${x.stk||0} · growth ${g}${x.t?` · last played ${new Date(x.t).toLocaleDateString('en-US')}`:''}
+@@ 687
+<div class="pgate"><h2>Forgot the secret code?</h2>
+    <p class="sub">The secret code is stored only in encrypted form, so we can't show the original number.<br>Instead, we can find the Horongi records left on <b>this device</b> and change them to a <b>new secret code</b>.</p>
+    <p class="sub">A parent needs to solve <b>2 grown-up check questions</b>.</p>
+    <button class="next" id="prgo">Parent check and find</button><button class="ghost" id="prno">Go back</button></div>
+@@ 688
+Grown-up check (2/2)
+@@ 689
+Grown-up check (1/2)
+@@ 690
+<div class="pcsec"><h2>Horongi on this device</h2><p class="sub">Pick the ID whose secret code you want to change.</p>
+      ${L.map((a,i)=>`<button class="acc" data-i="${i}"><b>${esc(a.nm)}</b><small>${accInfo(a)}</small></button>`).join('')}
+      <button class="ghost" id="prno2">Close</button></div>
+@@ 691
+<div class="pgate"><h2>Nothing found on this device</h2><p class="sub">There are no Horongi records saved on this device.<br>· On the <b>device</b> you used before, tap "I forgot my secret code" to change it there.<br>· Or copy <b>Save → save code</b> on that device and paste it here to move it over.</p><button class="ghost" id="prno2">Close</button></div>
+@@ 692
+<div class="pgate"><h2>New secret code for ${esc(a.nm)}</h2><p class="sub">${accInfo(a)}</p>
+      <input id="np1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4 digits" style="width:10em;text-align:center">
+      <input id="np2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Once more" style="width:10em;text-align:center">
+      <p class="sub"><small>Leave it blank to enter with just the name, no secret code.</small></p>
+      <button class="next" id="npok">Save new secret code</button><p class="uerr" id="npmsg" aria-live="polite"></p></div>
+@@ 693
+Please use 4 digits.
+@@ 694
+The two numbers don't match.
+@@ 695
+Couldn't find the record.
+@@ 696
+<div class="pgate"><h2>Changed! 🎉</h2><p class="sub">Now enter with the ID <b>${esc(a.nm)}</b> ${x?'+ the new secret code':'(no secret code)'} to keep playing with Horongi.</p><p class="sub"><small>Only parents should remember the new secret code.</small></p><button class="next" id="npdone">OK</button></div>
+@@ 697
+<p class="attmini">🎁 ${S.gift} parent gifts ready · ask a parent for the code</p>
+@@ 698
+<p class="attmini"><span class="amd">${[...Array(7)].map((_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</span><span>Check-ins ${d}/7 days · <b>${left}</b> more days to a gift code!</span></p>
+@@ 699
+<div class="pgate"><h2>Lost a gift code?</h2>
+   <p class="sub">If a parent solves <b>2 grown-up check questions</b>,<br>you can see any <b>unused gift codes</b> again.<br><small>(You can also set a new parent password here if you forgot it)</small></p>
+   <p class="sub"><small>The password is stored only in encrypted form, so we can't show the original. Gifts and stickers stay as they are.</small></p>
+   <button class="next" id="chgo">Parent check</button><button class="ghost" id="chno">Go back</button></div>
+@@ 700
+<div class="pgate"><h2>Parent check done</h2>
+      ${c.length?`<div class="ucodes" style="width:100%"><p><b>Unused gift codes</b></p>${c.map(x=>`<p class="gcode sm">${esc(x.c)} <small>· ${WEAR[x.k].n}</small></p>`).join('')}<p class="sub"><small>Tell your child the code and they can redeem it in the wardrobe.</small></p></div>`
+        :`<p class="sub">No unused gift codes.${(S.gift||0)>0?`<br>But there are <b>${S.gift} parent gifts</b> ready. Make a new code from Daily lantern → Parent check.`:''}</p>`}
+      <button class="next" id="chpw">${S.ppw?'Set a new parent password':'Set a parent password'}</button><button class="ghost" id="chdone">Close</button></div>
+@@ 701
+New parent password set!
+@@ 702
+<div class="ucodes"><p><b>Unused gift codes</b> <small>(lost one? check here)</small></p>${c.map(x=>`<p class="gcode sm">${esc(x.c)} <small>· ${WEAR[x.k].n}</small></p>`).join('')}</div>
+@@ 703
+<div class="pgate"><h2>Forgot the password?</h2>
+    <p class="sub">The password is stored safely in encrypted form, so it can't be shown again.<br>Instead, solve <b>2 grown-up check questions</b> to change it to a <b>new password</b>.</p>
+    <p class="sub">Gifts, stickers and unused gift codes all stay.</p>
+    <button class="next" id="fpgo">Set a new password</button><button class="ghost" id="fpno">Go back</button></div>
+@@ 704
+Changed to the new password!
+@@ 705
+<div class="pcard"><h3>Parent password · gift codes</h3>
+   <p>Password: <b>${S.ppw?'Set':'Not set yet'}</b> <small>(used to unlock weekly check-in gift codes)</small></p>
+   <p>Unused gift codes: <b>${c.length}</b> ${c.length?'<small>(see the 🎁 Gift codes tab)</small>':''}</p>
+   <button class="ghost" id="pcpw">${S.ppw?'Change password':'Set password'}</button></div>
+@@ 706
+<div class="pcard"><h3>Check-in gifts</h3><p>${g>0?`Check-in gifts ready: <b>${g}</b>`:`<b>${giftLeft()}</b> days to the next check-in gift`} <small>(1 for every 7 days in a row)</small></p></div>
+@@ 707
+<div class="pcard gnew"><h3>Gift code created!</h3><p class="gcode">${esc(pcGiftNew.c)}</p><p>Tell your child these numbers: <b>${pcGiftNew.c.replace(/\D/g,'')}</b><br>Entering it in <b>My card → Wardrobe → Enter gift code</b> gives <b>${WEAR[pcGiftNew.k].n}</b>.</p></div>
+@@ 708
+<div class="pcard"><h3>Unused gift codes</h3>${codes.length?(pcGiftOk?codes.map(x=>`<p class="gcode sm">${esc(x.c)} <small>· ${WEAR[x.k].n}</small> <button class="linkb" data-gdel="${esc(x.c)}">Delete</button></p>`).join('')+'<p class="sub"><small>🙈 They’ll be hidden again when you switch tabs or leave.</small></p>':codes.map(x=>`<p class="gcode sm masked">MOON-•••• <small>· ${WEAR[x.k].n}</small></p>`).join('')+(S.ppw?'':'<button class="ghost" id="pgshow">👁 Show codes</button>')):'<p>None.</p>'}</div>
+@@ 709
+<div class="pcsec">${head}<div class="pcard"><h3>Make a gift code</h3><p>Codes are hidden. Tap the button below to make or see them.</p><button class="next" id="pgshow2">Open gift codes</button><p class="sub">💡 Setting a parent password makes this safer. <button class="linkb" id="pgsetpw">Set password</button></p></div>${list}</div>
+@@ 710
+<div class="pcsec">${head}<div class="pcard"><h3>Make a gift code</h3><p>Please enter the parent password.</p><div class="codein"><input id="pgpw" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Parent password"><button class="ghost" id="pgpwok">OK</button></div><p class="uerr" id="pgpwmsg" aria-live="polite"></p><button class="linkb" id="pgpwlost">I forgot the password</button></div>${list}</div>
+@@ 711
+<div class="pcsec">${nw}${head}<div class="pcard"><h3>Make a gift code</h3>
+    ${S.ppw?'':'<p class="sub">💡 With a parent password set, your child can\'t make codes alone. <button class="linkb" id="pgsetpw">Set password</button></p>'}
+    <p>Pick an outfit to give and a code is created. ${g>0?'It uses 1 check-in gift.':'With no check-in gift left, it becomes a <b>special parent gift</b> (for praise, keeping promises and so on).'}</p>
+    ${left.length?`<div class="wardg">${left.map(k=>`<button class="wi" data-pg="${k}">${WEAR[k].svg?`<svg viewBox="${WEAR[k].vb}" aria-hidden="true">${WEAR[k].svg}</svg>`:`<span class="wa-ic ${k}"></span>`}<b>${WEAR[k].n}</b></button>`).join('')}</div>`:'<p>Every outfit has already been given or turned into a code!</p>'}</div>${list}</div>
+@@ 712
+That password isn't right.
+@@ 713
+Parent password saved!
+@@ 714
+Really delete?
+@@ 715
+📊 Report
+@@ 716
+🎁 Gift codes
+@@ 717
+⏰ Play rules
+@@ 718
+📝 Survey
+@@ 719
+🔒 Info
+@@ 720
+<h2>Parents' corner</h2><div class="pctabs" role="tablist">${T.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</div>
+   ${tab==='rep'?pcReport():tab==='gift'?pcGift():tab==='lim'?pcLimit():tab==='sv'?pcSurvey():pcInfo()}
+@@ 721
+Password saved!
+@@ 722
+Copied! Paste it into a message to share.
+@@ 723
+Read-aloud mode is on.
+@@ 724
+Read-aloud mode is off.
+@@ 725
+The homework check window will appear after ${S.hwMin} minutes of play.
+@@ 726
+Homework check pop-up is off.
+@@ 727
+Daily limit set to ${S.lim} minutes.
+@@ 728
+Time limit is off.
+@@ 729
+Please give at least a star rating, a recommendation score or a comment.
+@@ 730
+${name}, you lit every lantern! You got a sticker.${evolved?` Oh! Horongi evolved into ${ha.kind}!`:' Horongi grew a little bigger too.'}
+@@ 731
+<div class="reward">
+      <h2>All ${SC.length} of ${esc(name)}'s lanterns are glowing!</h2>
+      <p class="count">${LVN[+$('lvl').value]} finished · growth <b>+${pts}</b>${pts>1?' (level bonus!)':''}</p>
+      ${board(newIdx)}${coupon()}${fbHTML()}
+      <div class="evo" id="evo" aria-live="polite"></div>
+      <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
+      <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`On to the next level · ${LVN[nl]}`:`🔒 Send feedback to unlock ${LVN[nl]}`}</button>`:`<button class="next" id="lvup">Master level once more!</button>`}<button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>
+@@ 732
+On to the next level · ${LVN[nl]}
+@@ 733
+Evolved! ${hb.kind} → ${ha.kind}
+@@ 734
+Horongi is growing!
+@@ 735
+You collected all ten stickers! You can pick out a small gift!
+@@ 736
+Tell us how this journey went and the next level will open!
+@@ 737
+Goblin's Magic Club
+@@ 738
+Feather Star
+@@ 739
+Mist Orb
+@@ 740
+-${dmgN}${o.crit?' Critical!':''}
+@@ 741
+Blocked!
+@@ 742
+Hint candy
+@@ 743
+Common
+@@ 744
+Use it on a question and 2 wrong answer cards disappear.
+@@ 745
+Leaf shield
+@@ 746
+Uncommon
+@@ 747
+Blocks a villain's attack once in battle. (Used automatically)
+@@ 748
+Growth fruit
+@@ 749
+Rare
+@@ 750
+Feed it to Horongi to gain 1 level. Evolution comes sooner too!
+@@ 751
+Acorn cap
+@@ 752
+A cute decoration for Horongi's card.
+@@ 753
+Lotus brooch
+@@ 754
+The lotus brooch the otter boatman treasured.
+@@ 755
+Starlight feather
+@@ 756
+A feather filled with starlight blown out by the cloud whale.
+@@ 757
+Golden bell
+@@ 758
+Lady Bell Cat's treasure. Very, very rare!
+@@ 759
+<button class="usebtn" data-candy>${ii('candy',26)}<span>Use a hint candy · ${n} left</span></button>
+@@ 760
+Yum, candy! ${n} candies left
+@@ 761
+<div class="drop" style="--rc:${RC[it.r]}"><div class="dicon">${ii(k,84)}</div><span class="rar">${it.r}</span><b>${it.n}</b><p>${it.d}</p><small>${S.items[k]} in your bag</small></div>
+@@ 762
+You got ${it.n}!
+@@ 763
+Use it on a question and 2 wrong answer cards disappear. Picking the right answer from what's left gets much easier.
+@@ 764
+Tap the 'Use a hint candy' button under the question. One per question.
+@@ 765
+Mini-battle treasure chests, check-in gifts, friend invite gifts
+@@ 766
+Save it for when you're really stuck!
+@@ 767
+When a villain attacks in battle, the leaf shield blocks it for you. Horongi's HP doesn't go down.
+@@ 768
+No need to tap it. One is used automatically the moment you're attacked.
+@@ 769
+If you have several, they block several times. If a wind shield or mist helper blocks first, your leaf shield is saved.
+@@ 770
+Feed it to Horongi to gain 1 level. The day Horongi evolves gets closer too.
+@@ 771
+Tap the 'Feed Horongi' button in the item box.
+@@ 772
+Mini-battle treasure chests, golden chests, check-in gifts
+@@ 773
+Feed it right before an evolution to see the new look straight away!
+@@ 774
+An acorn cap decoration appears at the bottom right of Horongi's card.
+@@ 775
+Just one keeps it on for good. It doesn't get used up.
+@@ 776
+Mini-battle treasure chests
+@@ 777
+They say the acorn sprites wore it while hibernating.
+@@ 778
+A pink lotus brooch decoration appears on Horongi's card.
+@@ 779
+Mini-battle treasure chests, golden chests
+@@ 780
+It's the otter boatman's treasured brooch, so it doesn't turn up easily.
+@@ 781
+A sparkly starlight feather decoration appears on Horongi's card.
+@@ 782
+They say this feather flew out when the cloud whale blew its spout.
+@@ 783
+A golden bell decoration appears on Horongi's card. It's the rarest treasure, something to show off!
+@@ 784
+Golden chests, mini-battle treasure chests (very rarely)
+@@ 785
+It's Lady Bell Cat's treasure. If you find one, you're really lucky!
+@@ 786
+Sweet star candy that pops and crackles.
+@@ 787
+Dumplings Granny Raccoon made with honey.
+@@ 788
+A magical fruit that makes you grow fast.
+@@ 789
+The legendary peach that only guardians eat!
+@@ 790
+<div class="bag"><h3>Item box</h3><div class="bagg">${ks.map(k=>{const n=S.items[k]||0;return `<div class="bi${n?'':' none'}" role="button" tabindex="0" data-bi="${k}" aria-label="About ${IT[k].n}" style="--rc:${RC[IT[k].r]}">${ii(k,40)}<b>${IT[k].n}</b><small>${n?`${n}`:'None yet'}</small>${k==='fruit'&&n?'<button class="feed" data-feed="fruit">Feed Horongi</button>':''}</div>`}).join('')}${fk.map(k=>{const f=FOOD[k];return `<div class="bi" role="button" tabindex="0" data-bi="f:${k}" aria-label="About ${f.n}" style="--rc:${RC[f.r]}"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${f.svg}</svg><b>${f.n}</b><small>${fd[k]} · growth +${f.p}</small><button class="feed" data-feed="f:${k}">Feed Horongi</button></div>`}).join('')}</div><div class="bagd empty" id="bagd" aria-live="polite">👆 Tap an item to see what it does.</div><p class="bagtip">Items from mini-battle treasure chests and food you saved with 'Use later' from journey rewards are kept here.</p></div>
+@@ 791
+Feed it to Horongi for ${I.p} growth points. As points add up, Horongi levels up and evolves.
+@@ 792
+Tap the 'Feed Horongi' button in the item box. Feeding uses up one.
+@@ 793
+Pick 'Use later' at the journey treasure chest and it's kept here.
+@@ 794
+<div class="bdi">${svg}</div><h4>${I.n} <span class="rar" style="--rc:${RC[I.r]}">${I.r}</span></h4>
+   <dl><dt>✨ Effect</dt><dd>${x.fx}</dd><dt>👆 How to use</dt><dd>${x.how}</dd><dt>🎁 Where to get it</dt><dd>${x.get}</dd><dt>💡 Good to know</dt><dd>${x.tip}</dd></dl>
+   <div class="bdk"><small>${n?`You have ${n} now`:'None yet. Shall we go collect some?'}</small><button type="button" id="bagsay">🔊 Read aloud</button></div>
+@@ 795
+Yum yum! Horongi evolved into ${after.kind}!
+@@ 796
+Yum yum! Horongi reached level ${grow()+1}!
+@@ 797
+Star candy
+@@ 798
+Sweet star candy that pops and crackles.
+@@ 799
+Honey dumplings

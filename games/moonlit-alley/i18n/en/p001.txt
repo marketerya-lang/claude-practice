@@ -1,0 +1,256 @@
+@@ 140
+Twinkle twinkle~ The gate is open! Off you go home.
+@@ 141
+Chorong the Chameleon
+@@ 142
+Hello, ${n}! I'm Chorong the chameleon. Did you see my colors change? Let's count the glow-fruits and find the way!
+@@ 143
+Glimmer glimmer! I can see the path. Let's go to that rope bridge!
+@@ 144
+Grandpa Sloth
+@@ 145
+Ohh… come… on in… Grandpa is… counting bananas… but keeps… getting sleepy… Will you help?
+@@ 146
+Thank you… the hippo boatman… is waiting… by the river…
+@@ 147
+Hippo Boatman
+@@ 148
+Ha ha ha! Hop aboard, little traveler! Solve the lotus riddle and I'll take you across the river!
+@@ 149
+Splish splash~ We made it! See the fruit market over there?
+@@ 150
+Mr. Orangutan
+@@ 151
+Come in, ${n}! My mangoes are soft and sweet. Will you help me count?
+@@ 152
+Thank you! A baby rhino is out in the rain in the forest clearing.
+@@ 153
+Baby Rhino
+@@ 154
+Toot! The rain is washing my mushrooms away! Will you count how many are left with me?
+@@ 155
+Toot~ Thank you! Look at the sky, the butterfly fairies are scattering stars!
+@@ 156
+Butterfly Fairies
+@@ 157
+Flutter flutter~ We're the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?
+@@ 158
+Thank you! Deep in the jungle, the Crocodile King guards the last gate of the old temple.
+@@ 159
+Crocodile King
+@@ 160
+Ahem, come in, ${n}. I am the Crocodile King of the jungle. Solve this jewel puzzle and I shall open the gate home.
+@@ 161
+Twinkle twinkle~ The gate is open! Go home safely now.
+@@ 162
+the summer forest path at sunset
+@@ 163
+the autumn forest path with falling maple leaves
+@@ 164
+the winter forest path covered in soft snow
+@@ 165
+the misty spring morning forest path
+@@ 166
+the sunny jungle trail
+@@ 167
+the jungle trail glowing in the sunset
+@@ 168
+the night jungle trail sparkling with fireflies
+@@ 169
+Koyuki the white fox, lantern in hand,
+@@ 170
+Hoho the owl, perched on a lantern,
+@@ 171
+Twinkle the firefly fairy, holding a tiny lantern,
+@@ 172
+Tutu the toucan, holding a glow-fruit,
+@@ 173
+Chorong the chameleon, sitting on a vine,
+@@ 174
+Tutu! Surprise mission! Answer the times question right and you get double growth points! But if you miss, you lose a few points.
+@@ 175
+Glimmer glimmer! Surprise mission! Answer the times question right and you get double growth points! But if you miss, you lose a few points.
+@@ 176
+Oh! Surprise mission! Answer the times question right and you get double growth points! But if you miss, you lose a few points.
+@@ 177
+Hoo! A surprise mission! Answer the times question right and you get double growth points. But if you miss, you lose a few points.
+@@ 178
+Twinkle twinkle! Surprise mission! Answer the times question right and you get double growth points! But if you miss, you lose a few points.
+@@ 179
+Roar! This is your prize for finishing the jungle journey. Open the treasure chest and feed Horongi.
+@@ 180
+Ahem, this is thy prize for finishing the jungle journey. Open the treasure chest and feed Horongi.
+@@ 181
+This is your prize for finishing the journey, meow. Open the treasure chest and feed Horongi.
+@@ 182
+This is your prize for finishing the journey. Open the treasure chest and feed Horongi.
+@@ 183
+You finished the whole journey! Here's a treasure chest as a prize. Open it and feed Horongi!
+@@ 184 =
+@@ 185 =
+@@ 186 =
+@@ 187 =
+@@ 188 =
+@@ 189 =
+@@ 190 =
+@@ 191 =
+@@ 192 =
+@@ 193 =
+@@ 194 =
+@@ 195 =
+@@ 196 =
+@@ 197 =
+@@ 198 =
+@@ 199 =
+@@ 200 =
+@@ 201 =
+@@ 202 =
+@@ 203 =
+@@ 204 =
+@@ 205 =
+@@ 206 =
+@@ 207 =
+@@ 208 =
+@@ 209 =
+@@ 210 =
+@@ 211 =
+@@ 212 =
+@@ 213 =
+@@ 214 =
+@@ 215 =
+@@ 216 =
+@@ 217 =
+@@ 218 =
+@@ 219 =
+@@ 220 =
+@@ 221 =
+@@ 222 =
+@@ 223 =
+@@ 224 =
+@@ 225 =
+@@ 226 =
+@@ 227 =
+@@ 228 =
+@@ 229 =
+@@ 230 =
+@@ 231 =
+@@ 232 =
+@@ 233 =
+@@ 234 =
+@@ 235 =
+@@ 236 =
+@@ 237 =
+@@ 238 =
+@@ 239 =
+@@ 240 =
+@@ 241 =
+@@ 242 =
+@@ 243 =
+@@ 244 =
+@@ 245 =
+@@ 246 =
+@@ 247 =
+@@ 248 =
+@@ 249 =
+@@ 250 =
+@@ 251 =
+@@ 252 =
+@@ 253 =
+@@ 254 =
+@@ 255 =
+@@ 256 =
+@@ 257 =
+@@ 258 =
+@@ 259 =
+@@ 260
+Easy · up to 10
+@@ 261
+Normal · up to 20
+@@ 262
+Steady · up to 30
+@@ 263
+Brave · up to 40
+@@ 264
+Challenge · up to 50
+@@ 265
+Master · up to 100
+@@ 266
+Friend
+@@ 267
+)('s)?[,!.~]*\s*
+@@ 268
+On ${BGDESC[curB]}, ${GUIDE[curC]} is waiting for you. What's your name?
+@@ 269
+<div class="fr fr-login"><div class="fr-art" style="background-image:url('${SC[0].img}')"><div class="fr-shade"></div><h1 class="fr-title">🏮 Horongi Math Adventure</h1></div>
+   <form class="start fr-body" id="sf"><p class="fr-hi">Let's go on a number adventure with Horongi!</p>
+    <p>Hero name (player ID)</p><input id="nm" maxlength="8" autocomplete="off" placeholder="Type a name" value="${esc(store.get('name',''))}">
+    <p class="pinl">4-digit secret code <small>(optional · use the same one on other devices)</small></p><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="e.g. 1234">
+    <button class="linkb" type="button" id="pinforgot">I forgot my secret code</button>
+    <button class="next" type="submit">Let's go →</button><div class="kkslot" data-kkslot></div></form></div>
+@@ 270
+Loading Horongi...
+@@ 271
+Loaded ${name}'s Horongi! (${heroAt(grow()).kind} · ${grow()} growth points)
+@@ 272
+Loaded ${name}'s Horongi saved on this device!
+@@ 273
+Saved your Horongi under the ID ${name}!
+@@ 274
+New ID ${name}! Let's start with baby Horongi.
+@@ 275
+Which level shall we play?
+@@ 276
+<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}</b><small>${esc(t[1]||'')}</small>${lock?'<i>Unlocks after you send feedback</i>':+o.value>1?'<i>🌴 Jungle</i>':'<i>🌙 Moonlit Alley</i>'}</button>
+@@ 277
+Ranks
+@@ 278
+My card
+@@ 279
+Daily
+@@ 280
+Invite
+@@ 281
+Parents
+@@ 282
+Sound
+@@ 283
+<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(heroAt(grow()).kind)} · ${grow()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
+   <h2 class="fr-h">① Pick a level</h2><div class="frlvs">${opts.map(lvBtn).join('')}</div>
+   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <h2 class="fr-h">② Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>
+@@ 284
+Classic
+@@ 285
+Nice and slow
+@@ 286
+Time attack
+@@ 287
+15 seconds per question
+@@ 288
+Super-speed time attack
+@@ 289
+7 seconds per question
+@@ 290
+<p class="gml">Game mode</p><div class="gmodes" role="radiogroup" aria-label="Game mode">${MODES.map((x,i)=>`<button type="button" class="gm${m===i?' on':''}" data-gm="${i}" aria-pressed="${m===i}"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type="button" class="rqt${rqOn()?' on':''}" id="rqt" aria-pressed="${rqOn()}"><span>📖</span><b>Read and solve</b><small>Questions in words only, pick the answer from number cards</small></button><p class="gmtip" id="gmtip">${m?'Every 3 alley friends you help, you get a 🔍 spot-the-difference bonus!':''}</p>${wbList().length?`<button type="button" class="ghost wbgo" id="wbgo">📒 ${wbList().length} questions to review</button><br>`:''}
+@@ 291
+Every 3 alley friends you help, you get a 🔍 spot-the-difference bonus!
+@@ 292
+Read and solve! Read the words, no numbers shown, and pick the answer.
+@@ 293
+Read and solve is off.
+@@ 294
+None at all
+@@ 295
+Time's up! The answer is ${cur.ans}. I'll put this one in your review book.
+@@ 296
+Go home
+@@ 297
+Next challenge
+@@ 298
+<div class="bag wbcard"><h3>📒 Missed questions <small>${n}</small></h3><p class="bagtip">Questions you ran out of time on in time attack are saved here. Try them again with no time limit.</p><button class="next" id="wbopen">${n?'Go review ▶':'Open the book'}</button></div>
+@@ 299
+<button class="drwx" id="rvx" aria-label="Close">✕</button><h2>📒 Missed questions</h2>${L.length?`<p class="sub"><b>${L.length}</b> questions you ran out of time on in time attack are saved here.<br>Solve them with no time limit, and if you get one <b>right on the first try</b>, it disappears from the book.</p>
+   <div class="wbl">${L.slice(-12).reverse().map(x=>`<span>${x.a} ${x.op==='+'?'+':'−'} ${x.b}</span>`).join('')}${L.length>12?`<span>…and ${L.length-12} more</span>`:''}</div><div class="drwbtns"><button class="next" id="rvgo">Start review ▶</button></div>`
+   :'<p class="sub">Nothing to review! 🎉<br>Questions you run out of time on in time attack will show up here.</p>'}

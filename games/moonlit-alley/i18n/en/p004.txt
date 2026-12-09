@@ -1,0 +1,266 @@
+@@ 540
+Sky blue
+@@ 541
+Green
+@@ 542
+Brown
+@@ 543
+Purple
+@@ 544
+Red
+@@ 545
+Mossy stump
+@@ 546
+Fluffy body
+@@ 547
+Pointy ears
+@@ 548
+Round head
+@@ 549
+Flame on its head
+@@ 550
+Sparkly eyes and face
+@@ 551
+Squishy hands and feet
+@@ 552
+Fluffy tail
+@@ 553
+Body and front paws
+@@ 554
+Fox face
+@@ 555
+Eyes, nose and markings
+@@ 556
+Shiny lantern
+@@ 557
+Tail
+@@ 558
+Big body
+@@ 559
+White belly and stripes
+@@ 560
+Flippers
+@@ 561
+Eyes and mouth
+@@ 562
+Water spout and stars
+@@ 563
+Puffy clouds
+@@ 564
+<button class="drwx" id="drwx" aria-label="Close">✕</button>
+   <h2>🎨 ${again?'':'Journey prize! '}Draw ${D.n}</h2>
+   <ol class="drwsteps" id="drwsteps">${D.steps.map((t,i)=>`<li data-s="${i}">${i+1}. ${t}</li>`).join('')}</ol>
+   <div class="drwstage" id="drwstage">${drwSVG(D,'guide')}<canvas id="drwcv" width="480" height="480"></canvas></div>
+   <p class="drwcap" id="drwcap">✏️ Watch how the pencil draws it!</p>
+   <div class="drwbtns"><button class="ghost" id="drwre" disabled>▶ Watch again</button><button class="ghost" id="drwclr" disabled>Erase</button><button class="next" id="drwnx" disabled>Next ▶ Coloring</button></div>
+   ${phInputs('Drew it on paper?')}<p class="phtip">Draw boldly on white paper and take a photo straight from above, and it will be colored in for you. The photo stays on this device.</p>
+@@ 565
+I'll show you how to draw it with a pencil. Watch closely and draw along!
+@@ 566
+Shall we try drawing a little? (Tap once more to skip anyway)
+@@ 567
+Now it's your turn! Draw along on the screen or on paper ✏️
+@@ 568
+Now draw along!
+@@ 569
+${q.s+1}. Draw the ${D.steps[q.s]}
+@@ 570
+@@ 571
+@@ 572
+You're drawing so well! Tap [Next] when you're done 😊
+@@ 573
+Baby Horongi
+@@ 574
+Koyuki the Fox
+@@ 575
+Cloud Whale
+@@ 576
+<button class="drwx" id="drwx" aria-label="Close">✕</button>
+   <h2>🖍️ Color ${D.n}</h2>
+   <p class="drwcap" id="drwcap">Pick a color from the palette and tap the spots with numbers!</p>
+   <div class="drwstage" id="drwstage">${drwSVG(D,'color')}</div>
+   <div class="pal" id="pal">${PAL.map((c,i)=>c?`<button data-c="${i}" style="background:${c[1]}" aria-label="${i}: ${c[0]}" title="${c[0]}"><b>${i}</b></button>`:'').join('')}</div>
+   <p class="sub" id="drwprog" style="margin:0"></p>
+   <div class="drwbtns"><button class="ghost" id="drwback">◀ Sketch again</button><button class="next" id="drwdone" disabled>Done!</button></div>
+@@ 577
+Pick a color from the palette and tap the numbered spots to color them!
+@@ 578
+Colored ${n} / ${regs.length} · perfect colors ⭐ ${ok}
+@@ 579
+All colored! Tap the shiny Done button!
+@@ 580
+Almost done! Tap Done and the magic brush will color the rest!
+@@ 581
+Close
+@@ 582
+<span class="drwok">A wonderful ${esc(D.n)}, all done! ${'⭐'.repeat(star)}</span>
+@@ 583
+Pictures finished so far: ${S.art.length} · after your next journey you'll draw ${DRAW[S.drwN%DRAW.length].n}!
+@@ 584
+Beautifully done!
+@@ 585
+<div class="drwph">${t?`<span>${t}</span>`:''}<label class="ghost phb">📷 Take a photo<input type="file" accept="image/*" capture="environment" hidden></label><label class="ghost phb">🖼️ Choose a photo<input type="file" accept="image/*" hidden></label></div>
+@@ 586
+<button class="drwx" id="drwx" aria-label="Close">✕</button><h2>${t}</h2>
+@@ 587
+📷 Color a photo of ${esc(drwSt.D.n)}
+@@ 588
+${phInputs('')}<p class="phtip">Draw boldly on white paper (felt pen or dark pencil) and take the photo from above with the drawing in the middle.</p><div class="drwbtns"><button class="ghost" id="phback">◀ Go back</button></div>
+@@ 589
+Looking at the photo…
+@@ 590
+Can't open that photo. Shall we try another one?
+@@ 591
+Couldn't find the drawing 😢 Shall we take it again?
+@@ 592
+✂️ Fit the drawing
+@@ 593
+<p class="drwcap">Does the ${o.who||esc(drwSt.D.n)+' drawing'} fit neatly inside the yellow box?<br><small>Drag the four corner circles to adjust.</small></p>
+   <div class="phcrop" id="phcrop"><canvas id="phimg" width="${P.w}" height="${P.h}"></canvas><div class="phrect" id="phrect">${['tl','tr','bl','br'].map(k=>`<i data-k="${k}"></i>`).join('')}</div></div>
+   <div class="drwbtns"><button class="next" id="phgo">${o.go||'Color this part 🖍️'}</button><button class="ghost" id="phback">◀ Go back</button></div>${o.inputs!==undefined?o.inputs:phInputs('Take it again:')}
+@@ 594
+Coloring with crayons…
+@@ 595
+Check the drawing fits in the box, then tap Color!
+@@ 596
+🎉 Your drawing has color now!
+@@ 597
+<div class="drwstage phres" id="phres"><canvas id="phout" width="480" height="480"></canvas></div>
+   <p class="drwcap" id="drwcap">${esc(D.n)} coloring done!</p>
+   <div class="drwbtns"><button class="next" id="phsave">Done! Keep it</button><button class="ghost" id="phcol">Color it on screen</button><button class="ghost" id="phbud">🧸 Make it a game friend</button></div>
+   ${phInputs('Take it again:')}<p class="phtip">Press and hold the finished picture to save it to your phone.</p>
+@@ 598
+Colored ${D.n} picture
+@@ 599
+Ta-da! Your drawing has color now!
+@@ 600
+<span class="drwok">A wonderful ${esc(D.n)}, all done! ⭐⭐⭐</span><br><small>Pictures finished: ${S.art.length} · next time you'll draw ${esc(nx)}!</small>
+@@ 601
+Heh heh! I'm the little troublemaker you drew! I brought back all the questions you missed! Solve them again and beat me!
+@@ 602
+Ouch! You're so good at counting!
+@@ 603
+Eek, my crayon colors are smudging!
+@@ 604
+Aww, you got it right again?
+@@ 605
+Hee hee, wrong! Try again!
+@@ 606
+Waaah, I lost! Next time draw me even cooler~
+@@ 607
+<div class="drwph">${t?`<span>${t}</span>`:''}<label class="ghost phb budb">📷 Take a photo<input type="file" accept="image/*" capture="environment" hidden></label><label class="ghost phb budb">🖼️ Choose a photo<input type="file" accept="image/*" hidden></label></div>
+@@ 608
+🧸 Make a drawing friend
+@@ 609
+${budInputs('')}<p class="phtip">Draw just one big character on white paper with a bold outline. Take the photo from above with no shadows and it cuts out nicely.</p>
+@@ 610
+😈 Make a little troublemaker
+@@ 611
+<div class="budhow"><div class="budstep"><b>1</b><span>Draw ${V?'your own little troublemaker':'your own friend'}<br>big on white paper</span></div><div class="budstep"><b>2</b><span>Color it in with crayons<br>however you like</span></div><div class="budstep"><b>3</b><span>Take a photo from above and<br>${V?'it shows up as a villain in surprise battles!':'it becomes a friend in the game!'}</span></div></div>
+   ${budInputs('')}<p class="phtip">Photos are only used on this device and never sent anywhere.</p>
+@@ 612
+Draw a little troublemaker on paper and take a photo, and it shows up as a villain in battles!
+@@ 613
+Draw a friend on paper and take a photo, and it becomes a friend in the game!
+@@ 614
+You already have ${BUDMAX} friends! Let one go from your book first, then bring a new one.
+@@ 615
+My friend drawing
+@@ 616
+Cut out this part ✂️
+@@ 617
+Take it again:
+@@ 618
+Check your friend fits in the box, then tap Cut out!
+@@ 619
+Snip snip, cutting it out with scissors…
+@@ 620
+Couldn't find your friend's shape 😢 Shall we draw a bolder outline and take it again?
+@@ 621
+🧽 Erase leftover paper
+@@ 622
+<p class="drwcap">If there's leftover paper around your friend,<br><small>rub it away with your finger. If it's clean, go straight on!</small></p>
+   <div class="budstage" id="budst"></div>
+   <div class="drwbtns budtools"><button class="ghost" id="budun" disabled>↩️ Undo</button><button class="ghost" id="budre">✨ Start over</button><label class="budsz">Eraser<select id="budbr"><option value="8">Small</option><option value="16" selected>Medium</option><option value="30">Large</option></select></label></div>
+   <div class="drwbtns"><button class="next" id="budok">All done ▶</button></div>
+@@ 623
+Everything got erased! Try tapping Undo.
+@@ 624
+If there's leftover paper around your friend, rub it away with your finger!
+@@ 625
+My friend ${budList().length+1}
+@@ 626
+📛 Name your friend
+@@ 627
+<div class="budpaper"><img class="budi idle" src="${img}" alt=""></div>
+   <div class="budrole" role="radiogroup" aria-label="Friend type"><button type="button" data-role="" class="${budSt.role==='v'?'':'on'}" aria-pressed="${budSt.role!=='v'}">🧸 Friend<small>counting & battle buddy</small></button><button type="button" data-role="v" class="${budSt.role==='v'?'on':''}" aria-pressed="${budSt.role==='v'}">😈 Little troublemaker<small>appears in surprise battles</small></button></div>
+   <label class="budnm"><span id="budnml">${budSt.role==='v'?'What is this villain called?':'What is this friend called?'}</span><input id="budnm" maxlength="8" placeholder="${budSt.role==='v'?'e.g. Grumpy Mushroom':'e.g. Little Dragon'}" value="${esc(budSt.nm||'')}"></label>
+   <div class="drwbtns"><button class="next" id="budmk">${budSt.role==='v'?'Make it a villain 😈':'Make it a friend 🎉'}</button><button class="ghost" id="budbk">◀ Erase again</button></div>
+@@ 628
+What is this villain called?
+@@ 629
+What is this friend called?
+@@ 630
+e.g. Grumpy Mushroom
+@@ 631
+e.g. Little Dragon
+@@ 632
+Make it a villain 😈
+@@ 633
+Make it a friend 🎉
+@@ 634
+My villain ${budList().filter(x=>x.r==='v').length+1}
+@@ 635
+<p class="phtip">Storage is full. Let one friend go from your book and try again.</p>
+@@ 636
+@@ 637
+@@ 638
+✨ Your drawing came to life!
+@@ 639
+<div class="budpaper live${V?' vil':''}" id="budlive"><i class="budshadow"></i>${budImg(b,'budi pop')}</div>
+   <p class="drwcap">${V?`<b>${esc(b.n)}</b>${ga} is now a little troublemaker!<br><small>When you miss a question, ${esc(b.n)}${ga} will show up in a surprise battle. 😈</small>`:`<b>${esc(b.n)}</b>${ga} is now your game friend!<br><small>It joins your counting questions and helps Horongi in battles. 🧮⚔️</small>`}</p>
+   <div class="drwbtns"><button class="next" id="budend">Great!</button><button class="ghost" id="budmore">${V?'😈 Draw another villain':'🧸 Bring another friend'}</button></div>
+@@ 640
+Ta-da! Your drawing came to life! Now it will show up as a villain in surprise battles!
+@@ 641
+Ta-da! Your drawing came to life! It will join your counting questions and help Horongi in battles!
+@@ 642
+<div class="budc vil" role="button" tabindex="0" data-budv="${b.id}" aria-label="${esc(b.n)}"><div class="budpic">${budImg(b,'budi idle')}</div><b>${esc(b.n)}</b><small>😈 Battle villain</small><button class="budx" data-budx="${b.id}">Let go</button></div>
+@@ 643
+<div class="budc${b.id===sel?' sel':''}" role="button" tabindex="0" data-bud="${b.id}" aria-label="Pick ${esc(b.n)}"><div class="budpic">${budImg(b,'budi idle')}</div><b>${esc(b.n)}</b>${b.id===sel?`<small>⭐ Your buddy</small><button class="budx" data-budx="${b.id}">Let go</button>`:'<small>Tap to pick</small>'}</div>
+@@ 644
+<div class="bag budbook"><h3>🧸 My drawing friends <small>${a.length} / ${BUDMAX}</small></h3>
+   ${a.length?`${fr.length?`<p class="budsec">🧸 Friends <small>your picked friend joins counting questions and helps in battles</small></p><div class="budg">${fr.map(card).join('')}</div>`:''}
+   ${vl.length?`<p class="budsec">😈 Little troublemakers <small>they take turns showing up in surprise battles</small></p><div class="budg">${vl.map(card).join('')}</div>`:''}
+   <button class="budtog${on?' on':''}" id="budtog" aria-pressed="${on}">Show my drawings in the game · <b>${on?'On':'Off'}</b></button>`:'<p class="bagtip">Draw your own friend or little troublemaker on paper and take a photo, and it shows up in the game!</p>'}
+   <div class="drwbtns budnew"><button class="next" id="budnew">🧸 Bring a friend</button><button class="ghost" id="budnewv">😈 Draw a villain</button></div><p class="bagtip">Photos and drawings are saved only on this device.</p></div>
+@@ 645
+Really let it go? Tap once more
+@@ 646
+my drawing friend
+@@ 647
+${native(a)}
+@@ 648
+${a}
+@@ 649
+${native(bb)}
+@@ 650
+${bb}
+@@ 651
+${A} ${N} friends are playing, and ${B} more come to play. How many are there in all?
+@@ 652
+${A} ${N} friends were playing, then ${B} went home. How many friends are left?
+@@ 653
+@@ 654
+@@ 655
+<div class="hwin"><div class="hwico">📚</div><h2>${cn?esc(cn)+', ':''}is your homework done?</h2>
+   <p class="sub">You had ${hwMin()} minutes of fun with Horongi!<br>If your homework is done, show it to a parent<br>and ask them to enter the <b>parent password</b>.</p>
+   <div class="twobtn"><button class="next" id="hwyes">All done!</button><button class="ghost" id="hwno">Not yet</button></div><div id="hwpw"></div></div>
+@@ 656
+Is your homework done? If it is, show it to a parent.
+@@ 657
+<p class="hwmsg">Go do your homework and come back! Horongi will keep the lantern lit for you 🏮</p>
+@@ 658
+<div class="codein"><input id="hwin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Parent password"><button class="ghost" id="hwok">OK</button></div><p class="uerr hwerr" id="hwerr" aria-live="polite"></p><button class="linkb" id="hwlost">I forgot the password</button>
+@@ 659
+❌ That password isn't right.

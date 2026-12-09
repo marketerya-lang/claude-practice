@@ -1,0 +1,386 @@
+@@ 800
+Granny Raccoon's honey-glazed dumplings.
+@@ 801
+A magical fruit that makes you grow fast.
+@@ 802
+Golden peach
+@@ 803
+The legendary peach only guardians eat!
+@@ 804
+<div class="reward"><h2>Journey reward!</h2>${rkResult(RK)}${BT?`<div class="rkbeat">🎉 <b>Challenge won!</b> You beat the score of your friend "${BT.names.map(esc).join('", "')}"!<br>Hint candy <b>+${BT.c}</b></div>`:''}${TX?`<div class="rkbeat thx"><p>💌 Send a thank-you to the friend who invited you, and they get a gift too!</p>${rkSendBtn('thxend').replace('Send my score to a friend','Send a thank-you')}</div>`:''}<p>Tap the treasure chest to open it. There's food for Horongi inside.</p>
+    <button class="chest" id="tchest" aria-label="Open treasure chest">${CHEST}</button><div id="tdrop" aria-live="polite"></div>
+    <div id="twrap" style="width:100%;display:grid;justify-items:center"></div>
+    <button class="next" id="thome" hidden>Go home</button></div>
+@@ 805
+Challenge won! You beat your friend's score! You got a hint candy!
+@@ 806
+This score is ${RK.r.sc} points! That's number ${RK.pos} in your family ranking!${RK.best?' Your best ever!':''}
+@@ 807
+<div class="drop" style="--rc:${RC[f.r]}"><div class="dicon"><svg viewBox="0 0 40 40" width="84" height="84" aria-hidden="true">${f.svg}</svg></div><span class="rar">${f.r}</span><b>${f.n}</b><p>${f.d}</p><small>Feed it for growth +${f.p}</small></div>
+        <div class="twobtn"><button class="next" id="tfeed">Feed Horongi</button><button class="ghost later" id="tlater">Use later</button></div>
+@@ 808
+Yum yum! Horongi evolved into ${a.kind}!
+@@ 809
+Yum yum! Delicious! Growth +${f.p}
+@@ 810
+Put ${f.n} in the item box. You can feed it anytime from My card.
+@@ 811
+Straw hat
+@@ 812
+A little straw hat that smells like sunshine
+@@ 813
+Moonlight crown
+@@ 814
+A sparkly crown made of full-moon light
+@@ 815
+Pink ribbon
+@@ 816
+A big, lovely pink ribbon
+@@ 817
+Round glasses
+@@ 818
+Round glasses that look very smart
+@@ 819
+Knitted scarf
+@@ 820
+A warm scarf knitted by Grandma
+@@ 821
+Bow tie
+@@ 822
+A dapper red bow tie
+@@ 823
+A limited hat you get for inviting 1 friend
+@@ 824
+Starlight aura
+@@ 825
+Starlight twinkles all around
+@@ 826
+Cherry blossom breeze
+@@ 827
+Cherry petals flutter and drift
+@@ 828
+Moonlight wings
+@@ 829
+Limited wings you get for inviting 7 friends
+@@ 830
+<div class="ward"><h3>Horongi's wardrobe <small>(get outfits with parent gift codes)</small></h3>
+   ${nw?`<div class="newwear"><div class="wi worn">${wIcon({...nw,k:newWear})}<b>${nw.n}</b></div><p><b>A parent gift has arrived!</b><br>Wear it now?</p><div class="twobtn"><button class="next" id="wnow">Wear it now</button><button class="ghost later" id="wlater">Wear it later</button></div></div>`:''}
+   <div class="wardg">${Object.entries(WEAR).map(([k,it])=>{const has=own.includes(k),worn=on[it.slot]===k;
+     return `<button class="wi${has?'':' none'}${worn?' worn':''}" data-w="${k}" ${has?'':'disabled'} title="${it.d}">${it.svg?`<svg viewBox="${it.vb}" aria-hidden="true">${it.svg}</svg>`:`<span class="wa-ic ${k}"></span>`}<b>${it.n}</b><span>${has?(worn?'Wearing':'Wear'):it.share?`👫 ${it.share} friends`:'Locked'}</span></button>`}).join('')}</div>
+   <p class="gclabel">🎁 Enter a gift code <small>the 4 digits a parent gave you</small></p>
+   <div class="codein"><input id="gcode" maxlength="9" inputmode="numeric" autocomplete="off" placeholder="e.g. 7175" aria-label="4-digit gift code"><button class="ghost" id="gcodeb">Get it</button></div><p class="uerr" id="gmsg" aria-live="polite"></p>${attMini()}<button class="linkb" id="gcodelost">I lost my gift code</button></div>
+@@ 831
+Please enter the 4-digit gift code.
+@@ 832
+❌ That's the <b>parent password</b>. Here you enter the <b>gift code</b> a parent gives you after picking a gift.
+@@ 833
+ <button class="linkb" id="gpgo">Go pick a parent gift now</button>
+@@ 834
+ (${giftLeft()} more check-in days to get a gift)
+@@ 835
+❌ Wrong code. Please check the numbers again.
+@@ 836
+No codes yet. When a parent picks a gift in the Daily lantern, a code appears.
+@@ 837
+❌ No gift codes yet. Check in ${giftLeft()} more days to get one!
+@@ 838
+Parent gift: ${WEAR[k].n}! Choose whether to wear it now.
+@@ 839
+Wow! You got the ${WEAR[k].n}! Horongi will try it on!
+@@ 840
+Put ${WEAR[k].n} in the wardrobe. Tap it whenever you want to wear it.
+@@ 841
+<h2>Set a parent password</h2>
+   <p class="sub">After a week of check-ins, a parent can use this password to unlock a <b>gift code</b>.<br>Don't tell your child — only parents should remember it.</p>
+   <input id="pp1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4–6 digits">
+   <input id="pp2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter again">
+   <button class="next" id="ppok">Save password</button><p class="uerr" id="ppmsg" aria-live="polite"></p>
+@@ 842
+Please use 4–6 digits.
+@@ 843
+The two passwords don't match.
+@@ 844
+Parent password saved. Please remember it!
+@@ 845
+<p><b>Parent check</b></p><input id="ppin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Parent password"><button class="ghost" id="ppgo">OK</button><p class="uerr" id="ppmsg2" aria-live="polite"></p><button class="linkb" id="ppforgot">I forgot the password</button>
+@@ 846
+${unusedCodesHTML()}<p><b>Pick a parent gift</b> (${S.gift} gifts left)</p><div class="wardg">${left.map(k=>`<button class="wi" data-g="${k}">${WEAR[k].svg?`<svg viewBox="${WEAR[k].vb}" aria-hidden="true">${WEAR[k].svg}</svg>`:`<span class="wa-ic ${k}"></span>`}<b>${WEAR[k].n}</b></button>`).join('')||'<p>Every outfit has already been given!</p>'}</div>
+@@ 847
+<p>Gift code created!</p><p class="gcode">${c}</p><p class="sub">Tell your child this code. Just the numbers <b>${c.replace(/\D/g,'')}</b> work too. When your child enters it in <b>My card → Horongi's wardrobe</b>, they get <b>${WEAR[k].n}</b>.</p>
+@@ 848
+Growth +1
+@@ 849
+Golden peach (growth +3)
+@@ 850
+<h2>Daily lantern</h2>
+   <p class="sub">${ci?(ci.broke?'Starting again! Let\'s light one lantern at a time from today.':'You came again today! Your check-in lantern is lit.'):'Come every day and one lantern lights up. Light all 7 for a special gift!'}</p>
+   <div class="lamps">${ATTR.map((r,i)=>`<div class="lamp${i<lit?' on':''}${ci&&i===day-1?' new':''}${i===6?' big':''}"><span class="ld">Day ${i+1}</span>${icon('lantern')}<span class="lr">${r.t}</span></div>`).join('')}</div>
+   <p class="count">Streak <b>${a.streak||0}</b> · total check-ins <b>${a.total||0}</b></p>
+   ${ci?`<p class="evo">Today's check-in gift: ${ci.r.t}!${ci.evo?` Horongi evolved into ${heroAt(grow()).kind}!`:''}</p>`:''}
+   ${(S.gift||0)>0?`<div class="dmbox pgift"><p><b>${S.gift} parent gift boxes!</b> You checked in every day for a week. Show a parent.</p><button class="next" id="pgo">Parent check</button></div>`:''}
+   <div class="dmbox">${dmDone()?`<p>Today's mission done! (${S.daily.score}/3) See you tomorrow.</p>`:`<p><b>Today's mission</b> · Solve 3 sums for growth +1, or get all 3 right on the first try for +2!</p><button class="next" id="dmgo">Do today's mission</button>`}</div>
+   <button class="ghost" id="attx">${done&&si>=0&&si<SC.length?'Start the journey':'Close'}</button>
+@@ 851
+Wow! A whole week in a row! Here's a special gift!
+@@ 852
+You came again today! Your check-in lantern is lit!
+@@ 853
+<p class="alert">Today's mission</p><p class="sub">Question ${k+1} / 3 · ${score} right</p>
+     <div class="q2"><div class="eq">${q.a} ${q.op==='+'?'+':'−'} ${q.b} = <span id="dblank">?</span></div>
+     <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
+     <p class="msg" id="dmsg" aria-live="polite"></p></div>
+@@ 854
+${q.a} ${q.op==='+'?'plus':'minus'} ${q.b}, what does it make?
+@@ 855
+Correct! Next question!
+@@ 856
+Right on the first try!
+@@ 857
+Want to pick again?
+@@ 858
+<p class="alert">Today's mission done!</p><p class="evo">${score===3?'All 3 right on the first try! ':''}Growth +${g}</p>
+     <div style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="dmback">${si>=0&&si<SC.length?'Start the journey':'Continue'}</button>
+@@ 859
+Today's mission done! See you tomorrow!
+@@ 860
+Today's mission! Let's solve three questions!
+@@ 861
+<p class="alert">Surprise mission!</p><p class="sub">${heroAt(grow()).kind} mission: <b>×${dans[0]} · ×${dans[1]} tables</b><br>Get it right for growth <b>+${gain}</b> (double!) · miss it and <b>-${pen}</b></p>
+   <div class="q2"><p class="qtext">There are ${b} plates with ${a} star candies on each. How many star candies are there in all?</p>${vis}
+   <div class="eq">${a} × ${b} = <span id="mblank">?</span></div>
+   <div class="cards">${opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
+   <div id="mres" aria-live="polite"></div></div>
+@@ 862
+${a} times ${b}, what does it make?
+@@ 863
+No change (your evolution stage is safe!)
+@@ 864
+<p class="evo ${ok?'':'bad'}">${ok?`Correct! Double growth points: ${diff}!`:`So close! The answer is ${ans}. Growth points: ${diff}`}</p>
+      ${ok?'':`<p class="sub">Adding ${a} star candies ${b} times: ${Array(b).fill(a).join(' + ')} = ${ans}.</p><button class="ghost later" id="mexpb">🔍 See it in pictures</button>`}
+      <div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>
+@@ 865
+Correct! Double growth points!
+@@ 866
+So close! You lost a few growth points. You'll get it next time!
+@@ 867 =
+@@ 868 =
+@@ 869 =
+@@ 870
+${sino(a)} times ${sino(b)} is ${sino(a*b)}
+@@ 871
+<p class="alert">Surprise mission · Say the times table!</p>
+     <p class="sub">Last time you missed the <b>×${dan} table</b>. Listen to the ×${dan} table and say it back! Finish it for growth <b>+${gain}</b></p>
+     <div class="q2"><ol class="rclist">${rows.map((r,k)=>`<li class="${ok.has(k)?'ok':k===i?'cur':''}">${dan} × ${r} = ${k<i||ok.has(k)?dan*r:'?'}${ok.has(k)?' ✔':''}</li>`).join('')}</ol>
+     ${fin?'':`<div class="rcnow"><div class="rceq">${dan} × ${b} = ${dan*b}</div><div class="rcch">“${chant(dan,b)}”</div>
+       <div class="rcbtns"><button class="ghost" id="rclisten">🔊 Listen</button>${DICT?`<button class="rcmic" id="rcmic">🎤 Say it</button>`:`<button class="rcmic" id="rcself">✔ I said it</button>`}</div>
+       <div class="rctxt" id="rctxt" aria-live="polite">${DICT?'Tap 🎤 and say it out loud! What you say shows up here.':'Speech recognition doesn\'t work on this device. Say it out loud and tap ✔.'}</div>
+       ${fails>=2?'<button class="ghost vskip" id="rcskip">Skip ▶</button>':''}</div>`}
+     </div>
+@@ 872
+⏹ I'm done
+@@ 873
+Listening… say it back!
+@@ 874
+🎤 Say it
+@@ 875
+Can't use the microphone. Ask a parent to allow microphone access.
+@@ 876
+Want to tap it again?
+@@ 877
+I heard: “${esc(txt||'(couldn\'t hear well)')}”<br>Shall we say it again with the answer <b>${dan*b}</b> (${sino(dan*b)})?
+@@ 878
+Hearing:
+@@ 879
+I heard:
+@@ 880
+<p class="evo">×${dan} table done! Growth +${gain}</p><div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>
+@@ 881
+×${dan} table done! Great job!
+@@ 882
+Shall we say the ×${dan} table you missed last time together?
+@@ 883
+Let's say the ${dan} times table. ${chant(dan,1)}
+@@ 884
+Times picture help
+@@ 885
+<div class="mexpc">
+      <button class="mexx" aria-label="Close">✕</button>
+      <h3>${fin?`🎉 ${a} × ${b} = ${a*b}`:k?`${k} plates → ${tot} star candies`:`What does ${a} × ${b} mean?`}</h3>
+      <p class="mexs">${fin?`<b>${b}</b> plates with <b>${a}</b> star candies each make <b>${a*b}</b> in all!`:k?`Each plate you put down adds <b>${a}</b> more star candies.`:`It means putting down <b>${b}</b> plates with <b>${a}</b> star candies on each.<br>Tap the button below to put down the plates one at a time!`}</p>
+      <div class="mexplates" style="--pw:${b<=4?104:b<=6?84:66}px">${Array.from({length:b},(_,i)=>i<k?`<div class="mexp1${i===k-1&&!fin?' pop':''}"><div class="mexcandy" style="--cols:${a>6?4:a>3?3:a}">${candy.repeat(a)}</div><span class="mexn">${a*(i+1)}</span></div>`:`<div class="mexp1 empty"><span>${i+1}</span></div>`).join('')}</div>
+      <div class="mexskip">${Array.from({length:b},(_,i)=>`<span class="${i<k?'on':''}${i===k-1?' cur':''}">${a*(i+1)}</span>`).join('')}</div>
+      ${k?`<p class="mexsum">${Array(k).fill(a).join(' + ')} = <b>${tot}</b></p>`:''}
+      <div class="twobtn">${fin?`<button class="ghost later" id="mexagain">👀 From the start</button><button class="next" id="mexok">✔ Got it!</button>`:`<button class="next" id="mexnext">👆 Put down a plate (${k+1}/${b})</button>`}</div></div>
+@@ 886
+${a} times ${b} is ${a*b}!
+@@ 887
+Shall we put down the plates with ${a} star candies each, one at a time?
+@@ 888
+Storm Cloud Goblin
+@@ 889
+Heh heh heh! I hid the questions you missed inside my storm clouds! Can you solve them again?
+@@ 890
+Ugh, the clouds are clearing!
+@@ 891
+Ow, that stings!
+@@ 892
+Oh no~ the rain is stopping!
+@@ 893
+Argh, my storm clouds are all gone! I won't lose next time~
+@@ 894
+Lantern Thief Crow
+@@ 895
+Caw! I snatched the questions you missed! Try and get them back!
+@@ 896
+Caw! My feathers!
+@@ 897
+Eek, I dropped the lantern!
+@@ 898
+Caaaw~ too bright!
+@@ 899
+Caw caw! Nope, wrong!
+@@ 900
+Caaaw~ I'll give back all the lanterns! Sorry~
+@@ 901
+Mist Trickster
+@@ 902
+Nyah nyah~ I hid the missed questions deep in the mist! Can you find them?
+@@ 903
+Eek, the mist is clearing!
+@@ 904
+That tickles~!
+@@ 905
+Oops, you found me!
+@@ 906
+Nyah nyah~ think again!
+@@ 907
+The mist is all gone~ you're really amazing!
+@@ 908
+Club support
+@@ 909
+Once per battle, a right answer adds +${MPOW(t)} club damage
+@@ 910
+Feather hint
+@@ 911
+On the first battle question, it snatches away ${Math.min(2,MPOW(t))} wrong cards
+@@ 912
+Mist hide
+@@ 913
+${MPOW(t)} times per battle, dodges a villain attack in the mist
+@@ 914
+<div class="pocket"><h3>Horongi's pocket <small>${n} / ${VIL.length*VT.length} slots · beat a villain of the same level 3 times to make it a helper!</small></h3>${VIL.map((v,i)=>{const t=mTier(i);
+    return `<div class="prow"><p class="pname">${v.name} <span>${t?`${MINI[i].n} Lv.${t}: ${MINI[i].d(t)}`:'No helper yet'}</span></p><div class="pslots">${VT.map((T,k)=>{const key=`${i}-${k+1}`;return m.includes(key)
+    ?`<div class="pslot own t${k+1}"><img src="${v.img}" alt=""><b>Lv.${k+1}</b><span>${T.pre||''}${v.name}</span></div>`
+    :`<div class="pslot"><img src="${v.img}" alt=""><b>Lv.${k+1}</b><span>Gauge ${Math.min(3,vk[key]||0)}/3</span></div>`}).join('')}</div></div>`}).join('')}</div>
+@@ 915
+${esc(f.v.name)} already a helper
+@@ 916
+${esc(f.v.name)} capture ${(S.vk||{})[f.mk]||0}/3
+@@ 917
+<p class="alert">Surprise battle!${NV>1?` ${NV} villains appear!`:''}</p><p class="sub">Solve the ${list.length} questions you missed to beat the villain! <b>Villain Lv.${h.st}</b> · Attack ${T.atk} · ${gaugeTxt}${NV>1?'<br>Tap a villain card to choose who to attack.':''}</p>
+   <div class="arena${NV>1?' multi':''}">
+    <div class="mc a${h.st}" id="mh"><span class="tb">My turn</span><div class="in"><div class="art"><img src="${h.img}" alt="${h.kind}">${wearHTML(h.st)}${ally?`<img class="budally budi idle" id="bally" src="${ally.img}" alt="My drawing friend ${esc(ally.n)}" title="${esc(ally.n)}">`:''}</div><div class="nm">${nm}'s ${h.kind}</div><div class="pas">✦ ${PASSIVE[h.st-1].n}</div>${mshow.length?`<div class="mins">${mshow.map(m=>`<img src="${VIL[m].img}" alt="Helper ${VIL[m].name} Lv.${mTier(m)}" title="Helper ${VIL[m].name} Lv.${mTier(m)}">`).join('')}</div>`:''}<div class="hpbar" id="hhp">${'<i></i>'.repeat(P.hp)}</div><div class="mpbar" id="hmp" aria-label="MP">${'<i></i>'.repeat(MPM)}</div></div></div>
+    <div class="vs">VS</div>
+    <div class="vgrp n${NV}" style="--n:${NV}">${foes.map(f=>`<div class="mc vil t${h.st}" data-f="${f.j}"><span class="tb">Villain's turn</span><span class="tgt">Target</span><div class="in"><div class="art${f.dv?' dvart':''}"><img src="${f.img||f.v.img}" alt="${esc(f.vn)}"></div><div class="nm">${esc(f.vn)} <small>Lv.${h.st}</small></div><div class="pas vp">${f.dv?`😈 My drawn villain · `:''}Attack ${T.atk}${f.j===0&&T.extra?` · HP +${T.extra}`:''}</div><div class="hpbar">${'<i></i>'.repeat(f.max)}</div></div></div>`).join('')}</div>
+   </div>
+   <div class="q2" id="bq"></div>
+@@ 918
+ Villain HP ${tot()}
+@@ 919
+<p class="qtext"><b class="who">${nm}'s Horongi's turn!</b> Villain HP ${tot()}</p><div class="items" id="bits">${vis}</div>
+     <div class="eq">${w.a} ${w.op==='+'?'+':'−'} ${w.b} = <span id="bblank">?</span></div>
+     <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
+     ${spellRow()}${candyBtn()}<p class="msg" id="bmsg" aria-live="polite"></p>
+@@ 920
+Crow helper · Feather hint!
+@@ 921
+${w.a} ${w.op==='+'?'plus':'minus'} ${w.b}, what does it make?
+@@ 922
+${sp.n}! ${wr.length} wrong cards disappeared.
+@@ 923
+${sp.n}! It will block ${R.block} attacks.
+@@ 924
+${sp.n}! ${sum} damage to ${hs.length} villains
+@@ 925
+${sp.n} grew stronger to Lv.${spLv(i)}!
+@@ 926
+${sp.n} level up! Lv.${spLv(i)} · ${sp.ef(spLv(i))}
+@@ 927
+${PASSIVE[h.st-1].n} · Critical!
+@@ 928
+${PASSIVE[h.st-1].n} activated!
+@@ 929
+Goblin helper · Club support!
+@@ 930
+${ally.n}, help!
+@@ 931
+${ally.n} cheers! HP +1
+@@ 932
+${ally.n} cheers! MP +1
+@@ 933
+${ally.n} cheers! Go, Horongi!
+@@ 934
+Oops, wrong! It's the villain's turn now.
+@@ 935
+Oops, wrong! Villain's turn.
+@@ 936
+${fn}'s turn!
+@@ 937
+Heh heh, shall I solve it~?
+@@ 938
+${f.v.laugh.split('!')[0]}! The answer is ${q.ans}, nyah!
+@@ 939
+Hee hee, I got it! The answer is ${q.ans}
+@@ 940
+${fn}'s ${VW[fi].n} attack!
+@@ 941
+Moonlight shield!
+@@ 942
+The moonlight shield blocked the attack!
+@@ 943
+The moonlight shield bounced the attack back!
+@@ 944
+Mist helper · Mist hide!
+@@ 945
+The mist helper helped you dodge the attack!
+@@ 946
+${PASSIVE[h.st-1].n} · Wind shield!
+@@ 947
+The wind shield blocked the attack!
+@@ 948
+The leaf shield blocked the attack!
+@@ 949
+The leaf shield blocked it!
+@@ 950
+-${d}${strong?' Smash!':''}
+@@ 951
+${fn}'s smash!
+@@ 952
+Watch out! One more hit and Horongi will fall. This question will come back later.
+@@ 953
+This question will come back later. My turn again!
+@@ 954
+<div class="reward"><h2>Horongi got tired and fell down…</h2><p>${NV>1?`The ${NV} villains were`:esc(vn)+' was'} too strong! Solve the missed questions again step by step and you can win.</p>
+      <button class="next" id="retryb">Try again!</button></div>
+@@ 955
+<div class="reward"><h2>Victory! You beat ${NV>1?`all ${NV} villains`:esc(vn)}!</h2>
+      ${caps.length?`<div id="capw"><p class="capt">Capture gauge full, 3/3! Throw the lantern pouch to bring ${caps.map(f=>esc(f.v.name)).join(', ')} along as Horongi's helper!</p><button class="next" id="pouch"><img src="${POUCH}" alt="" width="30" height="30"> Throw the lantern pouch${caps.length>1?` ×${caps.length}`:''}</button></div>`:''}
+      <p class="count">${foes.filter(f=>!mins.includes(f.mk)&&!caps.includes(f)).map(f=>`${esc(f.v.name)} capture gauge <b>${S.vk[f.mk]}/3</b>`).join(' · ')}</p>
+      ${bk?`<div class="bookd"><div class="bki">${BOOK}</div><p><b>${book.up?'You got a magic upgrade book!':'You got a spellbook!'}</b><br>${book.up?'':'New spell '}<b style="color:${bk.c}">${bk.n} Lv.${spLv(book.i)}</b> (MP ${bk.mp}) · ${bk.ef(spLv(book.i))}</p></div>`:''}
+      <div id="chw" ${caps.length?'hidden':''}><p>${NV>1?'The villains':esc(vn)} dropped a treasure chest. Tap to open it!</p>
+      <button class="chest" id="chest" aria-label="Open treasure chest">${CHEST}</button></div><div id="drop" aria-live="polite"></div>
+      <p class="count">Villains beaten: <b>${S.wins}</b></p><button class="next" id="bback" hidden>Keep going</button></div>
+@@ 956
+You got a spellbook! ${bk.n}!
+@@ 957
+<p class="capt ok">${esc(f.v.name)} popped into the lantern pouch! Now it's Horongi's helper. (Pocket ${S.minions.length}/${VIL.length*VT.length})<br><b>${MINI[f.t].n} Lv.${mTier(f.t)}</b>: ${MINI[f.t].d(mTier(f.t))}</p>
+@@ 958
+Wow! Into the lantern pouch! Now it's Horongi's helper!
+@@ 959
+iPhone doesn't support full screen. Open it with Safari's Share button → "Add to Home Screen" to use a bigger screen.
+@@ 960
+Full screen is blocked here. Open it with "Add to Home Screen" in the browser menu to use a bigger screen.
+@@ 961
+Exit full screen
+@@ 962
+Full screen

@@ -1,0 +1,280 @@
+@@ 0
+Horongi Math Adventure
+@@ 1
+A picture-book counting game: add, subtract and times tables with animal friends. Ages 5–9. Free · no ads · no sign-up.
+@@ 2
+🏮 Horongi Math Adventure — a picture-book math game for kids
+@@ 3
+Horongi Math Adventure is a counting game for preschoolers and early-grade kids. In picture-book scenes, animal friends ask addition, subtraction and times-table questions. Raise Horongi the lantern spirit, travel through Moonlit Alley and the jungle, and pick number cards to answer. Includes time attack, read-and-solve, rankings and drawing modes.
+@@ 4
+Progress
+@@ 5
+Level
+@@ 6
+Easy · up to 10
+@@ 7
+Normal · up to 20
+@@ 8
+Steady · up to 30
+@@ 9
+Brave · up to 40
+@@ 10
+Challenge · up to 50
+@@ 11
+Master · up to 100
+@@ 12
+Full
+@@ 13
+Exit
+@@ 14
+Full screen
+@@ 15
+Daily
+@@ 16
+Daily lantern and today's mission
+@@ 17
+Daily lantern · today's mission
+@@ 18
+Save
+@@ 19
+Save Horongi
+@@ 20
+My card
+@@ 21
+See my card and stickers
+@@ 22
+Ranks
+@@ 23
+See rankings
+@@ 24
+Share
+@@ 25
+Share with friends
+@@ 26
+Share with friends
+@@ 27
+Parents
+@@ 28
+Parents' corner
+@@ 29
+Sound
+@@ 30
+Muted
+@@ 31
+Sound on/off
+@@ 32
+Scene picture
+@@ 33
+Listen
+@@ 34
+Read the line aloud
+@@ 35
+Read aloud
+@@ 36
+My card and stickers
+@@ 37
+Close
+@@ 38
+Daily lantern
+@@ 39
+Save
+@@ 40
+Surprise mission
+@@ 41
+Surprise battle
+@@ 42
+Share with friends
+@@ 43
+Draw along
+@@ 44
+Family ranking
+@@ 45
+Missed questions
+@@ 46
+Spot the difference
+@@ 47
+Homework check
+@@ 48
+A picture-book counting game with original characters and stories · You can also pick cards with number keys 1–4
+@@ 49
+🏮 Why a dad made this game for his daughter (Korean blog)
+@@ 50
+Koyuki the Fox
+@@ 51
+Hello, ${n}! You got lost, didn't you? I'm Koyuki the fox. We need to light the lanterns before sunset to see the way home.
+@@ 52
+Twinkle twinkle! The lantern lights our way. Let's cross that stone bridge!
+@@ 53
+Acorn Sprites
+@@ 54
+We're the acorn sprites! To cross the bridge, help us count our acorns~
+@@ 55
+Thank you! The boatman is waiting by the river.
+@@ 56
+Otter Boatman
+@@ 57
+Ahoy, little traveler! I'll take you across the lotus river. But first you must solve my lotus riddle.
+@@ 58
+Heave-ho~ We made it! Can you see the market full of lights over there?
+@@ 59
+Granny Raccoon
+@@ 60
+Welcome, ${n}. My dumplings are the tastiest in this alley. Will you help me with the counting?
+@@ 61
+That's right, so clever! The umbrella friends are in the rainy alley. Go carefully, dear.
+@@ 62
+One-Eyed Umbrella Spirit
+@@ 63
+Hee hee! I'm the umbrella spirit. When the rain stops, the umbrellas go home one by one. Guess how many are left!
+@@ 64
+Wow, you got them all! Look at the sky, a whale is blowing out stars!
+@@ 65
+Cloud Whale
+@@ 66
+Wooo~ I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?
+@@ 67
+Thank you! The cat at the shrine on the hill guards the last gate.
+@@ 68
+Lady Bell Cat
+@@ 69
+Meow. ${n}, you've come a long way. Solve my bell puzzle and I'll open the gate home.
+@@ 70
+Jingle jingle~ The gate is open! Hurry home before sunrise.
+@@ 71
+Summer sunset
+@@ 72
+Autumn leaves
+@@ 73
+Winter snow night
+@@ 74
+Spring morning
+@@ 75
+Jungle midday
+@@ 76
+Jungle sunset
+@@ 77
+Jungle night
+@@ 78
+Hoho the Owl
+@@ 79
+Hoo hoo, hello ${n}! I'm Hoho the owl. We must light the lanterns to see the way home. Shall we count together?
+@@ 80
+Hoo! The lantern lit our path. Head to that stone bridge!
+@@ 81
+Squirrel Brothers
+@@ 82
+We're the squirrel brothers! We're gathering lots of acorns. Will you help us count?
+@@ 83
+Thank you! The frog boatman is waiting by the river!
+@@ 84
+Frog Boatman
+@@ 85
+Ribbit ribbit! Little traveler, want to cross the river? Solve my lotus riddle and I'll give you a ride!
+@@ 86
+Ribbit~ We're here! See the market lights over there?
+@@ 87
+Mrs. Rabbit the Rice-Cake Maker
+@@ 88
+Welcome, ${n}! Our rice-cake dumplings are nice and chewy. Will you help me count?
+@@ 89
+Thank you! Mr. Toad the umbrella seller is down the alley.
+@@ 90
+Mr. Toad the Umbrella Seller
+@@ 91
+Oh my, a customer! I'm Mr. Toad, the umbrella seller. Can you guess how many umbrellas are left?
+@@ 92
+Ho ho, you got them all! Look up the hill, the star deer is floating stars.
+@@ 93
+Star Deer
+@@ 94
+Hello, little friend. I'm the star deer. Stars bloom from my antlers. Will you count them with me?
+@@ 95
+Thank you. The crane priest at the shrine on the hill guards the last gate.
+@@ 96
+Crane Priest
+@@ 97
+Welcome, ${n}. Solve this bell puzzle and I'll open the gate home.
+@@ 98
+Jingle jingle~ The gate is open! Off you go home.
+@@ 99
+Twinkle the Firefly Fairy
+@@ 100
+Twinkle twinkle, hello ${n}! I'm Twinkle the firefly fairy. Let's light the lanterns and find the way home!
+@@ 101
+Twinkle! The path is bright now. Let's cross that stone bridge!
+@@ 102
+Grandpa Hedgehog
+@@ 103
+Ho ho, come on in. Grandpa is gathering acorns, but the numbers keep getting mixed up. Will you help me?
+@@ 104
+Thank you! The heron boatman is waiting by the river.
+@@ 105
+Heron Boatman
+@@ 106
+Please climb aboard, little traveler. Solve the lotus riddle and I'll carry you across the river.
+@@ 107
+Here we are! Can you see the market lights over there?
+@@ 108
+Mr. Bear
+@@ 109
+Welcome, ${n}! Mr. Bear's dumplings are sweet and warm. Will you help me count?
+@@ 110
+Thank you! Grandpa Turtle is in the alley holding umbrellas.
+@@ 111
+Grandpa Turtle
+@@ 112
+Oh my, take your time. Grandpa's umbrellas are blowing away one by one. Can you guess how many are left?
+@@ 113
+Well done, well done! Look at the sky, the jellyfish are scattering stars.
+@@ 114
+Sky Jellyfish
+@@ 115
+Float, float~ We're the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?
+@@ 116
+Thank you! The baby dragon spirit at the shrine on the hill guards the last gate.
+@@ 117
+Baby Dragon Spirit
+@@ 118
+Hello, ${n}! I'm the baby dragon spirit. Solve my bell puzzle and I'll open the gate home!
+@@ 119
+Jingle jingle~ The gate is open! Get home safely!
+@@ 120
+Tutu the Toucan
+@@ 121
+Tu-tu-tu! Hello, ${n}! I'm Tutu the toucan. Lost in the jungle? Let's count the glow-fruits and light the way!
+@@ 122
+Tutu! The path is bright now. Let's cross that rope bridge!
+@@ 123
+Monkey Twins
+@@ 124
+Ooh-ooh-ah! We're the monkey twins! We picked lots of bananas. Will you count them with us?
+@@ 125
+Thanks, ooh-ah! Mr. Crocodile is waiting by the river with his boat!
+@@ 126
+Crocodile Boatman
+@@ 127
+Ahem! Don't be scared, I'm a kind crocodile boatman. Solve the lotus riddle and I'll ferry you across!
+@@ 128
+Heave-ho~ We made it! See the fruit market over there?
+@@ 129
+Mrs. Elephant
+@@ 130
+Come in, ${n}! My mangoes are the sweetest in the jungle. Will you help me count?
+@@ 131
+Thank you! It's raining in the forest clearing, so watch out for the tree frogs.
+@@ 132
+Tree Frog Trio
+@@ 133
+Ribbit ribbit! The rain is washing our mushrooms away! Guess how many are left!
+@@ 134
+Ribbit~ You got them all! Look above the waterfall, a peacock is scattering stars!
+@@ 135
+Peacock Star
+@@ 136
+Hello, little friend. I'm the peacock. Stars bloom from my feathers. Will you count them with me?
+@@ 137
+Thank you. Deep in the jungle, Chief Tiger guards the gate of the old temple.
+@@ 138
+Chief Tiger Guardian
+@@ 139
+Roar! You've come a long way, ${n}. Solve this jewel puzzle and I'll open the gate home.

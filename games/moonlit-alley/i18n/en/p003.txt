@@ -1,0 +1,271 @@
+@@ 420
+<button class="vfyb" id="vfyb">🔍 Check bonus <small>${n}/10</small></button><button class="vhelp" id="vhelp" aria-label="About the check bonus">?</button><button class="ghost vskip" id="vskip"><span class="hg">⏳</span> Skip <b class="cd">4</b></button>
+@@ 421
+<div class="vfyq"><p class="qtext">🔍 <b>Check mode</b> · Shall we work backwards to check that ${q.a} ${q.op==='+'?'+':'−'} ${q.b} = ${c}?</p>
+      <div class="eq">${c} ${inv==='+'?'+':'−'} ${q.b} = <span id="vblank">?</span></div>
+      <div class="cards">${vq.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="Card ${i+1}: ${v}">${v}</button>`).join('')}</div><p class="msg" id="vmsg" aria-live="polite"></p></div>
+@@ 422
+${c} ${inv==='+'?'plus':'minus'} ${q.b}, what does it make?
+@@ 423
+Hint: ${q.op==='-'?`the first question started with ${q.a}, remember?`:`you added ${q.a} in the first question, remember?`}
+@@ 424
+Check passed! ${q.a} ${q.op==='+'?'+':'−'} ${q.b} = ${c} is correct! · Checks <b>${S.vfy%10||10}/10</b>
+@@ 425
+<p class="evo">10 checks done! You got a Horongi item!</p><div class="drop" style="--rc:${RC[I.r]}"><div class="dicon">${ii(it,72)}</div><span class="rar">${I.r}</span><b>${I.n}</b><p>${I.d}</p><small>${S.items[it]} in your item box</small></div>
+@@ 426
+You got ${I.n}!
+@@ 427
+Check passed!
+@@ 428
+<button class="next" id="vgo">Continue</button>
+@@ 429
+That's right!
+@@ 430
+Correct, amazing!
+@@ 431
+Wow, you're a math whiz!
+@@ 432
+Ding-dong!
+@@ 433
+Read it again slowly! I'll show you the pictures too.
+@@ 434
+Shall we read it again slowly?
+@@ 435
+<option value="${i+1}">${LVN[i+1]}${i>0?' · 🌴 Jungle':''}</option>
+@@ 436
+<option value="lock">🔒 ${LVN[lk]} · unlocks after feedback</option>
+@@ 437
+<div class="pgate"><h2>🔒 Unlock ${LVN[lk]}</h2><p class="sub">Tell us how the <b>${LVN[from]}</b> level went<br>and the next level, <b>${LVN[lk]}</b>, will open!</p>${fbHTML()}</div>
+@@ 438
+${LVN[lk]} is unlocked! 🎉
+@@ 439
+Sign-in was cancelled.
+@@ 440
+Signed in! Now you can continue on any device.
+@@ 441
+Please sign in again.
+@@ 442
+Google account
+@@ 443
+Couldn't start sign-in. Please try again in a moment.
+@@ 444
+Signed out. Everything is still saved on this device.
+@@ 445
+<div class="kkbox on"><p>🟢 Signed in with Google · continue on any device</p><div class="kkprof" id="kkprof"></div><button class="linkb" type="button" data-kk="out">Sign out</button></div>
+@@ 446
+<div class="kkbox"><button class="kkbtn" type="button" data-kk="in"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button><p class="sub kksub">Parents: sign in with Google to continue on any phone or tablet. We only use your account ID to link saves. (Optional) <a href="en/privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></p></div>
+@@ 447
+<p class="sub">No saved kids yet. Type a name and enter, and it will be saved to your account.</p>
+@@ 448
+<p class="sub">Kids saved to your account — tap to continue</p>${ps.map(p=>`<button type="button" class="kkkid" data-kkey="${esc(p.key)}">${esc(p.nm||'Friend')} <small>${p.t?new Date(p.t).toLocaleDateString('en-US'):''}</small></button>`).join('')}
+@@ 449
+Sign-in needed
+@@ 450
+Saved (all devices)
+@@ 451
+Saved on this device only
+@@ 452
+Save
+@@ 453
+Brought over your Horongi from the old address! 🎉
+@@ 454
+<h2>Save Horongi</h2>
+   <p class="sub">${acct?`Signed in as <b>${esc(acct.nm)}</b>`:'Type a name (ID) on the first screen to sign in.'}</p>
+   <p class="sub">Now: ${esc(h.kind)} · ${grow()} growth points · ${S.stk} stickers · beat ${S.wins} villains</p>
+   <div class="kkslot" data-kkslot></div><button class="next" id="svnow">Save now</button><p class="msg" id="svmsg" aria-live="polite"></p>
+   <details class="svx"><summary>Can't sign in? Use a save code</summary>
+    <p class="sub">Copy the code, then paste it on another device to continue exactly where you left off.</p>
+    <textarea id="svcode" rows="3" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}</textarea>
+    <button class="ghost" id="svcopy">Copy code</button>
+    <textarea id="svin" rows="2" placeholder="Paste a save code from another device here"></textarea>
+    <button class="ghost" id="svload">Load from code</button></details>
+   <button class="ghost" id="svclose">Close</button>
+@@ 455
+Saving...
+@@ 456
+Saved! Sign in on another device to continue there.
+@@ 457
+Saved on this device. Tap [Sign in] above to continue on other devices too.
+@@ 458
+Saved on this device. (You can also use the save code below.)
+@@ 459
+Saved on this device. Start with a name (ID) on the first screen to save to the cloud too.
+@@ 460
+Save code copied!
+@@ 461
+Loaded!
+@@ 462
+ · growth
+@@ 463
+ pts
+@@ 464
+That code isn't valid. Please check it again.
+@@ 465
+Basic
+@@ 466
+Baby Horongi
+@@ 467
+Spark Ember
+@@ 468
+Acorn Roll
+@@ 469
+A baby spirit whose tiny ember lights up the dark forest path.
+@@ 470
+Evolution 1
+@@ 471
+Little Horongi
+@@ 472
+Tail Flame
+@@ 473
+Lantern Jump
+@@ 474
+They say the bigger its tail flame, the faster it counts.
+@@ 475
+Evolution 2
+@@ 476
+Winged Horongi
+@@ 477
+Wing Gust
+@@ 478
+Lotus Bridge
+@@ 479
+Crosses rivers on wings of light to bring lost friends home.
+@@ 480
+Legend
+@@ 481
+Guardian Horongi
+@@ 482
+Starlight Guard
+@@ 483
+Nine-Tail Flame
+@@ 484
+The guardian of Moonlit Alley, with starlight in its nine tails.
+@@ 485
+Ultimate
+@@ 486
+Great Moon Spirit Horongi
+@@ 487
+Full Moon Storm
+@@ 488
+Galaxy Flame
+@@ 489
+The great spirit of the moon, wings spread in full-moon light, admired by every spirit.
+@@ 490
+1 flame shot
+@@ 491
+30% critical hit (2 damage)
+@@ 492
+Critical hit + 1 wind shield
+@@ 493
+2 flame shots + critical + HP heal on a right answer + 1 shield
+@@ 494
+3 full-moon flame shots + critical + heal + 2 shields
+@@ 495
+Ember Heal
+@@ 496
+Restores 3 of Horongi's HP.
+@@ 497
+Eye of Wisdom
+@@ 498
+Makes 2 wrong cards disappear.
+@@ 499
+Moonlight Shield
+@@ 500
+Blocks the villain's next attack once.
+@@ 501
+Shooting Star
+@@ 502
+Drops a shooting star on the villain for 2 damage!
+@@ 503
+Full Moon Blast
+@@ 504
+3 damage to the villain + heals Horongi 2 HP!
+@@ 505
+Heal ${R.heal} HP
+@@ 506
+Remove ${R.cards} wrong cards
+@@ 507
+Block ${R.block} attacks${R.reflect?' + 1 reflect damage':''}
+@@ 508
+${R.n} shooting stars · ${R.dmg} damage to ${R.targets} villains
+@@ 509
+${R.dmg} damage to ${R.targets} villains + heal ${R.heal} HP
+@@ 510
+Angry
+@@ 511
+Giant
+@@ 512
+Shadow
+@@ 513
+Storm
+@@ 514
+<div class="hcard back" data-st="${h.st}" aria-hidden="true"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
+   <div class="stats">${bar('HP',hp,450,'#ff6a5a')}${bar('Attack',atk,160,'#ff9a3d')}${bar('Defense',def,120,'#5aa8ff')}${bar('MP',mp,13,'#9a6bff')}</div>
+   <div class="bk"><b>Battle power · ✦ ${PASSIVE[h.st-1].n}</b><p>${PASSIVE[h.st-1].d}</p><div class="pchips"><span title="Flames">🔥×${P.shots}</span>${P.crit?`<span title="Critical hit">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="Wind shield">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="Heal on right answer">💚+${P.heal}</span>`:''}<span title="Battle HP">❤️${P.hp}</span><span title="MP (+1 per right answer)">🔮${mp}</span></div></div>
+   <div class="bk spbk"><b>Magic · ${ns} spellbooks</b>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,22)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em><br><small>${sp.ef(spLv(i))}</small></span></li>`).join('')}</ul>`:'<p>No spellbooks yet.</p>'}<p class="sptip">${ns<SPELL.length?'Win surprise battles to get spellbooks and learn new magic. ':''}Every ${SPUSE} uses, a spell levels up and gets stronger and wider (up to Lv.5).</p></div>
+   <div class="bk"><b>Records</b><p>${c} growth points · ${S.clears} journeys finished · beat ${S.wins} villains</p></div>
+   <button class="flipbtn" type="button">↻ Back to the front</button></div></div>
+@@ 515
+<div class="hflip" role="button" tabindex="0" aria-label="Horongi card (tap to flip)"><div class="flipper"><div class="hcard" data-st="${h.st}" id="hc"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${nm}'s ${h.kind}</span><span class="hp">HP ${30+c*10}</span></div>
+   <div class="art big"><img src="${h.img}" alt="${h.kind} picture">${wearHTML(h.st,1)}${decoRow()}</div>
+   <div class="chips"><span title="Flame counting spirit">🔥</span><span title="Level">⭐${c+1}</span><span title="Magic MP">🔮${mp}</span>${ns?`<span title="Spells learned">📖${ns}</span>`:''}<span title="Journeys finished">🏁${S.clears}</span>${S.wins?`<span title="Villains beaten">⚔️${S.wins}</span>`:''}</div>
+   <div class="pchips" title="Passive · ${PASSIVE[h.st-1].n}: ${PASSIVE[h.st-1].d}"><b>✦</b><span title="${P.shots} flame shots">🔥×${P.shots}</span>${P.crit?`<span title="Critical ${Math.round(P.crit*100)}%">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="${P.wind} wind shields">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="HP +${P.heal} on right answers">💚+${P.heal}</span>`:''}</div>
+   <div class="xpb${nx?'':' max'}" role="img" aria-label="${nx?`${pct}% to next evolution`:'Top stage'}"><i style="width:${pct}%"></i><span>${'<u></u>'.repeat(10)}</span><b>${nx?`${pct}%`:'MAX ★'}</b></div>
+   <div class="xpl"><span>${nx?`Next evolution ▶ ${nx.kind}`:'Top stage reached!'}</span><span>${nx?`🌱 ${pct}%`:'★★★'}</span></div>
+<button class="flipbtn" type="button">↻ Flip to see traits</button></div></div>${back}</div></div>
+@@ 516
+<div class="board" aria-label="${S.stk} of ${GOAL} stickers">${Array.from({length:GOAL},(_,i)=>i<S.stk?`<div class="slot full${i===newIdx?' new':''}" style="--r:${(i*37%21)-10}deg">${icon(STK[i%STK.length])}</div>`:i===GOAL-1?`<div class="slot gift">${GIFT}</div>`:`<div class="slot">${i+1}</div>`).join('')}</div>
+  <p class="count">Stickers <b>${S.stk}</b> / ${GOAL} · collect 10 for a small gift!</p>
+@@ 517
+<div class="coupon" id="cp"><h3>Gift coupon</h3><p>10 stickers done! Pick one small thing you'd like as a gift!</p>
+   <label class="usel" for="usew">What did you get?</label><input id="usew" maxlength="30" autocomplete="off" placeholder="e.g. sticker book">
+   <button id="redeem">Used · spend 10 stickers</button><p class="uerr" id="uerr" aria-live="polite"></p></div>
+@@ 518
+<details class="hist" id="hist"><summary>Sticker history (${h.length})</summary><ol>${h.slice().reverse().map(x=>`<li><span>${fmtD(x.t)}</span> ${esc(x.w)}</li>`).join('')}</ol></details>
+@@ 519
+Please write what you got first.
+@@ 520
+"${w}" — is that right? Tap once more to spend 10 stickers
+@@ 521
+<p class="count">Spent 10 stickers on "${esc(w)}"! New sticker board started · gifts so far: <b>${S.boards}</b></p>
+@@ 522
+<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>
+@@ 523
+Really reset? Tap once more to start over
+@@ 524
+Horongi's growth and evolution, stickers, items, pocket helpers and records will all start over. (Sticker history and the parent password stay.)
+@@ 525
+Reset my card
+@@ 526
+Reset done. Let's start again with baby Horongi!
+@@ 527
+😄 It's fun
+@@ 528
+😵 Too hard
+@@ 529
+😌 Too easy
+@@ 530
+🤔 Confusing
+@@ 531
+⚔️ Battles are the best
+@@ 532
+🔁 I want to play again
+@@ 533
+<div class="fbk" id="fb"><h3>How was this journey?</h3>
+  <div class="fbq">${FBO.map((o,i)=>`<button type="button" data-fb="${i}" aria-pressed="false">${o}</button>`).join('')}</div>
+  <textarea id="fbm" rows="2" maxlength="200" placeholder="✏️ Add a note (please don't write names or phone numbers)"></textarea>
+  <button class="next" id="fbsend" disabled>💌 Send feedback</button><p class="msg" id="fbmsg" aria-live="polite"></p></div>
+@@ 534
+<h3>Thank you! 💛</h3><p class="sub">We'll use your thoughts to make the game even more fun.</p>${opened&&nl<=6&&lvOpen()>=nl?`<p class="evo">🔓 ${LVN[nl]} is unlocked!</p>`:''}
+@@ 535
+White
+@@ 536
+Pink
+@@ 537
+Orange
+@@ 538
+Yellow
+@@ 539
+Blue

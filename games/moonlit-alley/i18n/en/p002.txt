@@ -1,0 +1,281 @@
+@@ 300
+📒 ${n} questions to review
+@@ 301
+<p class="evo">Review prize: Horongi growth +1 🌱</p>
+@@ 302
+<button class="drwx" id="rvx" aria-label="Close">✕</button><h2>Review done! 🎉</h2><p class="sub">You got ${fixed} right on the first try, so they're gone from the book.${left?`<br>${left} still left to go.`:'<br>The book is all clear!'}</p>${rw}
+     <div class="drwbtns">${left?'<button class="next" id="rvmore">Review once more</button>':''}<button class="ghost" id="rvend">Close</button></div>
+@@ 303
+Review done! You got ${native(fixed)} right on the first try!
+@@ 304
+Review done! You'll do even better next time!
+@@ 305
+<button class="drwx" id="rvx" aria-label="Close">✕</button><h2>📒 Review ${k+1} / ${L.length}</h2><p class="qtext">You ran out of time on this one last time. Shall we take it slowly?</p>
+   <div class="items" id="rvits">${vis}</div><div class="eq">${x.a} ${x.op==='+'?'+':'−'} ${x.b} = <span id="rvb">?</span></div>
+   <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div><p class="msg" id="rvm" aria-live="polite"></p>
+@@ 306
+${x.a} ${x.op==='+'?'plus':'minus'} ${x.b}, what does it make?
+@@ 307
+Right on the first try! Removed from the book ✨
+@@ 308
+Right on the first try!
+@@ 309
+Correct! Try it once more next time.
+@@ 310
+Correct!
+@@ 311
+Shall we count the pictures one by one with your finger?
+@@ 312
+So close! Want to pick again?
+@@ 313
+<h2>🔍 Bonus corner! Spot the difference</h2><p class="sub" id="spmsg">Making the pictures…</p>
+@@ 314
+<h2>🔍 Bonus corner! Spot the difference</h2><p class="sub" id="spmsg">Here are two pictures of ${esc(SC[i].who)}'s alley. Find and tap the <b>${N} differences</b>!</p>
+     <div class="spwrap"><div class="spcard" id="spA"><span class="sptag">Original</span></div><div class="spcard" id="spB"><span class="sptag">Changed</span></div></div>
+     <p class="spcnt" id="spcnt">Found <b>0</b> / ${N}</p><div class="drwbtns"><button class="ghost" id="sphint">💡 Hint (${hints})</button><button class="ghost" id="spskip">Maybe later</button></div>
+@@ 315
+Bonus corner! Find ${native(N)} differences between the two pictures!
+@@ 316
+<b>You found them all! 🎉</b> What sharp eyes!<br>Bonus: Horongi growth +1 🌱
+@@ 317
+Keep going ▶
+@@ 318
+You found them all! What sharp eyes! Here's one Horongi growth point!
+@@ 319
+Found <b>${found}</b> / ${N}
+@@ 320
+Just one more!
+@@ 321
+Found one!
+@@ 322
+💡 Hint (${hints})
+@@ 323
+Look closely at the sparkling spot!
+@@ 324
+Starlight
+@@ 325
+Moonlight
+@@ 326
+Lantern
+@@ 327
+Cloud
+@@ 328
+Dewdrop
+@@ 329
+Firefly
+@@ 330
+Sunset
+@@ 331
+Pinebreeze
+@@ 332
+Rainbow
+@@ 333
+Dawn
+@@ 334
+Petal
+@@ 335
+Snowflake
+@@ 336
+Rabbit
+@@ 337
+Fox
+@@ 338
+Whale
+@@ 339
+Owl
+@@ 340
+Squirrel
+@@ 341
+Kitty
+@@ 342
+Turtle
+@@ 343
+Penguin
+@@ 344
+Deer
+@@ 345
+Teddy
+@@ 346
+Otter
+@@ 347
+Sparrow
+@@ 348
+This friend score link isn't valid.
+@@ 349
+This is the score you sent. When your friend taps this link, it goes into their friend ranking!
+@@ 350
+👫 Your friend "${r.n}"'s score (${tag} ${r.sc.toLocaleString()} pts) joined your friend ranking! Can you beat it?
+@@ 351
+👫 You already have a better score from "${r.n}".
+@@ 352
+A friend's score arrived! ${r.sc} points. Can you beat it?
+@@ 353
+You already got this friend's score.
+@@ 354
+Horongi Math Adventure
+@@ 355
+<p class="sub">Sent! When your friend taps the link, it goes into their friend ranking.</p>
+@@ 356
+<p class="sub rkcp">✅ <b>Copied!</b> Paste it into a message to your friend and send it.</p>
+@@ 357
+<p class="sub">Press and hold the text below to copy it, then paste it into a message.</p><textarea class="shcopy" rows="4" readonly>${esc(txt)}</textarea>
+@@ 358
+<p class="sub rkcp">📤 The share window is open! Pick a friend to send it to.</p><button class="ghost kcopy" type="button">Window didn't open? Copy the text instead</button>
+@@ 359
+🏆 My score in 'Horongi Math Adventure'!\n${LVN[r.lv]} · ${MODES[r.m].n}: ${r.sc.toLocaleString()} pts (avg ${r.avg}s)\n👇 Tap the link to add it to your friend ranking. Try to beat me!\n${rkLink(r)}
+@@ 360
+<button class="kbtn rkk" id="${id}"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4C6.8 4 3 7.2 3 11c0 2.5 1.6 4.6 4 5.8l-.9 3.4 3.9-2.6c.6.1 1.3.2 2 .2 5.2 0 9-3.2 9-7.1S17.2 4 12 4z" fill="#3a1d1d"/></svg>Send my score to a friend</button><div class="rkout" id="${id}o" aria-live="polite"></div>
+@@ 361
+<tr class="${x.id===hl?'me':''}"><td class="rkp">${RKMED[i]||i+1}</td><td class="rkn">${x.fr?'👫 ':''}${esc(x.n)}</td><td class="rks"><b>${x.sc.toLocaleString()}</b> pts</td><td>${x.avg}s</td><td>${x.f}/${x.q}</td><td class="rkd">${x.d.slice(5).replace('-','/')}</td></tr>
+@@ 362
+<table class="rkt"><thead><tr><th>Rank</th><th>Name</th><th>Score</th><th>Avg speed</th><th>1st try</th><th>Date</th></tr></thead><tbody>${b.map((x,i)=>rkRow(x,i,hl)).join('')}</tbody></table>
+@@ 363
+<p class="sub">No friend scores yet. When you tap a score link a friend sent you, it shows up here!</p>
+@@ 364
+<p class="sub">No records yet. Finish a ${esc(LVN[lv])} · ${MODES[m].n} journey to set a record!</p>
+@@ 365
+<button class="drwx" id="rkx" aria-label="Close">✕</button><h2>🏆 Rankings</h2>
+   ${msg?`<p class="rkmsg">${esc(msg)}</p>`:''}
+   <div class="rktabs rksc" role="tablist" aria-label="Scope"><button class="${sc==='home'?'on':''}" data-rs="home" role="tab" aria-selected="${sc==='home'}">🏠 Our family</button><button class="${sc==='fr'?'on':''}" data-rs="fr" role="tab" aria-selected="${sc==='fr'}">👫 Friends</button>${sb?`<button class="${sc==='nat'?'on':''}" data-rs="nat" role="tab" aria-selected="${sc==='nat'}">🌏 Worldwide</button>`:''}</div>
+   <div class="rktabs" role="tablist" aria-label="Level">${[1,2,3,4,5,6].map(l=>`<button class="${l===lv?'on':''}" data-rl="${l}" role="tab" aria-selected="${l===lv}">${LVN[l].split(' · ')[0]}<small>${LVN[l].split(' · ')[1]||''}</small></button>`).join('')}</div>
+   <div class="rktabs rkm" role="tablist" aria-label="Mode">${MODES.map((x,i)=>`<button class="${i===m?'on':''}" data-rm="${i}" role="tab" aria-selected="${i===m}">${x.ic} ${x.n}</button>`).join('')}</div>
+   ${sc==='nat'?'<div id="rknat"><p class="sub">Loading the worldwide ranking…</p></div>':rkTable(lv,m,hl,sc)}
+   ${sc==='nat'?`<p class="sub rkme">On the worldwide ranking you appear as the auto nickname <b>${esc(nickOf(myPid()))}</b> instead of your name. One best score per player is shown.</p>`:''}
+   ${sc==='fr'?(best?`<p class="sub rkme">My nickname <b>${esc(nickOf(myPid()))}</b> · send our family's best score on this level, ${best.sc.toLocaleString()} pts, to a friend</p>${rkSendBtn('rksend')}`:'<p class="sub rkme">Finish a journey on this level and mode to send your score to friends.</p>'):''}
+   <p class="rkhow">Scoring: right on the first try <b>100 pts</b> + speed bonus <b>up to 50</b> · right on a retry 40 pts + half bonus · time out 0 pts<br>The speed bonus is based on ${MODES.map((x,i)=>`${x.n} ${RKLIM[i]}s`).join(' · ')} and grows the faster you answer. On a tie, the faster average speed ranks higher.</p>
+@@ 366
+<table class="rkt"><thead><tr><th>Rank</th><th>Nickname</th><th>Score</th><th>Avg speed</th><th>1st try</th><th>Date</th></tr></thead><tbody>${b.map((x,i)=>rkRow({...x,id:x.me?'nat-me':x.id},i,'nat-me')).join('')}</tbody></table>
+@@ 367
+<p class="sub">No worldwide scores yet. Finish a journey on this level and mode to take first place!</p>
+@@ 368
+<p class="sub">Couldn't load the worldwide ranking. Please check your internet connection.</p>
+@@ 369
+<h2>🏆 ${esc(LVN[r.lv])} ranking</h2><p class="rkh" style="margin:0"><small>${MODES[r.m].ic} ${MODES[r.m].n}</small></p>
+   <p class="rkpos">${pos<=3?RKMED[pos-1]+' ':''}This score: <b>#${pos}</b></p>${rkTable(r.lv,r.m,r.id)}
+   <button class="next rkpx" id="rkx">Close <span id="rkcd">3</span></button>
+@@ 370
+<div class="rkres"><p class="rkh">🏆 This journey's score <small>${esc(LVN[r.lv])} · ${MODES[r.m].ic} ${MODES[r.m].n}</small></p>
+   <div class="rknums"><span><b>${r.sc.toLocaleString()}</b> pts</span><span>avg <b>${r.avg}</b>s</span><span>1st try <b>${r.f}</b>/${r.q}</span></div>
+   <p class="rkpos">${pos<=3?RKMED[pos-1]+' ':''}Family ranking <b>#${pos}</b> <small>(of ${tot} scores)</small>${best?' · <b class="rknew">My best ever!</b>':''}</p>
+   ${rkSendBtn('rkres')}
+   <p class="rknick">Friends see your nickname <b>${esc(nickOf(myPid()))}</b> instead of your name</p>
+   <button class="ghost" id="rkopen">See full ranking</button></div>
+@@ 371
+👆 Tap any text to hear it read aloud!
+@@ 372
+${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:''}<div class="items" id="its">${rq?'':vis}</div>
+  <div class="eq${rq?' rqh':''}" id="eqline">${cur.a} ${cur.op==='+'?'+':'−'} ${cur.b} = <span id="blank">?</span></div>
+  <div class="cards">${cur.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="Card ${i+1}: ${v}">${v}</button>`).join('')}</div>
+  ${candyBtn()}<p class="msg" id="msg" aria-live="polite">${qi===0?'':'One more question!'}</p><button class="next" id="nx" hidden>Next challenge</button>
+@@ 373
+Read the words and pick the right answer!
+@@ 374
+🏮 Play 'Horongi Math Adventure' with me!\nA picture-book game for addition, subtraction and times tables. (Free · no ads · no sign-up)\n👇 Join with this link to get a welcome gift!\n${inviteLink()}
+@@ 375
+<p class="evo">The golden chest dropped 2 rare items!</p><div class="gdrops">${got.map(k=>{const I=IT[k];return `<div class="drop" style="--rc:${RC[I.r]}"><div class="dicon">${ii(k,64)}</div><span class="rar">${I.r}</span><b>${I.n}</b><small>${S.items[k]} in your item box</small></div>`}).join('')}</div>${S.gbox>0?'<button class="next" id="gmore">Open another golden chest</button>':''}
+@@ 376
+You got ${IT[got[0]].n} and ${IT[got[1]].n} from the golden chest!
+@@ 377
+Jungle explorer hat
+@@ 378
+2 growth fruits
+@@ 379
+Crocodile King gold card
+@@ 380
+Golden chest
+@@ 381
+Moonlight wings + golden chest
+@@ 382
+🎁 Golden chest
+@@ 383
+<div class="refl">${REFL.map(([t,k,ic,nm])=>`<div class="rstep${n>=t?' on':''}"><i>${ic}</i><b>${t} friends</b><small>${nm}</small></div>`).join('')}</div>
+   <p class="sub">Friends confirmed so far: <b>${n}</b>${nx?` · <b>${nx[0]-n}</b> more to the next gift`:' · after 7, a golden chest for every 7 friends!'}</p>
+@@ 384
+💌 Thank you! I started 'Horongi Math Adventure' because of you.\n👇 Tap this link to confirm you invited me!\n${thxLink()}
+@@ 385
+<div class="gcardx"><img src="art/lv/b6c4-6.webp" alt="Crocodile King picture"><b>🏅 Crocodile King gold card</b><small>Limited card for inviting 3 friends</small></div>
+@@ 386
+This invite link isn't valid.
+@@ 387
+This is your own invite link. When a friend taps it, they get a welcome gift!
+@@ 388
+You already got this friend's welcome gift!
+@@ 389
+You can only get a welcome gift once.
+@@ 390
+🎉 Welcome! Your friend's invite gift: 2 hint candies and 1 leaf shield. Finish a whole journey to send your friend a thank-you!
+@@ 391
+Welcome! Your friend invited you, so you got a gift!
+@@ 392
+This thank-you link was sent to a different friend.
+@@ 393
+This friend is already confirmed. Try inviting another friend!
+@@ 394
+💌 1 friend confirmed! Gift: ${got.join(', ')}
+@@ 395
+💌 1 friend confirmed! (now ${S.thx.length})
+@@ 396
+Your friend sent a thank-you! You got the invite gift!
+@@ 397
+Your friend sent a thank-you!
+@@ 398
+📤 Invite friends
+@@ 399
+💌 Thank-you code
+@@ 400
+🎁 Enter invite code
+@@ 401
+<p class="sub">① Send your <b>invite link</b> → your friend just taps it to get a welcome gift!<br>② After their first journey, your friend sends you a <b>💌 thank-you link</b><br>③ Tap that link to <b>confirm 1 friend!</b> There's a gift at every step</p>
+   <button class="kbtn" id="kshare"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4C6.8 4 3 7.2 3 11c0 2.5 1.6 4.6 4 5.8l-.9 3.4 3.9-2.6c.6.1 1.3.2 2 .2 5.2 0 9-3.2 9-7.1S17.2 4 12 4z" fill="#3a1d1d"/></svg>Send an invite</button>
+   <div id="shalt"></div><p class="sub" style="font-size:12px">Or use the invite code instead of a link: <b>${me}</b></p>
+@@ 402
+<p class="sub">Enter the <b>thank-you code</b> (8 characters) your friend sent you.<br>Each friend can only be counted once.</p>
+   <input id="thxin" class="shcode" maxlength="10" autocomplete="off" placeholder="e.g. ABCD23XY"><button class="next" id="thxok">Confirm friend</button>
+@@ 403
+<p class="sub">You already got a welcome gift with your friend's code <b>${esc(S.invBy)}</b>.</p>
+   ${S.clears>0?`<p>Send a <b>💌 thank-you</b> to the friend who invited you. When they tap it, they get a gift too!</p>${rkSendBtn('thxsend').replace('Send my score to a friend','Send a thank-you')}<p class="sub" style="font-size:12px">Thank-you code: ${thxCode(S.invBy,me)}</p>`:'<p>Finish <b>one whole journey</b> to send a <b>💌 thank-you</b> to the friend who invited you!</p>'}
+@@ 404
+<p class="sub">Did a friend invite you? Enter your friend's <b>invite code</b> (6 characters) to get<br>a <b>welcome gift</b> (2 hint candies · 1 leaf shield)!</p>
+   <input id="invin" class="shcode" maxlength="8" autocomplete="off" placeholder="e.g. K7QX2M"><button class="next" id="invok">Enter invite code</button>
+@@ 405
+<h2>Share with friends</h2>
+   ${refLadder()}
+   ${S.gbox>0?`<button class="chest gchest" id="gchest" aria-label="Open golden chest">${CHEST}</button><p><b>${S.gbox} golden chests!</b> Tap to open</p><div id="gdrop" aria-live="polite"></div>`:`<div class="chest gchest gmini" aria-hidden="true">${CHEST}</div><div id="gdrop"></div>`}
+   <div class="pctabs" role="tablist">${T.map(([k,t])=>`<button role="tab" data-st="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</div>
+   ${body}<p class="msg" id="shmsg" aria-live="polite">${msg?esc(msg):''}</p>
+@@ 406
+Thank-you codes are 8 characters.
+@@ 407
+You can't enter your own code. Please enter the code your friend sent you.
+@@ 408
+That code doesn't match. Check that it's the thank-you code your friend got with your invite code.
+@@ 409
+This friend is already confirmed. Try inviting another friend!
+@@ 410
+1 friend confirmed! Gift: ${got.join(', ')}
+@@ 411
+1 friend confirmed! (now ${S.thx.length})
+@@ 412
+Invite codes are 6 characters.
+@@ 413
+You can't enter your own invite code.
+@@ 414
+Welcome! You got 2 hint candies and 1 leaf shield.
+@@ 415
+Thank you! My thank-you code is ${thxCode(S.invBy,me)}. Enter it in the game under [Share] → [Thank-you code]!
+@@ 416
+Copied! Send it to your friend.
+@@ 417
+About the check bonus
+@@ 418
+<div class="box"><h2>🔍 New: the check bonus!</h2>
+   <div class="vt-step"><span class="vt-n">1</span><p>When you get a question right, a <b>check bonus</b> button appears.</p></div>
+   <div class="vt-flip"><div class="vt-card"><div class="vt-f">${q.a} ${o} ${q.b} = ${c}</div><div class="vt-b">${c} ${inv} ${q.b} = ${q.a} <i>✔</i></div></div></div>
+   <div class="vt-step"><span class="vt-n">2</span><p><b>Flip the card</b> and work it backwards to check your answer.</p></div>
+   <div class="vt-dots">${[...Array(10)].map((_,i)=>`<i style="--d:${i}"></i>`).join('')}</div>
+   <div class="vt-step"><span class="vt-n">3</span><p>Every <b>10</b> successful checks,</p></div>
+   <div class="vt-gift"><div class="vt-box">🎁</div><div class="vt-items">${picks.map((k,i)=>`<span style="--i:${i}">${ii(k,54)}</span>`).join('')}</div></div>
+   <p class="vt-cap">a random <b>Horongi item</b> drops for you!<br><small>Checks so far ${(S.vfy||0)%10}/10</small></p>
+   <div class="twobtn"><button class="next" id="vtgo">Let's try!</button><button class="ghost" id="vtno">Maybe later</button></div></div>
+@@ 419
+When you get one right, work it backwards to check! Succeed ten times and a Horongi item drops!

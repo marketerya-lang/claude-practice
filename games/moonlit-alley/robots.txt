@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://marketerya-lang.github.io/horongi/sitemap.xml
