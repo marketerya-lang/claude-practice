@@ -146,7 +146,7 @@ Aww, you got it right again?
 @@ 605
 Hee hee, wrong! Try again!
 @@ 606
-Waaah, I lost! Next time draw me even cooler~
+Waaah, I lost! Next time draw me even cooler!
 @@ 607
 <div class="drwph">${t?`<span>${t}</span>`:''}<label class="ghost phb budb">📷 Take a photo<input type="file" accept="image/*" capture="environment" hidden></label><label class="ghost phb budb">🖼️ Choose a photo<input type="file" accept="image/*" hidden></label></div>
 @@ 608

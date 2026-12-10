@@ -163,7 +163,7 @@ Horongi Math Adventure
 @@ 371
 👆 Tap any text to hear it read aloud!
 @@ 372
-${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:''}<div class="items" id="its">${rq?'':vis}</div>
+${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:`<button class="ghost rqhelp qsay" id="qsay">🔊 Hear the question</button>`}<div class="items" id="its">${rq?'':vis}</div>
   <div class="eq${rq?' rqh':''}" id="eqline">${cur.a} ${cur.op==='+'?'+':'−'} ${cur.b} = <span id="blank">?</span></div>
   <div class="cards">${cur.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="Card ${i+1}: ${v}">${v}</button>`).join('')}</div>
   ${candyBtn()}<p class="msg" id="msg" aria-live="polite">${qi===0?'':'One more question!'}</p><button class="next" id="nx" hidden>Next challenge</button>

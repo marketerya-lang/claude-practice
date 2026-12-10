@@ -1,5 +1,5 @@
 @@ 140
-Twinkle twinkle~ The gate is open! Off you go home.
+Twinkle twinkle! The gate is open! Off you go home.
 @@ 141
 Chorong the Chameleon
 @@ 142
@@ -17,7 +17,7 @@ Hippo Boatman
 @@ 148
 Ha ha ha! Hop aboard, little traveler! Solve the lotus riddle and I'll take you across the river!
 @@ 149
-Splish splash~ We made it! See the fruit market over there?
+Splish splash! We made it! See the fruit market over there?
 @@ 150
 Mr. Orangutan
 @@ 151
@@ -29,11 +29,11 @@ Baby Rhino
 @@ 154
 Toot! The rain is washing my mushrooms away! Will you count how many are left with me?
 @@ 155
-Toot~ Thank you! Look at the sky, the butterfly fairies are scattering stars!
+Toot! Thank you! Look at the sky, the butterfly fairies are scattering stars!
 @@ 156
 Butterfly Fairies
 @@ 157
-Flutter flutter~ We're the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?
+Flutter flutter! We're the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?
 @@ 158
 Thank you! Deep in the jungle, the Crocodile King guards the last gate of the old temple.
 @@ 159
@@ -41,7 +41,7 @@ Crocodile King
 @@ 160
 Ahem, come in, ${n}. I am the Crocodile King of the jungle. Solve this jewel puzzle and I shall open the gate home.
 @@ 161
-Twinkle twinkle~ The gate is open! Go home safely now.
+Twinkle twinkle! The gate is open! Go home safely now.
 @@ 162
 the summer forest path at sunset
 @@ 163

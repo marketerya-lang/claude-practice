@@ -2232,7 +2232,7 @@
 "line": 1389
 },
 {
-"ko": "`${MODES[gmode()].t?`<div class=\"tmr\" id=\"tmr\" aria-label=\"남은 시간\"><i id=\"tmri\"></i><b><span aria-hidden=\"true\">${MODES[gmode()].ic}</span> <span id=\"tmrn\"></span>초</b></div>`:''}<p class=\"qtext${rq?' rqtext':''}\">${esc(text)}</p>${rq?`<button class=\"ghost rqhelp\" id=\"rqhelp\">🔊 어려우면 읽어 줄게요</button>`:''}<div class=\"items\" id=\"its\">${rq?'':vis}</div>\n  <div class=\"eq${rq?' rqh':''}\" id=\"eqline\">${cur.a} ${cur.op==='+'?'+':'−'} ${cur.b} = <span id=\"blank\">?</span></div>\n  <div class=\"cards\">${cur.opts.map((v,i)=>`<button class=\"card\" data-v=\"${v}\" aria-label=\"${i+1}번 카드 ${v}\">${v}</button>`).join('')}</div>\n  ${candyBtn()}<p class=\"msg\" id=\"msg\" aria-live=\"polite\">${qi===0?'':'한 문제 더!'}</p><button class=\"next\" id=\"nx\" hidden>다음 도전으로</button>`",
+"ko": "`${MODES[gmode()].t?`<div class=\"tmr\" id=\"tmr\" aria-label=\"남은 시간\"><i id=\"tmri\"></i><b><span aria-hidden=\"true\">${MODES[gmode()].ic}</span> <span id=\"tmrn\"></span>초</b></div>`:''}<p class=\"qtext${rq?' rqtext':''}\">${esc(text)}</p>${rq?`<button class=\"ghost rqhelp\" id=\"rqhelp\">🔊 어려우면 읽어 줄게요</button>`:`<button class=\"ghost rqhelp qsay\" id=\"qsay\">🔊 문제 듣기</button>`}<div class=\"items\" id=\"its\">${rq?'':vis}</div>\n  <div class=\"eq${rq?' rqh':''}\" id=\"eqline\">${cur.a} ${cur.op==='+'?'+':'−'} ${cur.b} = <span id=\"blank\">?</span></div>\n  <div class=\"cards\">${cur.opts.map((v,i)=>`<button class=\"card\" data-v=\"${v}\" aria-label=\"${i+1}번 카드 ${v}\">${v}</button>`).join('')}</div>\n  ${candyBtn()}<p class=\"msg\" id=\"msg\" aria-live=\"polite\">${qi===0?'':'한 문제 더!'}</p><button class=\"next\" id=\"nx\" hidden>다음 도전으로</button>`",
 "kind": "js",
 "n": 1,
 "line": 1400

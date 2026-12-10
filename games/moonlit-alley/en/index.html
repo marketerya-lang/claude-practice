@@ -919,12 +919,12 @@ const SC=[
   out:'Twinkle twinkle! The lantern lights our way. Let\'s cross that stone bridge!'},
  {who:'Acorn Sprites',item:'acorn',ops:['+','-'],
   img:'art/s2-bridge.webp',
-  intro:()=>`We're the acorn sprites! To cross the bridge, help us count our acorns~`,
+  intro:()=>`We're the acorn sprites! To cross the bridge, help us count our acorns!`,
   out:'Thank you! The boatman is waiting by the river.'},
  {who:'Otter Boatman',item:'lotus',ops:['-','+'],
   img:'art/s3-river.webp',
   intro:()=>`Ahoy, little traveler! I'll take you across the lotus river. But first you must solve my lotus riddle.`,
-  out:'Heave-ho~ We made it! Can you see the market full of lights over there?'},
+  out:'Heave-ho! We made it! Can you see the market full of lights over there?'},
  {who:'Granny Raccoon',item:'dango',ops:['+','-'],
   img:'art/s4-market.webp',
   intro:n=>`Welcome, ${n}. My dumplings are the tastiest in this alley. Will you help me with the counting?`,
@@ -935,12 +935,12 @@ const SC=[
   out:'Wow, you got them all! Look at the sky, a whale is blowing out stars!'},
  {who:'Cloud Whale',item:'star',ops:['+','-'],
   img:'art/s6-whale.webp',
-  intro:()=>`Wooo~ I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?`,
+  intro:()=>`Wooo! I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?`,
   out:'Thank you! The cat at the shrine on the hill guards the last gate.'},
  {who:'Lady Bell Cat',item:'bell',ops:['+','-'],
   img:'art/s7-shrine.webp',
   intro:n=>`Meow. ${n}, you've come a long way. Solve my bell puzzle and I'll open the gate home.`,
-  out:'Jingle jingle~ The gate is open! Hurry home before sunrise.'}
+  out:'Jingle jingle! The gate is open! Hurry home before sunrise.'}
 ];
 const END={who:'Koyuki the Fox',img:'art/s8-home.webp'};
 /* ---------- 난이도별 장면 세트: [배경 계절, 캐릭터 세트] ---------- */
@@ -950,32 +950,32 @@ const BGN=['Summer sunset','Autumn leaves','Winter snow night','Spring morning',
 const CHS=[null,[
  {who:'Hoho the Owl',intro:n=>`Hoo hoo, hello ${n}! I'm Hoho the owl. We must light the lanterns to see the way home. Shall we count together?`,out:'Hoo! The lantern lit our path. Head to that stone bridge!'},
  {who:'Squirrel Brothers',intro:()=>'We\'re the squirrel brothers! We\'re gathering lots of acorns. Will you help us count?',out:'Thank you! The frog boatman is waiting by the river!'},
- {who:'Frog Boatman',intro:()=>'Ribbit ribbit! Little traveler, want to cross the river? Solve my lotus riddle and I\'ll give you a ride!',out:'Ribbit~ We\'re here! See the market lights over there?'},
+ {who:'Frog Boatman',intro:()=>'Ribbit ribbit! Little traveler, want to cross the river? Solve my lotus riddle and I\'ll give you a ride!',out:'Ribbit! We\'re here! See the market lights over there?'},
  {who:'Mrs. Rabbit the Rice-Cake Maker',intro:n=>`Welcome, ${n}! Our rice-cake dumplings are nice and chewy. Will you help me count?`,out:'Thank you! Mr. Toad the umbrella seller is down the alley.'},
  {who:'Mr. Toad the Umbrella Seller',intro:()=>'Oh my, a customer! I\'m Mr. Toad, the umbrella seller. Can you guess how many umbrellas are left?',out:'Ho ho, you got them all! Look up the hill, the star deer is floating stars.'},
  {who:'Star Deer',intro:()=>'Hello, little friend. I\'m the star deer. Stars bloom from my antlers. Will you count them with me?',out:'Thank you. The crane priest at the shrine on the hill guards the last gate.'},
- {who:'Crane Priest',intro:n=>`Welcome, ${n}. Solve this bell puzzle and I'll open the gate home.`,out:'Jingle jingle~ The gate is open! Off you go home.'}],[
+ {who:'Crane Priest',intro:n=>`Welcome, ${n}. Solve this bell puzzle and I'll open the gate home.`,out:'Jingle jingle! The gate is open! Off you go home.'}],[
  {who:'Twinkle the Firefly Fairy',intro:n=>`Twinkle twinkle, hello ${n}! I'm Twinkle the firefly fairy. Let's light the lanterns and find the way home!`,out:'Twinkle! The path is bright now. Let\'s cross that stone bridge!'},
  {who:'Grandpa Hedgehog',intro:()=>'Ho ho, come on in. Grandpa is gathering acorns, but the numbers keep getting mixed up. Will you help me?',out:'Thank you! The heron boatman is waiting by the river.'},
  {who:'Heron Boatman',intro:()=>'Please climb aboard, little traveler. Solve the lotus riddle and I\'ll carry you across the river.',out:'Here we are! Can you see the market lights over there?'},
  {who:'Mr. Bear',intro:n=>`Welcome, ${n}! Mr. Bear's dumplings are sweet and warm. Will you help me count?`,out:'Thank you! Grandpa Turtle is in the alley holding umbrellas.'},
  {who:'Grandpa Turtle',intro:()=>'Oh my, take your time. Grandpa\'s umbrellas are blowing away one by one. Can you guess how many are left?',out:'Well done, well done! Look at the sky, the jellyfish are scattering stars.'},
- {who:'Sky Jellyfish',intro:()=>'Float, float~ We\'re the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?',out:'Thank you! The baby dragon spirit at the shrine on the hill guards the last gate.'},
- {who:'Baby Dragon Spirit',intro:n=>`Hello, ${n}! I'm the baby dragon spirit. Solve my bell puzzle and I'll open the gate home!`,out:'Jingle jingle~ The gate is open! Get home safely!'}],[
+ {who:'Sky Jellyfish',intro:()=>'Float, float! We\'re the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?',out:'Thank you! The baby dragon spirit at the shrine on the hill guards the last gate.'},
+ {who:'Baby Dragon Spirit',intro:n=>`Hello, ${n}! I'm the baby dragon spirit. Solve my bell puzzle and I'll open the gate home!`,out:'Jingle jingle! The gate is open! Get home safely!'}],[
  {who:'Tutu the Toucan',intro:n=>`Tu-tu-tu! Hello, ${n}! I'm Tutu the toucan. Lost in the jungle? Let's count the glow-fruits and light the way!`,out:'Tutu! The path is bright now. Let\'s cross that rope bridge!'},
  {who:'Monkey Twins',intro:()=>'Ooh-ooh-ah! We\'re the monkey twins! We picked lots of bananas. Will you count them with us?',out:'Thanks, ooh-ah! Mr. Crocodile is waiting by the river with his boat!'},
- {who:'Crocodile Boatman',intro:()=>'Ahem! Don\'t be scared, I\'m a kind crocodile boatman. Solve the lotus riddle and I\'ll ferry you across!',out:'Heave-ho~ We made it! See the fruit market over there?'},
+ {who:'Crocodile Boatman',intro:()=>'Ahem! Don\'t be scared, I\'m a kind crocodile boatman. Solve the lotus riddle and I\'ll ferry you across!',out:'Heave-ho! We made it! See the fruit market over there?'},
  {who:'Mrs. Elephant',intro:n=>`Come in, ${n}! My mangoes are the sweetest in the jungle. Will you help me count?`,out:'Thank you! It\'s raining in the forest clearing, so watch out for the tree frogs.'},
- {who:'Tree Frog Trio',intro:()=>'Ribbit ribbit! The rain is washing our mushrooms away! Guess how many are left!',out:'Ribbit~ You got them all! Look above the waterfall, a peacock is scattering stars!'},
+ {who:'Tree Frog Trio',intro:()=>'Ribbit ribbit! The rain is washing our mushrooms away! Guess how many are left!',out:'Ribbit! You got them all! Look above the waterfall, a peacock is scattering stars!'},
  {who:'Peacock Star',intro:()=>'Hello, little friend. I\'m the peacock. Stars bloom from my feathers. Will you count them with me?',out:'Thank you. Deep in the jungle, Chief Tiger guards the gate of the old temple.'},
- {who:'Chief Tiger Guardian',intro:n=>`Roar! You've come a long way, ${n}. Solve this jewel puzzle and I'll open the gate home.`,out:'Twinkle twinkle~ The gate is open! Off you go home.'}],[
+ {who:'Chief Tiger Guardian',intro:n=>`Roar! You've come a long way, ${n}. Solve this jewel puzzle and I'll open the gate home.`,out:'Twinkle twinkle! The gate is open! Off you go home.'}],[
  {who:'Chorong the Chameleon',intro:n=>`Hello, ${n}! I'm Chorong the chameleon. Did you see my colors change? Let's count the glow-fruits and find the way!`,out:'Glimmer glimmer! I can see the path. Let\'s go to that rope bridge!'},
  {who:'Grandpa Sloth',intro:()=>'Ohh… come… on in… Grandpa is… counting bananas… but keeps… getting sleepy… Will you help?',out:'Thank you… the hippo boatman… is waiting… by the river…'},
- {who:'Hippo Boatman',intro:()=>'Ha ha ha! Hop aboard, little traveler! Solve the lotus riddle and I\'ll take you across the river!',out:'Splish splash~ We made it! See the fruit market over there?'},
+ {who:'Hippo Boatman',intro:()=>'Ha ha ha! Hop aboard, little traveler! Solve the lotus riddle and I\'ll take you across the river!',out:'Splish splash! We made it! See the fruit market over there?'},
  {who:'Mr. Orangutan',intro:n=>`Come in, ${n}! My mangoes are soft and sweet. Will you help me count?`,out:'Thank you! A baby rhino is out in the rain in the forest clearing.'},
- {who:'Baby Rhino',intro:()=>'Toot! The rain is washing my mushrooms away! Will you count how many are left with me?',out:'Toot~ Thank you! Look at the sky, the butterfly fairies are scattering stars!'},
- {who:'Butterfly Fairies',intro:()=>'Flutter flutter~ We\'re the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?',out:'Thank you! Deep in the jungle, the Crocodile King guards the last gate of the old temple.'},
- {who:'Crocodile King',intro:n=>`Ahem, come in, ${n}. I am the Crocodile King of the jungle. Solve this jewel puzzle and I shall open the gate home.`,out:'Twinkle twinkle~ The gate is open! Go home safely now.'}]];
+ {who:'Baby Rhino',intro:()=>'Toot! The rain is washing my mushrooms away! Will you count how many are left with me?',out:'Toot! Thank you! Look at the sky, the butterfly fairies are scattering stars!'},
+ {who:'Butterfly Fairies',intro:()=>'Flutter flutter! We\'re the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?',out:'Thank you! Deep in the jungle, the Crocodile King guards the last gate of the old temple.'},
+ {who:'Crocodile King',intro:n=>`Ahem, come in, ${n}. I am the Crocodile King of the jungle. Solve this jewel puzzle and I shall open the gate home.`,out:'Twinkle twinkle! The gate is open! Go home safely now.'}]];
 /* 세트별 안내 대사: 시작 화면(배경 계절 × 첫 캐릭터), 돌발 미션, 여행 완료 보물상자 */
 const BGDESC=['the summer forest path at sunset','the autumn forest path with falling maple leaves','the winter forest path covered in soft snow','the misty spring morning forest path','the sunny jungle trail','the jungle trail glowing in the sunset','the night jungle trail sparkling with fireflies'];
 const GUIDE=['Koyuki the white fox, lantern in hand,','Hoho the owl, perched on a lantern,','Twinkle the firefly fairy, holding a tiny lantern,','Tutu the toucan, holding a glow-fruit,','Chorong the chameleon, sitting on a vine,'];
@@ -1064,6 +1064,7 @@ function rdInit(){
     if(!rdOn()||!sound)return;const t=e.target;
     if(!(t instanceof Element)||t.closest('button,a,input,select,textarea,label,[role=button],.card,svg,canvas,img,.chest,#pc,.drwstage,.budstage,.phcrop,.budpaper'))return;
     const el=t.closest('h2,h3,h4,p,li,dd,dt,.qtext,#line,.drwcap,.evo');if(!el)return;
+    const qb=el.matches('#panel .qtext')&&($('qsay')||$('rqhelp'));if(qb){qb.click();return}
     const txt=el.innerText.replace(/\s+/g,' ').trim();if(!txt||txt.length>220)return;
     try{vstop()}catch(_){}speak(txt,null);
     el.classList.remove('rding');void el.offsetWidth;el.classList.add('rding');setTimeout(()=>el.classList.remove('rding'),1600)});
@@ -1403,7 +1404,7 @@ function ask(afterIntro){
     if(cur.op==='+')vis=`<div class="grp">${Array.from({length:cur.a},()=>ic()).join('')}</div><span class="op">+</span><div class="grp">${Array.from({length:cur.b},()=>ic()).join('')}</div>`;
     else vis=`<div class="grp">${Array.from({length:cur.a},(_,i)=>ic(i>=cur.a-cur.b)).join('')}</div>`;
   }
-  $('panel').innerHTML=`${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:''}<div class="items" id="its">${rq?'':vis}</div>
+  $('panel').innerHTML=`${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:`<button class="ghost rqhelp qsay" id="qsay">🔊 Hear the question</button>`}<div class="items" id="its">${rq?'':vis}</div>
   <div class="eq${rq?' rqh':''}" id="eqline">${cur.a} ${cur.op==='+'?'+':'−'} ${cur.b} = <span id="blank">?</span></div>
   <div class="cards">${cur.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="Card ${i+1}: ${v}">${v}</button>`).join('')}</div>
   ${candyBtn()}<p class="msg" id="msg" aria-live="polite">${qi===0?'':'One more question!'}</p><button class="next" id="nx" hidden>Next challenge</button>`;
@@ -1414,6 +1415,7 @@ function ask(afterIntro){
   cur.vis=vis;cur.rq=rq;
   if(rq){const h=$('rqhelp');h.onclick=()=>speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('Read the words and pick the right answer!',null)}
   else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud?null:qIds(si,cur.op,cur.a,cur.b);
+    $('qsay').onclick=()=>{const was=sound;sound=true;actx();speak(qt,qi_);sound=was};
     lineTalk=afterIntro&&lineTalk.t?{t:lineTalk.t+' '+qt,ids:lineTalk.ids&&qi_?[...lineTalk.ids,...qi_]:null}:{t:qt,ids:qi_};speak(qt,qi_,!!afterIntro)}
   if(document.documentElement.scrollHeight>innerHeight+4)requestAnimationFrame(()=>$('panel').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 }
@@ -2206,7 +2208,7 @@ const budList=()=>{try{const a=JSON.parse(store.get('buds','[]'));return Array.i
 function budPut(a){try{localStorage.setItem('buds',JSON.stringify(a));return true}catch(e){return false}}
 function curBud(){if(store.get('budOn','1')==='0')return null;const a=budList().filter(b=>b.r!=='v'),id=store.get('budSel','');return a.find(b=>b.id===id)||null}
 function budVil(){if(store.get('budOn','1')==='0')return null;const a=budList().filter(b=>b.r==='v');return a.length?a[Math.floor(Math.random()*a.length)]:null}
-const DVL={hi:'Heh heh! I\'m the little troublemaker you drew! I brought back all the questions you missed! Solve them again and beat me!',hit:['Ouch! You\'re so good at counting!','Eek, my crayon colors are smudging!','Aww, you got it right again?'],laugh:'Hee hee, wrong! Try again!',lose:'Waaah, I lost! Next time draw me even cooler~'};
+const DVL={hi:'Heh heh! I\'m the little troublemaker you drew! I brought back all the questions you missed! Solve them again and beat me!',hit:['Ouch! You\'re so good at counting!','Eek, my crayon colors are smudging!','Aww, you got it right again?'],laugh:'Hee hee, wrong! Try again!',lose:'Waaah, I lost! Next time draw me even cooler!'};
 function budImg(b,cls){return `<img class="${cls||'budi'}" src="${b.img}" alt="${esc(b.n)}" draggable="false">`}
 function budOpen(role){$('drw').hidden=false;budSt={run:(budSt&&budSt.run||0)+1,role:role!==undefined?role:(budSt&&budSt.role)||''}}
 function budClose(){$('drw').hidden=true;if(budSt)budSt.run++;if(!$('ov').hidden&&$('ovc').querySelector('.budbook'))openCard()}
@@ -3164,9 +3166,9 @@ function mulExplain(a,b){
 /* ---------- 돌발 상황: 정령 카드 vs 악당 카드 ---------- */
 let wrong=[];
 const VIL=[
- {name:'Storm Cloud Goblin',img:'art/v1.webp',hi:'Heh heh heh! I hid the questions you missed inside my storm clouds! Can you solve them again?',hit:['Ugh, the clouds are clearing!','Ow, that stings!','Oh no~ the rain is stopping!'],laugh:'Hee hee, wrong! Try again!',lose:'Argh, my storm clouds are all gone! I won\'t lose next time~'},
- {name:'Lantern Thief Crow',img:'art/v2.webp',hi:'Caw! I snatched the questions you missed! Try and get them back!',hit:['Caw! My feathers!','Eek, I dropped the lantern!','Caaaw~ too bright!'],laugh:'Caw caw! Nope, wrong!',lose:'Caaaw~ I\'ll give back all the lanterns! Sorry~'},
- {name:'Mist Trickster',img:'art/v3.webp',hi:'Nyah nyah~ I hid the missed questions deep in the mist! Can you find them?',hit:['Eek, the mist is clearing!','That tickles~!','Oops, you found me!'],laugh:'Nyah nyah~ think again!',lose:'The mist is all gone~ you\'re really amazing!'}
+ {name:'Storm Cloud Goblin',img:'art/v1.webp',hi:'Heh heh heh! I hid the questions you missed inside my storm clouds! Can you solve them again?',hit:['Ugh, the clouds are clearing!','Ow, that stings!','Oh no, the rain is stopping!'],laugh:'Hee hee, wrong! Try again!',lose:'Argh, my storm clouds are all gone! I won\'t lose next time!'},
+ {name:'Lantern Thief Crow',img:'art/v2.webp',hi:'Caw! I snatched the questions you missed! Try and get them back!',hit:['Caw! My feathers!','Eek, I dropped the lantern!','Caaaw, too bright!'],laugh:'Caw caw! Nope, wrong!',lose:'Caaaw! I\'ll give back all the lanterns! Sorry!'},
+ {name:'Mist Trickster',img:'art/v3.webp',hi:'Nyah nyah! I hid the missed questions deep in the mist! Can you find them?',hit:['Eek, the mist is clearing!','That tickles!','Oops, you found me!'],laugh:'Nyah nyah, think again!',lose:'The mist is all gone, you\'re really amazing!'}
 ];
 VIL.forEach(v=>{const i=new Image();i.src=v.img});
 // 부하 능력: 같은 악당을 높은 레벨로 잡을수록 강해짐 (Lv.3부터 2, Lv.5는 3)
@@ -3288,7 +3290,7 @@ function battle(list,done){
     $('bmsg').textContent='Oops, wrong! It\'s the villain\'s turn now.';speak('Oops, wrong! Villain\'s turn.',['bwrong']);
     await sleep(700);turn('v',f);
     $('bq').querySelector('.who').textContent=`${fn}'s turn!`;
-    say(fn,'Heh heh, shall I solve it~?',true,vid(f,[`vthink${fi}`]));
+    say(fn,'Heh heh, shall I solve it?',true,vid(f,[`vthink${fi}`]));
     const cs=[...$('bq').querySelectorAll('.card')];
     for(let r=0;r<2;r++)for(const k of cs){k.classList.add('peek');await sleep(170);k.classList.remove('peek')}
     const right=cs.find(k=>+k.dataset.v===q.ans);right.classList.add('vpick');$('bblank').textContent=q.ans;

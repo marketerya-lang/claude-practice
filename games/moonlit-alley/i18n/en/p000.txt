@@ -107,7 +107,7 @@ Twinkle twinkle! The lantern lights our way. Let's cross that stone bridge!
 @@ 53
 Acorn Sprites
 @@ 54
-We're the acorn sprites! To cross the bridge, help us count our acorns~
+We're the acorn sprites! To cross the bridge, help us count our acorns!
 @@ 55
 Thank you! The boatman is waiting by the river.
 @@ 56
@@ -115,7 +115,7 @@ Otter Boatman
 @@ 57
 Ahoy, little traveler! I'll take you across the lotus river. But first you must solve my lotus riddle.
 @@ 58
-Heave-ho~ We made it! Can you see the market full of lights over there?
+Heave-ho! We made it! Can you see the market full of lights over there?
 @@ 59
 Granny Raccoon
 @@ 60
@@ -131,7 +131,7 @@ Wow, you got them all! Look at the sky, a whale is blowing out stars!
 @@ 65
 Cloud Whale
 @@ 66
-Wooo~ I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?
+Wooo! I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?
 @@ 67
 Thank you! The cat at the shrine on the hill guards the last gate.
 @@ 68
@@ -139,7 +139,7 @@ Lady Bell Cat
 @@ 69
 Meow. ${n}, you've come a long way. Solve my bell puzzle and I'll open the gate home.
 @@ 70
-Jingle jingle~ The gate is open! Hurry home before sunrise.
+Jingle jingle! The gate is open! Hurry home before sunrise.
 @@ 71
 Summer sunset
 @@ 72
@@ -171,7 +171,7 @@ Frog Boatman
 @@ 85
 Ribbit ribbit! Little traveler, want to cross the river? Solve my lotus riddle and I'll give you a ride!
 @@ 86
-Ribbit~ We're here! See the market lights over there?
+Ribbit! We're here! See the market lights over there?
 @@ 87
 Mrs. Rabbit the Rice-Cake Maker
 @@ 88
@@ -195,7 +195,7 @@ Crane Priest
 @@ 97
 Welcome, ${n}. Solve this bell puzzle and I'll open the gate home.
 @@ 98
-Jingle jingle~ The gate is open! Off you go home.
+Jingle jingle! The gate is open! Off you go home.
 @@ 99
 Twinkle the Firefly Fairy
 @@ 100
@@ -229,7 +229,7 @@ Well done, well done! Look at the sky, the jellyfish are scattering stars.
 @@ 114
 Sky Jellyfish
 @@ 115
-Float, float~ We're the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?
+Float, float! We're the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?
 @@ 116
 Thank you! The baby dragon spirit at the shrine on the hill guards the last gate.
 @@ 117
@@ -237,7 +237,7 @@ Baby Dragon Spirit
 @@ 118
 Hello, ${n}! I'm the baby dragon spirit. Solve my bell puzzle and I'll open the gate home!
 @@ 119
-Jingle jingle~ The gate is open! Get home safely!
+Jingle jingle! The gate is open! Get home safely!
 @@ 120
 Tutu the Toucan
 @@ 121
@@ -255,7 +255,7 @@ Crocodile Boatman
 @@ 127
 Ahem! Don't be scared, I'm a kind crocodile boatman. Solve the lotus riddle and I'll ferry you across!
 @@ 128
-Heave-ho~ We made it! See the fruit market over there?
+Heave-ho! We made it! See the fruit market over there?
 @@ 129
 Mrs. Elephant
 @@ 130
@@ -267,7 +267,7 @@ Tree Frog Trio
 @@ 133
 Ribbit ribbit! The rain is washing our mushrooms away! Guess how many are left!
 @@ 134
-Ribbit~ You got them all! Look above the waterfall, a peacock is scattering stars!
+Ribbit! You got them all! Look above the waterfall, a peacock is scattering stars!
 @@ 135
 Peacock Star
 @@ 136

@@ -1,24 +1,24 @@
 id	voice	ko	en
 intro0	fox	안녕! 길을 잃었구나. 나는 여우 코유키야. 해가 지기 전에 등불을 밝혀야 집으로 가는 길이 보인단다.	Hello! You got lost, didn't you? I'm Koyuki the fox. We need to light the lanterns before sunset to see the way home.
 out0	fox	반짝반짝! 등불이 길을 비춰줘. 저 돌다리를 건너 보자!	Twinkle twinkle! The lantern lights our way. Let's cross that stone bridge!
-intro1	acorn	우리는 도토리 정령이야! 다리 건너편으로 가려면 우리 도토리 세는 걸 도와줘~	We're the acorn sprites! To cross the bridge, help us count our acorns~
+intro1	acorn	우리는 도토리 정령이야! 다리 건너편으로 가려면 우리 도토리 세는 걸 도와줘!	We're the acorn sprites! To cross the bridge, help us count our acorns!
 out1	acorn	고마워! 강가에 뱃사공 아저씨가 기다리고 있어.	Thank you! The boatman is waiting by the river.
 intro2	otter	어이, 꼬마 손님! 연꽃 강을 건너 줄게. 대신 연꽃 수수께끼를 풀어야 해.	Ahoy, little traveler! I'll take you across the lotus river. But first you must solve my lotus riddle.
-out2	otter	영차영차~ 다 왔다! 저기 불빛 가득한 시장이 보이지?	Heave-ho~ We made it! Can you see the market full of lights over there?
+out2	otter	영차영차, 다 왔다! 저기 불빛 가득한 시장이 보이지?	Heave-ho! We made it! Can you see the market full of lights over there?
 intro3	granny	어서 오너라. 우리 가게 경단은 이 골목에서 제일 맛있단다. 계산 좀 도와주겠니?	Welcome. My dumplings are the tastiest in this alley. Will you help me with the counting?
 out3	granny	옳지, 똑똑하구나! 비 오는 골목에 우산 친구들이 있을 게다. 조심히 가거라.	That's right, so clever! The umbrella friends are in the rainy alley. Go carefully, dear.
 intro4	kasa	히히! 나는 우산 요괴야. 비가 그치면 우산들이 하나둘 집에 가는데, 몇 개가 남는지 맞혀 봐!	Hee hee! I'm the umbrella spirit. When the rain stops, the umbrellas go home one by one. Guess how many are left!
 out4	kasa	우와, 다 맞혔네! 하늘을 봐, 고래가 별을 뿜고 있어!	Wow, you got them all! Look at the sky, a whale is blowing out stars!
-intro5	whale	우우웅~ 나는 구름 고래. 하늘에 별을 뿌리는 게 내 일이지. 별을 함께 세어 줄래?	Wooo~ I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?
+intro5	whale	우우웅, 나는 구름 고래. 하늘에 별을 뿌리는 게 내 일이지. 별을 함께 세어 줄래?	Wooo! I'm the cloud whale. Scattering stars across the sky is my job. Will you count the stars with me?
 out5	whale	고마워! 저 언덕 위 신사의 고양이님이 마지막 문을 지키고 있어.	Thank you! The cat at the shrine on the hill guards the last gate.
 intro6	cat	냐옹. 여기까지 잘 왔구나. 이 방울 문제를 풀면 집으로 가는 문을 열어 주마.	Meow. You've come a long way. Solve my bell puzzle and I'll open the gate home.
-out6	cat	딸랑딸랑~ 문이 열렸다! 해가 뜨기 전에 어서 가렴.	Jingle jingle~ The gate is open! Hurry home before sunrise.
+out6	cat	딸랑딸랑, 문이 열렸다! 해가 뜨기 전에 어서 가렴.	Jingle jingle! The gate is open! Hurry home before sunrise.
 c1intro0	granny	부엉부엉, 안녕! 나는 부엉이 호호란다. 등불을 밝혀야 집으로 가는 길이 보이지. 같이 세어 볼까?	Hoo hoo, hello! I'm Hoho the owl. We must light the lanterns to see the way home. Shall we count together?
 c1out0	granny	부엉! 등불이 길을 밝혀 줬어. 저 돌다리로 가 보렴!	Hoo! The lantern lit our path. Head to that stone bridge!
 c1intro1	acorn	우린 다람쥐 형제야! 도토리를 잔뜩 모으는 중인데, 세는 걸 도와줄래?	We're the squirrel brothers! We're gathering lots of acorns. Will you help us count?
 c1out1	acorn	고마워! 강가에서 개구리 뱃사공이 기다리고 있어!	Thank you! The frog boatman is waiting by the river!
 c1intro2	otter	개굴개굴! 꼬마 손님, 강을 건너고 싶니? 연꽃 수수께끼를 풀면 태워 줄게!	Ribbit ribbit! Little traveler, want to cross the river? Solve my lotus riddle and I'll give you a ride!
-c1out2	otter	개굴~ 다 왔다! 저기 시장 불빛이 보이지?	Ribbit~ We're here! See the market lights over there?
+c1out2	otter	개굴, 다 왔다! 저기 시장 불빛이 보이지?	Ribbit! We're here! See the market lights over there?
 c1intro3	fox	어서 와요! 우리 떡집 경단은 쫄깃쫄깃하단다. 계산 좀 도와줄래요?	Welcome! Our rice-cake dumplings are nice and chewy. Will you help me count?
 c1out3	fox	고마워요! 골목 안쪽에 두꺼비 우산 장수 아저씨가 있을 거예요.	Thank you! Mr. Toad the umbrella seller is down the alley.
 c1intro4	kasa	어이쿠, 손님이네! 나는 두꺼비 우산 장수. 우산이 몇 개 남는지 맞혀 보겠나?	Oh my, a customer! I'm Mr. Toad, the umbrella seller. Can you guess how many umbrellas are left?
@@ -26,7 +26,7 @@ c1out4	kasa	허허, 다 맞혔구먼! 언덕 위를 보게, 별사슴이 별을 
 c1intro5	whale	안녕, 작은 친구. 나는 별사슴이야. 내 뿔에서 별이 피어나지. 별을 함께 세어 줄래?	Hello, little friend. I'm the star deer. Stars bloom from my antlers. Will you count them with me?
 c1out5	whale	고마워. 언덕 위 신사의 학 신관님이 마지막 문을 지키고 계셔.	Thank you. The crane priest at the shrine on the hill guards the last gate.
 c1intro6	cat	어서 오너라. 이 방울 문제를 풀면 집으로 가는 문을 열어 주마.	Welcome. Solve this bell puzzle and I'll open the gate home.
-c1out6	cat	딸랑딸랑~ 문이 열렸다! 어서 집으로 가렴.	Jingle jingle~ The gate is open! Off you go home.
+c1out6	cat	딸랑딸랑, 문이 열렸다! 어서 집으로 가렴.	Jingle jingle! The gate is open! Off you go home.
 c2intro0	acorn	반짝반짝, 안녕! 나는 반딧불 요정 반짝이야. 등불을 밝혀서 집으로 가는 길을 찾자!	Twinkle twinkle, hello! I'm Twinkle the firefly fairy. Let's light the lanterns and find the way home!
 c2out0	acorn	반짝! 길이 환해졌어. 저 돌다리를 건너 보자!	Twinkle! The path is bright now. Let's cross that stone bridge!
 c2intro1	v0	허허, 어서 오너라. 이 할아버지가 도토리를 모으는데, 숫자가 자꾸 헷갈리는구나. 도와주겠니?	Ho ho, come on in. Grandpa is gathering acorns, but the numbers keep getting mixed up. Will you help me?
@@ -37,38 +37,38 @@ c2intro3	otter	어서 와! 곰 아저씨 경단은 달콤하고 따끈하단다.
 c2out3	otter	고마워! 골목 안에 거북 할아버지가 우산을 들고 계실 거야.	Thank you! Grandpa Turtle is in the alley holding umbrellas.
 c2intro4	whale	어허, 천천히 오너라. 이 할아버지 우산이 하나둘 날아가는데, 몇 개 남는지 맞혀 보겠니?	Oh my, take your time. Grandpa's umbrellas are blowing away one by one. Can you guess how many are left?
 c2out4	whale	잘했다, 잘했어! 하늘을 보렴, 해파리들이 별을 뿌리고 있구나.	Well done, well done! Look at the sky, the jellyfish are scattering stars.
-c2intro5	fox	둥실둥실~ 우리는 하늘 해파리야. 우리 다리에서 별이 반짝반짝 떨어져. 같이 세어 볼래?	Float, float~ We're the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?
+c2intro5	fox	둥실둥실, 우리는 하늘 해파리야. 우리 다리에서 별이 반짝반짝 떨어져. 같이 세어 볼래?	Float, float! We're the sky jellyfish. Stars sparkle down from our legs. Shall we count them together?
 c2out5	fox	고마워! 언덕 위 신사의 아기 용 신령님이 마지막 문을 지키고 있어.	Thank you! The baby dragon spirit at the shrine on the hill guards the last gate.
 c2intro6	child	안녕! 나는 아기 용 신령이야. 방울 문제를 풀면 집으로 가는 문을 열어 줄게!	Hello! I'm the baby dragon spirit. Solve my bell puzzle and I'll open the gate home!
-c2out6	child	딸랑딸랑~ 문이 열렸어! 조심히 집에 가!	Jingle jingle~ The gate is open! Get home safely!
+c2out6	child	딸랑딸랑, 문이 열렸어! 조심히 집에 가!	Jingle jingle! The gate is open! Get home safely!
 c3intro0	acorn	투투투! 안녕! 나는 큰부리새 투투야. 정글에서 길을 잃었구나? 반짝 열매를 세면서 길을 밝혀 보자!	Tu-tu-tu! Hello! I'm Tutu the toucan. Lost in the jungle? Let's count the glow-fruits and light the way!
 c3out0	acorn	투투! 길이 환해졌어. 저 출렁다리를 건너 보자!	Tutu! The path is bright now. Let's cross that rope bridge!
 c3intro1	kasa	우끼끼! 우린 원숭이 쌍둥이야! 바나나를 잔뜩 땄는데, 몇 개인지 같이 세어 줄래?	Ooh-ooh-ah! We're the monkey twins! We picked lots of bananas. Will you count them with us?
 c3out1	kasa	고마워, 우끼! 강가에 악어 아저씨가 배를 띄우고 기다려!	Thanks, ooh-ah! Mr. Crocodile is waiting by the river with his boat!
 c3intro2	v0	어흠! 겁내지 마, 나는 착한 악어 뱃사공이란다. 연꽃 수수께끼를 풀면 강 건너까지 태워 주지!	Ahem! Don't be scared, I'm a kind crocodile boatman. Solve the lotus riddle and I'll ferry you across!
-c3out2	v0	영차영차~ 다 왔다! 저기 과일 시장이 보이지?	Heave-ho~ We made it! See the fruit market over there?
+c3out2	v0	영차영차, 다 왔다! 저기 과일 시장이 보이지?	Heave-ho! We made it! See the fruit market over there?
 c3intro3	granny	어서 오렴! 우리 가게 망고는 정글에서 제일 달콤하단다. 계산 좀 도와줄래?	Come in! My mangoes are the sweetest in the jungle. Will you help me count?
 c3out3	granny	고마워! 숲속 빈터에 소나기가 오니까 청개구리들을 조심해서 지나가렴.	Thank you! It's raining in the forest clearing, so watch out for the tree frogs.
 c3intro4	kasa	개굴개굴! 소나기가 와서 우리 버섯들이 떠내려가고 있어! 몇 개 남는지 맞혀 줘!	Ribbit ribbit! The rain is washing our mushrooms away! Guess how many are left!
-c3out4	kasa	개굴~ 다 맞혔다! 폭포 위를 봐, 공작새가 별을 뿌리고 있어!	Ribbit~ You got them all! Look above the waterfall, a peacock is scattering stars!
+c3out4	kasa	개굴, 다 맞혔다! 폭포 위를 봐, 공작새가 별을 뿌리고 있어!	Ribbit! You got them all! Look above the waterfall, a peacock is scattering stars!
 c3intro5	fox	안녕, 작은 친구. 나는 공작새야. 내 깃털에서 별이 피어나지. 별을 함께 세어 줄래?	Hello, little friend. I'm the peacock. Stars bloom from my feathers. Will you count them with me?
 c3out5	fox	고마워. 정글 깊은 곳 옛 사원 문은 호랑이 대장님이 지키고 계셔.	Thank you. Deep in the jungle, Chief Tiger guards the gate of the old temple.
 c3intro6	whale	어흥! 여기까지 잘 왔구나. 이 보석 문제를 풀면 집으로 가는 문을 열어 주마.	Roar! You've come a long way. Solve this jewel puzzle and I'll open the gate home.
-c3out6	whale	반짝반짝~ 문이 열렸다! 어서 집으로 가렴.	Twinkle twinkle~ The gate is open! Off you go home.
+c3out6	whale	반짝반짝, 문이 열렸다! 어서 집으로 가렴.	Twinkle twinkle! The gate is open! Off you go home.
 c4intro0	acorn	안녕! 나는 카멜레온 초롱이야. 몸 색깔이 바뀌는 거 봤어? 반짝 열매를 세면서 길을 찾아 보자!	Hello! I'm Chorong the chameleon. Did you see my colors change? Let's count the glow-fruits and find the way!
 c4out0	acorn	초롱초롱! 길이 보여. 저 출렁다리로 가 보자!	Glimmer glimmer! I can see the path. Let's go to that rope bridge!
 c4intro1	granny	어어… 어서… 오너라… 할아버지가… 바나나를 세는데… 자꾸 졸려서… 도와주겠니?	Ohh… come… on in… Grandpa is… counting bananas… but keeps… getting sleepy… Will you help?
 c4out1	granny	고맙구나… 강가에… 하마 뱃사공이… 기다린단다…	Thank you… the hippo boatman… is waiting… by the river…
 c4intro2	otter	푸하하! 어서 타라, 꼬마 손님! 연꽃 수수께끼를 풀면 강 건너까지 태워 주마!	Ha ha ha! Hop aboard, little traveler! Solve the lotus riddle and I'll take you across the river!
-c4out2	otter	첨벙첨벙~ 다 왔다! 저기 과일 시장이 보이지?	Splish splash~ We made it! See the fruit market over there?
+c4out2	otter	첨벙첨벙, 다 왔다! 저기 과일 시장이 보이지?	Splish splash! We made it! See the fruit market over there?
 c4intro3	v0	어서 와! 아저씨 망고는 말랑말랑 달콤하단다. 계산 좀 도와줄래?	Come in! My mangoes are soft and sweet. Will you help me count?
 c4out3	v0	고마워! 숲속 빈터에 아기 코뿔소가 비를 맞고 있을 거야.	Thank you! A baby rhino is out in the rain in the forest clearing.
 c4intro4	child	뿌우! 소나기 때문에 내 버섯들이 떠내려가! 몇 개 남는지 같이 세어 줄래?	Toot! The rain is washing my mushrooms away! Will you count how many are left with me?
-c4out4	child	뿌우~ 고마워! 하늘을 봐, 나비 요정들이 별을 뿌리고 있어!	Toot~ Thank you! Look at the sky, the butterfly fairies are scattering stars!
-c4intro5	fox	팔랑팔랑~ 우리는 나비 요정이야. 날갯짓할 때마다 별이 떨어져. 같이 세어 볼래?	Flutter flutter~ We're the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?
+c4out4	child	뿌우, 고마워! 하늘을 봐, 나비 요정들이 별을 뿌리고 있어!	Toot! Thank you! Look at the sky, the butterfly fairies are scattering stars!
+c4intro5	fox	팔랑팔랑, 우리는 나비 요정이야. 날갯짓할 때마다 별이 떨어져. 같이 세어 볼래?	Flutter flutter! We're the butterfly fairies. Stars fall every time we flap our wings. Shall we count them together?
 c4out5	fox	고마워! 정글 깊은 옛 사원에 악어 임금님이 마지막 문을 지키고 계셔.	Thank you! Deep in the jungle, the Crocodile King guards the last gate of the old temple.
 c4intro6	whale	어흠, 어서 오너라. 나는 정글의 악어 임금님이다. 이 보석 문제를 풀면 집으로 가는 문을 열어 주마.	Ahem, come in. I am the Crocodile King of the jungle. Solve this jewel puzzle and I shall open the gate home.
-c4out6	whale	반짝반짝~ 문이 열렸도다! 조심히 집으로 가거라.	Twinkle twinkle~ The gate is open! Go home safely now.
+c4out6	whale	반짝반짝, 문이 열렸도다! 조심히 집으로 가거라.	Twinkle twinkle! The gate is open! Go home safely now.
 cheer0	child	정답이야!	That's right!
 cheer1	child	맞았어, 대단해!	Correct, amazing!
 cheer2	child	우와, 척척박사네!	Wow, you're a math whiz!
@@ -114,25 +114,25 @@ mulok	child	정답! 성장 점수 두 배!	Correct! Double growth points!
 mulng	fox	아쉽다! 성장 점수가 조금 깎였어. 다음엔 맞힐 수 있을 거야!	So close! You lost a few growth points. You'll get it next time!
 sticker10	fox	스티커 열 장을 다 모았어! 다이소나 편의점에서 선물 하나를 고를 수 있어!	You collected all ten stickers! You can pick out a small gift!
 vhi0	v0	흐흐흐! 네가 틀렸던 문제들을 먹구름 속에 숨겨 버렸지! 다시 풀 수 있겠어?	Heh heh heh! I hid the questions you missed inside my storm clouds! Can you solve them again?
-vlose0	v0	으악, 먹구름이 다 걷혔다! 다음엔 안 질 테다~	Argh, my storm clouds are all gone! I won't lose next time~
-vthink0	v0	흐흐, 내가 풀어 볼까~?	Heh heh, shall I solve it~?
+vlose0	v0	으악, 먹구름이 다 걷혔다! 다음엔 안 질 테다!	Argh, my storm clouds are all gone! I won't lose next time!
+vthink0	v0	흐흐, 내가 풀어 볼까?	Heh heh, shall I solve it?
 vgot0	v0	히히, 내가 맞혔지롱!	Hee hee, I got it!
 vhit00	v0	으윽, 구름이 걷힌다!	Ugh, the clouds are clearing!
 vhit01	v0	앗 따가워!	Ow, that stings!
-vhit02	v0	안 돼~ 비가 그친다!	Oh no~ the rain is stopping!
+vhit02	v0	안 돼, 비가 그친다!	Oh no, the rain is stopping!
 vhi1	v1	까악! 네가 틀렸던 문제를 내가 물어 갔지롱! 되찾아 보시지!	Caw! I snatched the questions you missed! Try and get them back!
-vlose1	v1	까아악~ 등불 다 돌려줄게! 미안해~	Caaaw~ I'll give back all the lanterns! Sorry~
-vthink1	v1	흐흐, 내가 풀어 볼까~?	Heh heh, shall I solve it~?
+vlose1	v1	까아악, 등불 다 돌려줄게! 미안해!	Caaaw! I'll give back all the lanterns! Sorry!
+vthink1	v1	흐흐, 내가 풀어 볼까?	Heh heh, shall I solve it?
 vgot1	v1	히히, 내가 맞혔지롱!	Hee hee, I got it!
 vhit10	v1	까악! 깃털이!	Caw! My feathers!
 vhit11	v1	으앗, 등불을 떨어뜨렸다!	Eek, I dropped the lantern!
-vhit12	v1	까아악~ 눈부셔!	Caaaw~ too bright!
-vhi2	v2	메롱~ 틀린 문제들을 안개 속에 꽁꽁 숨겼다! 찾을 수 있을까?	Nyah nyah~ I hid the missed questions deep in the mist! Can you find them?
-vlose2	v2	안개가 다 사라졌어~ 너 정말 대단하다!	The mist is all gone~ you're really amazing!
-vthink2	v2	흐흐, 내가 풀어 볼까~?	Heh heh, shall I solve it~?
+vhit12	v1	까아악, 눈부셔!	Caaaw, too bright!
+vhi2	v2	메롱, 틀린 문제들을 안개 속에 꽁꽁 숨겼다! 찾을 수 있을까?	Nyah nyah! I hid the missed questions deep in the mist! Can you find them?
+vlose2	v2	안개가 다 사라졌어, 너 정말 대단하다!	The mist is all gone, you're really amazing!
+vthink2	v2	흐흐, 내가 풀어 볼까?	Heh heh, shall I solve it?
 vgot2	v2	히히, 내가 맞혔지롱!	Hee hee, I got it!
 vhit20	v2	으앗, 안개가 흩어진다!	Eek, the mist is clearing!
-vhit21	v2	간지러워~!	That tickles~!
+vhit21	v2	간지러워!	That tickles!
 vhit22	v2	앗, 들켰다!	Oops, you found me!
 mv0	child	반짝 불씨!	Spark Ember!
 mv1	child	도토리 굴리기!	Acorn Roll!

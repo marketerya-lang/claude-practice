@@ -224,9 +224,9 @@ Ugh, the clouds are clearing!
 @@ 891
 Ow, that stings!
 @@ 892
-Oh no~ the rain is stopping!
+Oh no, the rain is stopping!
 @@ 893
-Argh, my storm clouds are all gone! I won't lose next time~
+Argh, my storm clouds are all gone! I won't lose next time!
 @@ 894
 Lantern Thief Crow
 @@ 895
@@ -236,25 +236,25 @@ Caw! My feathers!
 @@ 897
 Eek, I dropped the lantern!
 @@ 898
-Caaaw~ too bright!
+Caaaw, too bright!
 @@ 899
 Caw caw! Nope, wrong!
 @@ 900
-Caaaw~ I'll give back all the lanterns! Sorry~
+Caaaw! I'll give back all the lanterns! Sorry!
 @@ 901
 Mist Trickster
 @@ 902
-Nyah nyah~ I hid the missed questions deep in the mist! Can you find them?
+Nyah nyah! I hid the missed questions deep in the mist! Can you find them?
 @@ 903
 Eek, the mist is clearing!
 @@ 904
-That tickles~!
+That tickles!
 @@ 905
 Oops, you found me!
 @@ 906
-Nyah nyah~ think again!
+Nyah nyah, think again!
 @@ 907
-The mist is all gone~ you're really amazing!
+The mist is all gone, you're really amazing!
 @@ 908
 Club support
 @@ 909
@@ -326,7 +326,7 @@ Oops, wrong! Villain's turn.
 @@ 936
 ${fn}'s turn!
 @@ 937
-Heh heh, shall I solve it~?
+Heh heh, shall I solve it?
 @@ 938
 ${f.v.laugh.split('!')[0]}! The answer is ${q.ans}, nyah!
 @@ 939
