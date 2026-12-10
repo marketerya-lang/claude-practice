@@ -1806,7 +1806,8 @@ const sbDb=sb&&{doc(path){const i=path.indexOf('/'),col=path.slice(0,i),id=path.
     if(col==='saves'){if(!isKakao())throw new Error('카카오 로그인 필요');const d=await sbRow();d.p=d.p||{};d.p[id]={...o,nm:(acct&&acct.nm)||name||''};
       const r=await sb.from('saves').upsert({user_id:sbUser.id,data:d,updated_at:new Date().toISOString()});if(r.error)throw r.error;return}
     if(col==='feedback'){await sbAnon();for(const it of (o.items||[]).slice(-20)){const r=await sb.from('feedback').insert({body:String(typeof it==='string'?it:JSON.stringify(it)).slice(0,2000),meta:{t:Date.now(),name:(acct&&acct.nm)||''}});if(r.error)throw r.error}return}
-    /* stats 등 나머지는 아직 저장하지 않아요 */
+    if(col==='stats'){if(!STAT_OK)return;const u=await sbAnon();if(!u)return;
+      const r=await sb.from('stats').upsert({user_id:u.id,data:o,lang:document.documentElement.lang==='en'?'en':'ko',plat:window.HAPP?'app':'web',updated_at:new Date().toISOString()});if(r.error)throw r.error;return}
   }}}};
 /* 전국 랭킹: 기록은 자동 별명으로만 올라가요(아이 이름 X) */
 async function sbScore(r){if(!sb||!r)return;try{const u=await sbAnon();if(!u)return;
@@ -2007,6 +2008,13 @@ const pctPair=p=>p&&p[1]?Math.round(p[0]/p[1]*100):null;
 const dayKey=off=>{const d=new Date();d.setDate(d.getDate()-off);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const todayMin=()=>Math.floor(((lsOf().d[today()])||0)/60);
 
+/* 익명 방문 통계: 하루 한 번, 이름·기기 번호 없이 날짜·언어·앱/웹·'처음 온 날부터 며칠째'만 보내요 */
+const STAT_OK=!location.port||/[?&]stattest/.test(location.search);
+async function visitPing(){if(!sb||!STAT_OK)return;const d=today();if(store.get('vday','')===d)return;
+  let f=store.get('vfirst','');if(!f){f=d;store.set('vfirst',f)}
+  try{const r=await sb.from('visits').insert({day:d,age:Math.max(0,Math.min(9999,dayGap(f,d)||0)),lang:document.documentElement.lang==='en'?'en':'ko',plat:window.HAPP?'app':'web',cl:Math.min(S.clears||0,9999)});
+    if(!r.error)store.set('vday',d)}catch(e){}}
+setTimeout(visitPing,5000);
 /* 익명 학습 통계 → 개발자 개선용 (이름 없이) */
 let statT=0;
 function statLater(){clearTimeout(statT);statT=setTimeout(statPut,20000)}
@@ -2590,6 +2598,8 @@ function pcLimit(){const L=S.lim||0;
    <div class="plim">${['1','0'].map(v=>{const on=(rdOn()?'1':'0')===v;return `<button class="ghost" data-rdm="${v}" aria-pressed="${on}" style="${on?'border-color:var(--gold);background:#474a85':''}">${v==='1'?'켜기':'끄기'}</button>`}).join('')}</div></div>
    <div class="pcard"><h3>권장 사용법</h3><p>· 미취학 아이는 한 번에 15~20분, 하루 30분 안쪽이 좋아요.</p><p>· 게임이 끝나면 "오늘 어떤 악당을 물리쳤어?"처럼 이야기로 물어봐 주세요. 셈을 말로 다시 설명하며 기억이 오래가요.</p><p>· 일주일 출석을 마치면 부모님 비밀번호로 선물 코드를 꺼내 줄 수 있어요.</p></div></div>`}
 const PBEST=['이야기·그림','배틀·마법','구구단 그림 설명','호롱이 키우기·옷','목소리·소리','출석·스티커 보상'];
+const PC_REV='<div class="pcard"><h3>⭐ 별점 남기기</h3><p>별점과 리뷰는 다른 부모님이 호롱이를 찾는 데 큰 도움이 돼요.</p><button class="next" id="psrev">구글플레이에 별점 남기기</button></div>';
+const PC_VISIT='<p>· 방문 통계: 하루 한 번 날짜·언어·몇째 날 방문인지만 이름과 기기 번호 없이 보내요.</p>';
 function pcSurvey(){
   if((S.psv||'')===today())return `<div class="pcsec"><div class="pcard"><h3>설문 고마워요! 💛</h3><p>오늘 이미 보내 주셨어요. 보내 주신 의견은 다음 업데이트에 반영할게요.</p></div></div>`;
   return `<div class="pcsec"><div class="pcard"><h3>부모님 설문 (1분)</h3><p class="sub">이름·연락처는 받지 않아요.</p>
@@ -2728,6 +2738,11 @@ function showPC(tab){if(tab!=='gift'){pcGiftOk=false;pcGiftNew=null}pcTab=tab;
   $('pcc').querySelectorAll('[data-rdm]').forEach(b=>b.addEventListener('click',()=>{store.set('rdm',b.dataset.rdm);showPC('lim');toast(b.dataset.rdm==='1'?'읽어 주기 모드를 켰어요.':'읽어 주기 모드를 껐어요.')}));
   $('pcc').querySelectorAll('[data-hw]').forEach(b=>b.addEventListener('click',()=>{S.hwMin=+b.dataset.hw;save();showPC('lim');toast(S.hwMin?`놀이 ${S.hwMin}분 뒤 숙제 확인 창이 떠요.`:'숙제 확인 팝업을 껐어요.')}));
   $('pcc').querySelectorAll('[data-lim]').forEach(b=>b.addEventListener('click',()=>{S.lim=+b.dataset.lim;save();showPC('lim');toast(S.lim?`하루 ${S.lim}분으로 약속했어요.`:'시간 제한을 껐어요.')}));
+  /* 앱에서만: 설문 탭에 별점 남기기, 안내 탭에 방문 통계 설명 */
+  const sec=$('pcc').querySelector('.pcsec');
+  if(sec&&tab==='sv'&&window.HAPP){sec.insertAdjacentHTML('beforeend',PC_REV);
+    $('psrev').addEventListener('click',()=>{location.href='https://play.google.com/store/apps/details?id=io.github.marketerya_lang.horongi'})}
+  if(sec&&tab==='inf'){const c=sec.querySelector('.pcard:last-of-type');const ps=c&&c.previousElementSibling;if(ps)ps.insertAdjacentHTML('beforeend',PC_VISIT)}
   if(tab==='sv'&&$('psok')){
     const one=id=>{let v=null;$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');v=+b.dataset.v}));return()=>v};
     const sat=one('psat'),nps=one('psnps'),best=new Set();

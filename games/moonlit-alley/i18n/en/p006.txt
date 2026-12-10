@@ -428,3 +428,7 @@ New clothes
 Star
 @@ 981
 <table class="slodd"><tr><th>Picture</th><th>3 match</th><th>2 match</th></tr>${SLS.filter(k=>W[k]).map(k=>`<tr><td>${slIc(k,20)} ${nm[k]}</td><td>${p(SLP[3]*W[k]/T)}</td><td>${p(SLP[2]*W[k]/T)}</td></tr>`).join('')}<tr><td colspan="2">No match (2 star candies)</td><td>${p(SLP[0])}</td></tr></table>
+@@ 982
+<div class="pcard"><h3>⭐ Leave a rating</h3><p>Ratings and reviews help other parents find Horongi.</p><button class="next" id="psrev">Rate us on Google Play</button></div>
+@@ 983
+<p>· Visit stats: once a day, only the date, language and how many days since the first visit, with no name or device ID.</p>
