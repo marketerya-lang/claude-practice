@@ -77,6 +77,9 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
 .card.no{animation:shake .4s;opacity:.45}
 .card.yes{background:linear-gradient(160deg,#fff1a8,#ffc94d);box-shadow:0 6px 0 #d48d1f,0 0 28px #ffd166;transform:translateY(-6px) scale(1.04)}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+/* 틀리면 잠깐 멈췄다가 카드를 새로 섞기 (막 눌러서 남은 카드 고르기 막기) */
+.cards.wait .card{opacity:.35;pointer-events:none;filter:grayscale(.6);transition:opacity .2s}
+.card.deal{animation:deal .35s ease-out}@keyframes deal{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
 .hg{display:inline-block;animation:hg 1s ease-in-out infinite}@keyframes hg{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
 .next .cd{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:6px;border-radius:50%;background:#fff3;font-size:18px;vertical-align:middle}
 .mexp{position:fixed;inset:0;z-index:60;background:#0b0820cc;display:grid;place-items:center;padding:12px;overflow:auto}
@@ -1035,6 +1038,10 @@ function makeQ(op){
   else{const ans=rnd(lo,L-1),room=L-ans;b=rnd(Math.min(2,room),room);a=ans+b;}
   return withOpts(a,b,op);
 }
+// 남은 카드(사탕으로 지운 카드 빼고)에 정답+새 오답을 다시 나눠 주기
+function deal(cs,q){const live=[...cs.querySelectorAll('.card')].filter(c=>!c.classList.contains('gone'));
+  const vs=withOpts(q.a,q.b,q.op).opts.filter(v=>v!==q.ans).slice(0,live.length-1);vs.push(q.ans);vs.sort(()=>Math.random()-.5);
+  live.forEach((c,i)=>{c.classList.remove('no','deal');c.dataset.v=vs[i];c.textContent=vs[i];c.setAttribute('aria-label',(c.getAttribute('aria-label')||'').replace(/\d+$/,vs[i]));void c.offsetWidth;c.classList.add('deal')})}
 function withOpts(a,b,op){
   const ans=op==='+'?a+b:a-b;const set=new Set([ans]);
   const near=[ans+1,ans-1,ans+2,ans-2,op==='+'?a-b:a+b,ans+10,ans-10,ans+3].filter(v=>v>=0&&v!==ans);
@@ -1138,7 +1145,7 @@ function selectStep(){
   $('fsgo').addEventListener('click',()=>{goFull().finally(()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true})))});
   $('sf2').addEventListener('submit',e=>{e.preventDefault();if($('sf2').dataset.busy)return;$('sf2').dataset.busy=1;tone([523,659,784]);
     document.body.classList.remove('pre');$('front').innerHTML='';
-    si=0;qi=0;jFirst=0;wrong=[];spotAt=-1;runStart();
+    si=0;qi=0;jFirst=0;wrong=[];spotAt=-1;spRun=0;runStart();
     const go=()=>{const ci=checkIn();if(ci)showAtt(ci,()=>enter());else enter()};S.ppw?go():parentSetup(go)});
 }
 function backToSelect(){tmStop();si=-1;prog();applySet();$('scene').src=SC[0].img;startLine();document.body.classList.add('pre');$('panel').innerHTML='';selectStep();window.scrollTo(0,0)}
@@ -1146,10 +1153,10 @@ function backToSelect(){tmStop();si=-1;prog();applySet();$('scene').src=SC[0].im
 /* ---------- 게임 모드: 기본 / 타임어택 15초 / 초스피드 7초 ---------- */
 var MODES=[{n:'Classic',t:0,ic:'🌙',d:'Nice and slow'},{n:'Time attack',t:15,ic:'⏱️',d:'15 seconds per question'},{n:'Super-speed time attack',t:7,ic:'⚡',d:'7 seconds per question'}];
 function gmode(){return Math.min(2,Math.max(0,+store.get('gmode','0')||0))}
-function gmPick(){const m=gmode();return `<p class="gml">Game mode</p><div class="gmodes" role="radiogroup" aria-label="Game mode">${MODES.map((x,i)=>`<button type="button" class="gm${m===i?' on':''}" data-gm="${i}" aria-pressed="${m===i}"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type="button" class="rqt${rqOn()?' on':''}" id="rqt" aria-pressed="${rqOn()}"><span>📖</span><b>Read and solve</b><small>Questions in words only, pick the answer from number cards</small></button><p class="gmtip" id="gmtip">${m?'Every 3 alley friends you help, you get a 🔍 spot-the-difference bonus!':''}</p>${wbList().length?`<button type="button" class="ghost wbgo" id="wbgo">📒 ${wbList().length} questions to review</button><br>`:''}`}
+function gmPick(){const m=gmode();return `<p class="gml">Game mode</p><div class="gmodes" role="radiogroup" aria-label="Game mode">${MODES.map((x,i)=>`<button type="button" class="gm${m===i?' on':''}" data-gm="${i}" aria-pressed="${m===i}"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type="button" class="rqt${rqOn()?' on':''}" id="rqt" aria-pressed="${rqOn()}"><span>📖</span><b>Read and solve</b><small>Questions in words only, pick the answer from number cards</small></button><p class="gmtip" id="gmtip">Get 6 right in a row without a mistake for a 🔍 spot-the-difference bonus!</p>${wbList().length?`<button type="button" class="ghost wbgo" id="wbgo">📒 ${wbList().length} questions to review</button><br>`:''}`}
 function gmBind(){document.querySelectorAll('[data-gm]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.gm;store.set('gmode',String(i));
   document.querySelectorAll('[data-gm]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-  $('gmtip').textContent=i?'Every 3 alley friends you help, you get a 🔍 spot-the-difference bonus!':'';tone([523+i*130],.07);speak(`${MODES[i].n}! ${MODES[i].d}`,null)}));
+  tone([523+i*130],.07);speak(`${MODES[i].n}! ${MODES[i].d}`,null)}));
   const w=$('wbgo');if(w)w.onclick=wbOpen;
   const r=$('rqt');if(r)r.onclick=()=>{const on=!rqOn();store.set('rdq',on?'1':'0');r.classList.toggle('on',on);r.setAttribute('aria-pressed',on);tone([on?784:523],.07);speak(on?'Read and solve! Read the words, no numbers shown, and pick the answer.':'Read and solve is off.',null)}}
 /* 📖 글 읽고 풀기: 아라비아 숫자를 숨기고 글(한글 수)로만 문제와 보기를 보여 줘요 */
@@ -1166,7 +1173,7 @@ function tmStart(){tmStop();const M=MODES[gmode()];if(!M.t||!$('tmr'))return;con
 function timeUp(){
   if(busy||!cur)return;busy=true;
   const c=[...$('panel').querySelectorAll('.card')].find(x=>+x.dataset.v===cur.ans);if(c)c.classList.add('yes');$('blank').textContent=cur.ans;
-  lsQ(cur.op,false);runMiss();wbAdd(cur,si);wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
+  lsQ(cur.op,false);runMiss();spRun=0;wbAdd(cur,si);wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
   const m=`Time's up! The answer is ${cur.ans}. I'll put this one in your review book.`;$('msg').textContent='⏰ '+m;speak(m,null);tone([392,330,262],.12);
   qi++;prog();setTimeout(qFlow,2800);
 }
@@ -1207,7 +1214,7 @@ function wbRun(L,k,fixed){
     else{tries++;c.classList.add('no');tone([330,262],.12);const m=tries>=2?'Shall we count the pictures one by one with your finger?':'So close! Want to pick again?';$('rvm').textContent=m;speak(m,[tries>=2?'count':'retry']);if(tries>=2)$('rvits').classList.add('hint')}}));
 }
 /* ---------- 보너스 코너: 다른 그림 찾기 (골목 장면 그림으로 만들어요) ---------- */
-var spotAt=-1;
+var spotAt=-1,spRun=0;
 function spotMake(img,N){
   const W=640,H=Math.round(W*img.naturalHeight/img.naturalWidth),A=document.createElement('canvas');A.width=W;A.height=H;const ax=A.getContext('2d',{willReadFrequently:true});ax.drawImage(img,0,0,W,H);
   const src=ax.getImageData(0,0,W,H).data,B=document.createElement('canvas');B.width=W;B.height=H;const bx=B.getContext('2d',{willReadFrequently:true});const bd=ax.getImageData(0,0,W,H),D=bd.data;
@@ -1589,28 +1596,30 @@ function offerVerify(q,flow){
 }
 const CHEER=['That\'s right!','Correct, amazing!','Wow, you\'re a math whiz!','Ding-dong!'];
 function pick(c){
-  if(busy||c.classList.contains('no'))return;
+  if(busy||c.classList.contains('no')||cur.lock)return;
   const v=+c.dataset.v;
   if(v===cur.ans){
     tmStop();runHit(tries===0);busy=true;c.classList.add('yes');if(cur.op==='+')S.add++;else S.sub++;lsQ(cur.op,tries===0);if(tries===0)jFirst++;save();$('blank').textContent=v;if(cur.rq){$('eqline').classList.add('show');if(cur.vis)$('its').innerHTML=cur.vis}burst(c);tone([659,784,1047]);
     const ci=rnd(0,CHEER.length-1),m=CHEER[ci];$('msg').textContent=m;
     qi++;prog();
     if(tries>0)wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
-    const flow=qFlow;
+    spRun=tries===0?spRun+1:0;
+    const flow=spRun>=6?()=>{spRun=0;spotGame(si,qFlow)}:qFlow;
     if(qi<2||wrong.length>=3)speak(m,[`cheer${ci}`]);
     const q0=cur;setTimeout(()=>offerVerify(q0,flow),900);
   }else{
-    tries++;c.classList.add('no');tone([330,262],.12);
+    tries++;spRun=0;c.classList.add('no');tone([330,262],.12);
     const rqh=cur.rq&&tries>=2;if(rqh&&cur.vis&&!$('its').innerHTML)$('its').innerHTML=cur.vis;
     const m=rqh?(cur.vis?'Read it again slowly! I\'ll show you the pictures too.':'Shall we read it again slowly?'):tries>=2?'Shall we count the pictures one by one with your finger?':'So close! Want to pick again?';
     $('msg').textContent=m;speak(m,rqh?null:[tries>=2?'count':'retry']);
     if(tries>=2)$('its').classList.add('hint');
+    const cs=$('panel').querySelector('.cards'),q=cur;q.lock=true;cs.classList.add('wait');
+    setTimeout(()=>{if(cur!==q||!cs.isConnected||busy)return;q.lock=false;cs.classList.remove('wait');deal(cs,q)},1600);
   }
 }
 
 let misAt=-1,misDone=true;
 function go(){tmStop();if(overLimit()){restScreen(go);return}
-  if(gmode()&&(si===2||si===5)&&spotAt!==si&&si<SC.length-1){spotAt=si;spotGame(si,go);return}
   si++;qi=0;if(si===1){misAt=rnd(3,4);misDone=false}
   if(si===misAt&&!misDone){misDone=true;mission(()=>enter());return}
   if(si<SC.length)enter();else treasure()}
@@ -2650,7 +2659,7 @@ function ending(){
       else{$('hwrap').innerHTML=heroCard(grow());$('evo').textContent='Horongi is growing!'}
     },1300);
     if(S.stk>=GOAL)setTimeout(()=>speak('You collected all ten stickers! You can pick out a small gift!',['sticker10'],true),600);
-    const startLv=v=>{$('lvl').value=v;store.set('lvl',v);si=0;qi=0;jFirst=0;wrong=[];spotAt=-1;runStart();enter()};
+    const startLv=v=>{$('lvl').value=v;store.set('lvl',v);si=0;qi=0;jFirst=0;wrong=[];spotAt=-1;spRun=0;runStart();enter()};
     $('lvup').addEventListener('click',()=>{if(lv<6&&lvOpen()<nl){const f=$('fb');f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('need');void f.offsetWidth;f.classList.add('need');speak('Tell us how this journey went and the next level will open!',null);return}startLv(nl)});
     $('same').addEventListener('click',()=>startLv(lv));$('tosel').addEventListener('click',backToSelect);
     $('drwopen').addEventListener('click',()=>drawReward(true));

@@ -1740,7 +1740,7 @@
 "line": 1135
 },
 {
-"ko": "`<p class=\"gml\">게임 모드</p><div class=\"gmodes\" role=\"radiogroup\" aria-label=\"게임 모드\">${MODES.map((x,i)=>`<button type=\"button\" class=\"gm${m===i?' on':''}\" data-gm=\"${i}\" aria-pressed=\"${m===i}\"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type=\"button\" class=\"rqt${rqOn()?' on':''}\" id=\"rqt\" aria-pressed=\"${rqOn()}\"><span>📖</span><b>글 읽고 풀기</b><small>문제는 글로만, 답은 숫자 카드에서 골라요</small></button><p class=\"gmtip\" id=\"gmtip\">${m?'골목 친구 3명의 문제를 풀 때마다 🔍 다른 그림 찾기 보너스가 나와요!':''}</p>${wbList().length?`<button type=\"button\" class=\"ghost wbgo\" id=\"wbgo\">📒 복습할 문제 ${wbList().length}개</button><br>`:''}`",
+"ko": "`<p class=\"gml\">게임 모드</p><div class=\"gmodes\" role=\"radiogroup\" aria-label=\"게임 모드\">${MODES.map((x,i)=>`<button type=\"button\" class=\"gm${m===i?' on':''}\" data-gm=\"${i}\" aria-pressed=\"${m===i}\"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type=\"button\" class=\"rqt${rqOn()?' on':''}\" id=\"rqt\" aria-pressed=\"${rqOn()}\"><span>📖</span><b>글 읽고 풀기</b><small>문제는 글로만, 답은 숫자 카드에서 골라요</small></button><p class=\"gmtip\" id=\"gmtip\">문제를 한 번도 틀리지 않고 6번 연속 맞히면 🔍 다른 그림 찾기 보너스가 나와요!</p>${wbList().length?`<button type=\"button\" class=\"ghost wbgo\" id=\"wbgo\">📒 복습할 문제 ${wbList().length}개</button><br>`:''}`",
 "kind": "js",
 "n": 1,
 "line": 1137

@@ -233,7 +233,7 @@ Super-speed time attack
 @@ 289
 7 seconds per question
 @@ 290
-<p class="gml">Game mode</p><div class="gmodes" role="radiogroup" aria-label="Game mode">${MODES.map((x,i)=>`<button type="button" class="gm${m===i?' on':''}" data-gm="${i}" aria-pressed="${m===i}"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type="button" class="rqt${rqOn()?' on':''}" id="rqt" aria-pressed="${rqOn()}"><span>📖</span><b>Read and solve</b><small>Questions in words only, pick the answer from number cards</small></button><p class="gmtip" id="gmtip">${m?'Every 3 alley friends you help, you get a 🔍 spot-the-difference bonus!':''}</p>${wbList().length?`<button type="button" class="ghost wbgo" id="wbgo">📒 ${wbList().length} questions to review</button><br>`:''}
+<p class="gml">Game mode</p><div class="gmodes" role="radiogroup" aria-label="Game mode">${MODES.map((x,i)=>`<button type="button" class="gm${m===i?' on':''}" data-gm="${i}" aria-pressed="${m===i}"><span>${x.ic}</span><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div><button type="button" class="rqt${rqOn()?' on':''}" id="rqt" aria-pressed="${rqOn()}"><span>📖</span><b>Read and solve</b><small>Questions in words only, pick the answer from number cards</small></button><p class="gmtip" id="gmtip">Get 6 right in a row without a mistake for a 🔍 spot-the-difference bonus!</p>${wbList().length?`<button type="button" class="ghost wbgo" id="wbgo">📒 ${wbList().length} questions to review</button><br>`:''}
 @@ 291
 Every 3 alley friends you help, you get a 🔍 spot-the-difference bonus!
 @@ 292
