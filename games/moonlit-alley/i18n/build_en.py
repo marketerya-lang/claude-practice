@@ -55,6 +55,7 @@ P = [
      f'<base href="../">\n<link rel="canonical" href="{BASE}en/">\n'
      f'<link rel="alternate" hreflang="ko" href="{BASE}">\n<link rel="alternate" hreflang="en" href="{BASE}en/">\n'
      f'<link rel="alternate" hreflang="x-default" href="{BASE}en/">'),
+    ('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="en/manifest.webmanifest">'),
     (f'<meta property="og:url" content="{BASE}">', f'<meta property="og:url" content="{BASE}en/">'),
     ('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">'),
     ("u.lang='ko-KR';u.rate=.92;u.pitch=1.15", "u.lang='en-US';u.rate=.95;u.pitch=1.1"),

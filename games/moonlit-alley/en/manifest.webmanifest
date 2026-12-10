@@ -1,0 +1,19 @@
+{
+  "id": "/horongi/en/",
+  "name": "Horongi Math Adventure",
+  "short_name": "Horongi",
+  "description": "Picture-book addition, subtraction and times-tables with animal friends. Ages 5–9, free, no ads.",
+  "lang": "en",
+  "start_url": "./?src=app",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14163a",
+  "theme_color": "#14163a",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {"src": "../icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
