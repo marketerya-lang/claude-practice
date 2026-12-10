@@ -397,3 +397,34 @@ Spot the difference
 ⚡ Get through this alley and a surprise mission begins!
 @@ 968
 Surprise mission
+@@ 969
+10-minute ticket
+@@ 970
+🎰 Lucky slot machine!
+@@ 971
+You fixed 20 questions you once missed!
+@@ 972
+You went up 2 whole levels!
+@@ 973
+<h2>${T}</h2><p class="sub">${W}<br>Pull the lever and match 3 pictures!</p>
+   <div class="slm"><div class="slw">${[0,1,2].map(i=>`<div class="slr"><div class="sls" id="sls${i}"><div class="slc">${slIc(SLS[i])}</div></div></div>`).join('')}</div><div class="sll" aria-hidden="true"></div></div>
+   <div class="slpay">${['peach','fruitF','ticket','wear'].map(k=>`<span>${slIc(k,22)}${slIc(k,22)}${slIc(k,22)}</span>`).join('')}</div>
+   <button class="next" id="slgo">🎰 Spin!</button><div id="slres" aria-live="polite"></div><button class="ghost slob" id="slob">See the odds</button><div id="slodd" hidden></div>
+@@ 974
+${W} Shall we spin the lucky slot machine?
+@@ 975
+Jackpot! 3 matching pictures!
+@@ 976
+2 matching pictures! Here's a gift!
+@@ 977
+So close! Here's a little gift anyway!
+@@ 978
+<p class="evo">${m}</p><div class="sldrop">${g.out.map(([k,nm,c])=>`<div class="drop"><div class="dicon">${slIc(k,56)}</div><b>${esc(nm)}</b><small>×${c}</small></div>`).join('')}</div>
+       ${g.out.some(x=>x[0]==='ticket')?'<p class="sub">🎟️ When play time for today runs out, use a ticket to play 10 more minutes.</p>':''}${g.out.some(x=>x[0]==='wear')?'<p class="sub">🎀 Put on new clothes in the wardrobe under [My card].</p>':''}
+       <button class="next" id="slok">Collect!</button>
+@@ 979
+New clothes
+@@ 980
+Star
+@@ 981
+<table class="slodd"><tr><th>Picture</th><th>3 match</th><th>2 match</th></tr>${SLS.filter(k=>W[k]).map(k=>`<tr><td>${slIc(k,20)} ${nm[k]}</td><td>${p(SLP[3]*W[k]/T)}</td><td>${p(SLP[2]*W[k]/T)}</td></tr>`).join('')}<tr><td colspan="2">No match (2 star candies)</td><td>${p(SLP[0])}</td></tr></table>

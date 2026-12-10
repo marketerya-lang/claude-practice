@@ -7,7 +7,7 @@ Homework checked! Keep playing 🎉
 @@ 663
 <div class="rest"><div class="moon">🌙</div><h2>That's all the play time for today!</h2>
    <p class="sub">You played all ${S.lim} minutes you agreed on with your parents.<br>Horongi is turning off the lantern to rest too. See you tomorrow!</p>
-   <button class="ghost" id="rsmore">Parents: 10 more minutes</button></div>
+   ${S.tix>0?`<button class="next" id="rstix">🎟️ Use a 10-minute ticket (${S.tix} left)</button><br>`:''}<button class="ghost" id="rsmore">Parents: 10 more minutes</button></div>
 @@ 664
 That's all the play time for today! See you tomorrow.
 @@ 665

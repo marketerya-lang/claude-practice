@@ -3978,7 +3978,7 @@
 "line": 2393
 },
 {
-"ko": "`<div class=\"rest\"><div class=\"moon\">🌙</div><h2>오늘 놀이 시간은 여기까지!</h2>\n   <p class=\"sub\">부모님과 약속한 ${S.lim}분을 다 놀았어요.<br>호롱이도 등불을 끄고 쉬러 가요. 내일 또 만나요!</p>\n   <button class=\"ghost\" id=\"rsmore\">부모님: 10분 더 하기</button></div>`",
+"ko": "`<div class=\"rest\"><div class=\"moon\">🌙</div><h2>오늘 놀이 시간은 여기까지!</h2>\n   <p class=\"sub\">부모님과 약속한 ${S.lim}분을 다 놀았어요.<br>호롱이도 등불을 끄고 쉬러 가요. 내일 또 만나요!</p>\n   ${S.tix>0?`<button class=\"next\" id=\"rstix\">🎟️ 10분 이용권 쓰기 (${S.tix}장)</button><br>`:''}<button class=\"ghost\" id=\"rsmore\">부모님: 10분 더 하기</button></div>`",
 "kind": "js",
 "n": 1,
 "line": 2400
@@ -5809,6 +5809,84 @@
 },
 {
 "ko": "'돌발 미션'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'10분 이용권'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🎰 행운의 슬롯머신!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'틀렸던 문제 20개를 다시 맞혔어요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'난이도가 2단계나 올랐어요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>${T}</h2><p class=\"sub\">${W}<br>손잡이를 당겨 그림 3개를 맞춰 봐요!</p>\n   <div class=\"slm\"><div class=\"slw\">${[0,1,2].map(i=>`<div class=\"slr\"><div class=\"sls\" id=\"sls${i}\"><div class=\"slc\">${slIc(SLS[i])}</div></div></div>`).join('')}</div><div class=\"sll\" aria-hidden=\"true\"></div></div>\n   <div class=\"slpay\">${['peach','fruitF','ticket','wear'].map(k=>`<span>${slIc(k,22)}${slIc(k,22)}${slIc(k,22)}</span>`).join('')}</div>\n   <button class=\"next\" id=\"slgo\">🎰 돌리기!</button><div id=\"slres\" aria-live=\"polite\"></div><button class=\"ghost slob\" id=\"slob\">확률 보기</button><div id=\"slodd\" hidden></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${W} 행운의 슬롯머신을 돌려 볼까?`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'잭팟! 똑같은 그림 3개!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'같은 그림 2개! 선물이에요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'아쉽지만 위로 선물을 줄게요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"evo\">${m}</p><div class=\"sldrop\">${g.out.map(([k,nm,c])=>`<div class=\"drop\"><div class=\"dicon\">${slIc(k,56)}</div><b>${esc(nm)}</b><small>×${c}</small></div>`).join('')}</div>\n       ${g.out.some(x=>x[0]==='ticket')?'<p class=\"sub\">🎟️ 이용권은 오늘 놀이 시간이 다 됐을 때 써서 10분 더 놀 수 있어요.</p>':''}${g.out.some(x=>x[0]==='wear')?'<p class=\"sub\">🎀 새 옷은 [내 카드] 옷장에서 입을 수 있어요.</p>':''}\n       <button class=\"next\" id=\"slok\">받기!</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'새 옷'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'별'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<table class=\"slodd\"><tr><th>그림</th><th>3개</th><th>2개</th></tr>${SLS.filter(k=>W[k]).map(k=>`<tr><td>${slIc(k,20)} ${nm[k]}</td><td>${p(SLP[3]*W[k]/T)}</td><td>${p(SLP[2]*W[k]/T)}</td></tr>`).join('')}<tr><td colspan=\"2\">하나도 안 맞음 (별사탕 2)</td><td>${p(SLP[0])}</td></tr></table>`",
 "kind": "js",
 "n": 1,
 "line": 0
