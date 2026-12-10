@@ -1246,13 +1246,17 @@ function spMiss(){const had=spRun>0;spRun=0;spG(had?'broke':'')}
 /* ---------- 보상 목록 · 지급 · 기록 ----------
    모든 보상은 grant()로만 줘요. src: 'slot'(슬롯), 'buy'(나중 결제), 'gift'(선물) … 기록은 S.led(최근 300개).
    sale:1 = 나중에 부모님 결제로 팔 수 있는 상품 후보. 슬롯 돌리기(확률형)는 팔지 않아요. */
-const RWD={konpeito:{k:'food',sale:0},honey:{k:'food',sale:0},fruitF:{k:'food',sale:1},peach:{k:'food',sale:1},ticket:{k:'tix',sale:1},wear:{k:'wear',sale:1}};
+const RWD={konpeito:{k:'food',sale:0},honey:{k:'food',sale:0},fruitF:{k:'food',sale:1},peach:{k:'food',sale:1},ticket:{k:'tix',sale:1},wear:{k:'wear',sale:1},
+ gbox:{k:'gbox',sale:1},bonus:{k:'bonus',sale:0},gift:{k:'gift',sale:0},card:{k:'card',sale:0}};
+// IT(호롱이 아이템: 사탕·방패·열매…)도 grant로 줘요 (k:'item', 아직 판매 안 함)
 function ledger(id,n,src,key){S.led=[...(S.led||[]),{d:today(),t:Date.now(),id,...(key?{key}:{}),n,src}].slice(-300)}
 // 주고 나서 보여 줄 [아이콘 키, 이름, 개수]를 돌려줘요 (save는 부르는 쪽에서)
-function grant(id,n,src,key){const R=RWD[id];if(!R||!(n>0))return null;let nm='';
+function grant(id,n,src,key){const R=RWD[id]||(IT[id]?{k:'item'}:null);if(!R||!(n>0))return null;let nm='';
   if(R.k==='food'){S.food={...(S.food||{})};S.food[id]=(S.food[id]||0)+n;nm=FOOD[id].n}
   else if(R.k==='tix'){S.tix=(S.tix||0)+n;nm='10분 이용권'}
   else if(R.k==='wear'){if(!WEAR[key])return null;S.wear={own:[],on:{},...(S.wear||{})};if(!S.wear.own.includes(key))S.wear.own=[...S.wear.own,key];nm=WEAR[key].n}
+  else if(R.k==='item'){S.items=S.items||{};S.items[id]=(S.items[id]||0)+n;nm=IT[id].n}
+  else if(R.k==='gbox')S.gbox=(S.gbox||0)+n;else if(R.k==='bonus')S.bonus=(S.bonus||0)+n;else if(R.k==='gift')S.gift=(S.gift||0)+n;else if(R.k==='card')S.gcard=1;
   ledger(id,n,src,key);return [id,nm,n]}
 // 결제 연결 자리 (지금은 꺼져 있음). 켤 때: PAY.on=true, PAY.buy(id,n)가 결제 성공이면 true를 돌려주게.
 // 결제는 반드시 gate()(부모님 확인) 뒤에만, 받은 건 grant(id,n,'buy')로.
@@ -1495,7 +1499,7 @@ function rkPop(R){
 }
 function rkBeat(r){
   S.beat=S.beat||[];const nw=frAll().filter(f=>f.lv===r.lv&&f.m===r.m&&r.sc>f.sc&&!S.beat.includes(f.id+':'+f.sc));
-  if(!nw.length)return null;nw.forEach(f=>S.beat.push(f.id+':'+f.sc));S.beat=S.beat.slice(-200);const c=Math.min(3,nw.length);S.items=S.items||{};S.items.candy=(S.items.candy||0)+c;S.beatN=(S.beatN||0)+nw.length;save();
+  if(!nw.length)return null;nw.forEach(f=>S.beat.push(f.id+':'+f.sc));S.beat=S.beat.slice(-200);const c=Math.min(3,nw.length);grant('candy',c,'beat');S.beatN=(S.beatN||0)+nw.length;save();
   return {names:nw.map(f=>f.n),c};
 }
 function rkResult(R){
@@ -1559,7 +1563,7 @@ function shDot(){const n=$('shn');if(n)n.textContent=''}
 function goldOpen(){
   if(!(S.gbox>0))return;const ch=$('gchest');ch.classList.add('opening');tone([392,523,659,784],.08);ch.disabled=true;
   setTimeout(()=>{
-    S.gbox--;const g1=rollGold();let g2=rollGold(),tr=0;while(g2===g1&&tr++<20)g2=rollGold();const got=[g1,g2];got.forEach(k=>{S.items[k]=(S.items[k]||0)+1});save();
+    S.gbox--;ledger('gbox',-1,'use');const g1=rollGold();let g2=rollGold(),tr=0;while(g2===g1&&tr++<20)g2=rollGold();const got=[g1,g2];got.forEach(k=>grant(k,1,'gbox'));save();
     ch.classList.remove('opening');ch.classList.add('opened');
     $('gdrop').innerHTML=`<p class="evo">황금상자에서 고급 아이템 2개가 나왔어요!</p><div class="gdrops">${got.map(k=>{const I=IT[k];return `<div class="drop" style="--rc:${RC[I.r]}"><div class="dicon">${ii(k,64)}</div><span class="rar">${I.r}</span><b>${I.n}</b><small>아이템 함에 ${S.items[k]}개</small></div>`}).join('')}</div>${S.gbox>0?'<button class="next" id="gmore">황금상자 또 열기</button>':''}`;
     burst($('gdrop'));tone([523,659,784,1047,1319,1568],.08);speak(`황금상자에서 ${IT[got[0]].n}이랑 ${IT[got[1]].n}이 나왔어!`,null);
@@ -1573,8 +1577,8 @@ function refGrant(){
   const n=(S.thx||[]).length,got=[];S.refGot=S.refGot||[];S.items=S.items||{};
   const own=k=>{S.wear={own:[],on:{},...(S.wear||{})};if(!S.wear.own.includes(k))S.wear.own=[...S.wear.own,k]};
   REFL.forEach(([t,k,ic,nm])=>{if(n<t||S.refGot.includes(t))return;S.refGot.push(t);got.push(ic+' '+nm);
-    if(k==='jhat')own('jhat');else if(k==='fruit2')S.items.fruit=(S.items.fruit||0)+2;else if(k==='card')S.gcard=1;else if(k==='gbox')S.gbox=(S.gbox||0)+1;else if(k==='wings'){own('wings');S.gbox=(S.gbox||0)+1}});
-  for(let t=14;t<=n;t+=7)if(!S.refGot.includes(t)){S.refGot.push(t);S.gbox=(S.gbox||0)+1;got.push('🎁 황금상자')}
+    if(k==='jhat')grant('wear',1,'ref','jhat')||own('jhat');else if(k==='fruit2')grant('fruit',2,'ref');else if(k==='card')grant('card',1,'ref');else if(k==='gbox')grant('gbox',1,'ref');else if(k==='wings'){grant('wear',1,'ref','wings')||own('wings');grant('gbox',1,'ref')}});
+  for(let t=14;t<=n;t+=7)if(!S.refGot.includes(t)){S.refGot.push(t);grant('gbox',1,'ref');got.push('🎁 황금상자')}
   return got;
 }
 function refLadder(){const n=(S.thx||[]).length,nx=REFL.find(([t])=>n<t);
@@ -1589,7 +1593,7 @@ function invIn(h){
   const v=m[1].toUpperCase(),me=myPid();
   if(v===me){toast('내 초대 링크예요. 친구가 누르면 환영 선물을 받아요!');return}
   if(S.invBy){toast(S.invBy===v?'이 친구의 환영 선물은 이미 받았어요!':'환영 선물은 한 번만 받을 수 있어요.');return}
-  S.invBy=v;S.items=S.items||{};S.items.candy=(S.items.candy||0)+2;S.items.leaf=(S.items.leaf||0)+1;save();tone([523,659,784,1047],.09);
+  S.invBy=v;grant('candy',2,'invite');grant('leaf',1,'invite');save();tone([523,659,784,1047],.09);
   openShare('🎉 환영해요! 친구 초대 선물로 힌트 사탕 2개와 나뭇잎 방패 1개를 받았어요. 여행을 끝까지 마치면 친구에게 고마워를 보낼 수 있어요!','got');burst($('shc'));
   speak('환영해! 친구가 초대해 줘서 선물을 받았어!',null,true);
 }
@@ -1641,7 +1645,7 @@ function openShare(msg,tab){
     const v=normCode($('invin').value);
     if(!/^[A-Z2-9]{6}$/.test(v)){$('shmsg').textContent='초대 코드는 6글자예요.';return}
     if(v===me){$('shmsg').textContent='내 초대 코드는 넣을 수 없어요.';return}
-    S.invBy=v;S.items.candy=(S.items.candy||0)+2;S.items.leaf=(S.items.leaf||0)+1;save();tone([523,659,784,1047],.09);
+    S.invBy=v;grant('candy',2,'invite');grant('leaf',1,'invite');save();tone([523,659,784,1047],.09);
     openShare('환영해요! 힌트 사탕 2개와 나뭇잎 방패 1개를 받았어요.','got');burst($('shc'));
   };
   kakaoBind($('thxsend'),thxLink(),thxText(),$('thxsendo'),()=>{S.thxSent=1;save()});
@@ -1691,7 +1695,7 @@ function offerVerify(q,flow){
       if(lk||k.classList.contains('no'))return;
       if(+k.dataset.v!==vq.ans){k.classList.add('no');tone([330,262],.1);$('vmsg').textContent=`힌트: 처음 문제에 ${q.op==='-'?`${q.a}이(가) 있었지?`:`${q.a}을(를) 더했었지?`}`;return}
       lk=true;k.classList.add('yes');burst(k);$('vblank').textContent=vq.ans;tone([784,988,1319],.08);
-      S.vfy=(S.vfy||0)+1;const drop=S.vfy%10===0;let it=null;if(drop){const kk=rollItem();S.items[kk]=(S.items[kk]||0)+1;it=kk}save();
+      S.vfy=(S.vfy||0)+1;const drop=S.vfy%10===0;let it=null;if(drop){const kk=rollItem();grant(kk,1,'verify');it=kk}save();
       $('vmsg').innerHTML=`검증 성공! ${q.a} ${q.op==='+'?'+':'−'} ${q.b} = ${c} 정답 확인! · 검증 <b>${S.vfy%10||10}/10</b>`;
       const nx=document.createElement('div');nx.style.cssText='display:grid;justify-items:center;width:100%';
       if(it){const I=IT[it];nx.innerHTML=`<p class="evo">검증 10번 달성! 호롱이 아이템을 얻었어!</p><div class="drop" style="--rc:${RC[I.r]}"><div class="dicon">${ii(it,72)}</div><span class="rar">${I.r}</span><b>${I.n}</b><p>${I.d}</p><small>아이템 함에 ${S.items[it]}개</small></div>`;speak(`${I.n}을(를) 얻었어!`,[`got_${it}`]);tone([523,659,784,1047,1319],.09)}
@@ -2689,7 +2693,7 @@ function pcPwCard(){const c=(S.codes||[]).filter(x=>WEAR[x.k]);
 /* ---------- 부모님 코너: 선물 코드 만들기 ---------- */
 let pcGiftOk=false,pcGiftNew=null;
 function makeGiftCode(k,useGift){const used=new Set((S.codes||[]).map(x=>x.c));let c;do{c='MOON-'+String(Math.floor(1000+Math.random()*9000))}while(used.has(c));
-  S.codes=[...(S.codes||[]),{c,k}];if(useGift)S.gift=Math.max(0,(S.gift||0)-1);save();return c}
+  S.codes=[...(S.codes||[]),{c,k}];if(useGift){S.gift=Math.max(0,(S.gift||0)-1);ledger('gift',-1,'use',k)}save();return c}
 function pcGift(){
   const own=(S.wear&&S.wear.own)||[],codes=(S.codes||[]).filter(x=>WEAR[x.k]),left=Object.keys(WEAR).filter(k=>!WEAR[k].share&&!own.includes(k)&&!codes.some(c=>c.k===k)),g=S.gift||0;
   const head=`<div class="pcard"><h3>출석 선물</h3><p>${g>0?`꺼낼 수 있는 출석 선물 <b>${g}개</b>`:`다음 출석 선물까지 <b>${giftLeft()}일</b> 남았어요`} <small>(7일 연속 출석마다 1개)</small></p></div>`;
@@ -2881,7 +2885,7 @@ function banner(card,t,st){const b=document.createElement('span');b.className='p
 function healFx(card,n=1){const d=document.createElement('span');d.className='heal';d.textContent=`+${n} HP`;card.appendChild(d);for(let i=0;i<10;i++){const r=card.getBoundingClientRect(),p=fx('spk',r.left+r.width*Math.random(),r.top+r.height*.7,`--dx:${(Math.random()-.5)*30}px;--dy:${-40-Math.random()*60}px;background:#8ef0a0`);setTimeout(()=>p.remove(),700)}setTimeout(()=>d.remove(),1200);tone([880,1175,1397],.07)}
 function shieldFx(card,kind){const d=document.createElement('span');d.className='shield'+(kind?' '+kind:'');d.innerHTML=ii('leaf',90);card.appendChild(d);setTimeout(()=>d.remove(),1200);tone([1046,1318,1568],.06)}
 function openChest(after){
-  const k=rollItem(),it=IT[k];S.items[k]=(S.items[k]||0)+1;save();
+  const k=rollItem(),it=IT[k];grant(k,1,'chest');save();
   const ch=$('chest');ch.classList.add('opening');tone([392,494,587],.09);
   setTimeout(()=>{
     ch.classList.add('opened');
@@ -2934,7 +2938,7 @@ function bindFeed(){
   document.querySelectorAll('[data-feed]').forEach(b=>b.addEventListener('click',()=>{
     const f=b.dataset.feed,fk=f.startsWith('f:')?f.slice(2):null;S.food=S.food||{};
     if(fk?!(S.food[fk]>0):!(S.items.fruit>0))return;
-    const before=heroAt(grow());if(fk){S.food[fk]--;S.bonus+=FOOD[fk].p}else{S.items.fruit--;S.bonus++}save();
+    const before=heroAt(grow());if(fk){S.food[fk]--;S.bonus+=FOOD[fk].p}else{S.items.fruit--;S.bonus++}ledger(fk||'fruit',-1,'feed');save();
     const after=heroAt(grow()),evo=before!==after,hc=$('hc');
     tone([523,659,784,1047],.08);hc.classList.add('flash');
     setTimeout(()=>{
@@ -2974,7 +2978,7 @@ function treasure(){
       $('twrap').innerHTML=heroCard(grow());
       burst($('tdrop').querySelector('.dicon'));tone(f.r==='전설'?[523,659,784,1047,1319,1568,2093]:f.r==='희귀'?[659,784,1047,1319]:[784,1047],.1);
       $('tfeed').addEventListener('click',()=>{
-        const b=heroAt(grow());S.bonus+=f.p;save();const a=heroAt(grow()),evo=a!==b;
+        const b=heroAt(grow());S.bonus+=f.p;ledger(k,1,'drop');ledger(k,-1,'feed');save();const a=heroAt(grow()),evo=a!==b;
         $('tfeed').parentNode.remove();$('hc').classList.add('flash');tone([523,659,784,1047],.08);
         setTimeout(()=>{
           $('twrap').innerHTML=heroCard(grow());burst($('hc'));
@@ -2985,7 +2989,7 @@ function treasure(){
         },450);
       });
       $('tlater').addEventListener('click',()=>{
-        S.food={...(S.food||{})};S.food[k]=(S.food[k]||0)+1;save();
+        grant(k,1,'drop');save();
         $('tfeed').parentNode.remove();tone([659,523],.07);
         const t=document.createElement('p');t.className='evo';t.textContent=`${jo(f.n,'을','를')} 아이템 함에 넣었어요. 내 카드에서 언제든 먹일 수 있어요.`;$('tdrop').after(t);
         $('thome').hidden=false;$('thome').focus();
@@ -3055,7 +3059,7 @@ function bindWardrobe(root){
       if(dg&&S.ppw&&await pHash(dg)===S.ppw){gm.innerHTML='❌ 그건 <b>부모님 비밀번호</b>예요. 여기에는 부모님이 선물을 고른 뒤 알려 주는 <b>선물 코드</b>를 넣어요.'+((S.gift||0)>0?' <button class="linkb" id="gpgo">지금 부모님 선물 고르러 가기</button>':` (출석 ${giftLeft()}일 더 하면 선물이 생겨요)`);const gp=root.querySelector('#gpgo');if(gp)gp.onclick=()=>{$('ov').hidden=true;showAtt(null,null);const pg=$('pgo');if(pg)pg.click()};return}
       gm.textContent=codes.length?'❌ 틀린 코드예요. 숫자를 다시 확인해 주세요.':(S.gift||0)>0?'아직 코드가 없어요. 부모님이 출석 등불에서 선물을 고르면 코드가 나와요.':`❌ 아직 선물 코드가 없어요. 출석 ${giftLeft()}일 더 하면 받을 수 있어요!`;return}
     const k=codes[i].k;S.codes=codes.filter((_,j)=>j!==i);S.wear={own:[],on:{},...(S.wear||{})};
-    if(!S.wear.own.includes(k))S.wear.own=[...S.wear.own,k];save();
+    if(!grant('wear',1,'gift',k)&&!S.wear.own.includes(k))S.wear.own=[...S.wear.own,k];save();
     tone([523,659,784,1047,1319,1568],.09);newWear=k;openCard();toast(`부모님 선물: ${WEAR[k].n}! 지금 입을지 골라 보세요.`)});
   const nw=root.querySelector('.newwear');if(nw){
     nw.querySelector('#wnow').addEventListener('click',()=>{const k=newWear;newWear=null;S.wear.on={...S.wear.on,[WEAR[k].slot]:k};save();
@@ -3090,7 +3094,7 @@ function parentGate(){
     box.innerHTML=`${unusedCodesHTML()}<p><b>부모님 선물 고르기</b> (남은 선물 ${S.gift}개)</p><div class="wardg">${left.map(k=>`<button class="wi" data-g="${k}">${WEAR[k].svg?`<svg viewBox="${WEAR[k].vb}" aria-hidden="true">${WEAR[k].svg}</svg>`:`<span class="wa-ic ${k}"></span>`}<b>${WEAR[k].n}</b></button>`).join('')||'<p>모든 옷을 이미 선물했어요!</p>'}</div>`;
     box.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{
       const k=b.dataset.g,c='MOON-'+String(Math.floor(1000+Math.random()*9000));
-      S.codes=[...(S.codes||[]),{c,k}];S.gift=Math.max(0,(S.gift||0)-1);save();
+      S.codes=[...(S.codes||[]),{c,k}];S.gift=Math.max(0,(S.gift||0)-1);ledger('gift',-1,'use',k);save();
       box.innerHTML=`<p>선물 코드가 만들어졌어요!</p><p class="gcode">${c}</p><p class="sub">아이에게 이 코드를 알려 주세요. 숫자 <b>${c.replace(/\D/g,'')}</b>만 넣어도 돼요. 아이가 <b>내 카드 → 호롱이 옷장</b>에 입력하면 <b>${jo(WEAR[k].n,'을','를')}</b> 받아요.</p>`;
     }));
   });
@@ -3105,7 +3109,7 @@ function checkIn(){
   if(a.last===t)return null;
   const gap=a.last?dayGap(a.last,t):99;a.streak=gap===1?a.streak+1:1;a.last=t;a.total++;
   const day=(a.streak-1)%7+1,r=ATTR[day-1],before=heroAt(grow());
-  if(r.k)S.items[r.k]=(S.items[r.k]||0)+1;if(r.g)S.bonus+=r.g;if(day===7)S.gift=(S.gift||0)+1;save();
+  if(r.k)grant(r.k,1,'att');if(r.g)grant('bonus',r.g,'att');if(day===7)grant('gift',1,'att');save();
   return {day,r,evo:heroAt(grow())!==before,broke:gap>1&&gap<99};
 }
 const dmDone=()=>S.daily&&S.daily.date===today();
@@ -3146,7 +3150,7 @@ function dailyMission(done){
     }));
   };
   const finish=()=>{
-    const before=heroAt(grow()),g=score===3?2:1;S.bonus+=g;S.daily={date:today(),score};save();
+    const before=heroAt(grow()),g=score===3?2:1;grant('bonus',g,'daily');S.daily={date:today(),score};save();
     const after=heroAt(grow()),evo=after!==before;
     $('mmc').innerHTML=`<p class="alert">오늘의 미션 완료!</p><p class="evo">${score===3?'3문제 모두 한 번에 정답! ':''}성장 점수 +${g}</p>
      <div style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="dmback">${si>=0&&si<SC.length?'여행 시작하기':'계속하기'}</button>`;
