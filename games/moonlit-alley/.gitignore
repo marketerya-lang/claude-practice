@@ -4,3 +4,5 @@ voice/
 promo/
 ads/
 __pycache__/
+voice_en/_tmp/
+voice_en/sample_en.mp3

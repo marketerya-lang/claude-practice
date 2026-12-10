@@ -90,6 +90,8 @@ P = [
     (re.compile(r"function kakaoBind\(el,link,txt,out,before\)\{.*?kakaoSend\(txt,out\)\}\}\n", re.S),
      "function kakaoBind(el,link,txt,out,before){if(!el)return;el.onclick=()=>{before&&before();kakaoSend(txt,out||el.parentNode)}}\n"),
     # 로그인: 카카오 → 구글, 누르기 전에 어른 확인
+    # 영어 문제 문장은 숫자로 시작하기도 해서 빈 조각(클립 없음)은 건너뛰기
+    ("`q${k}2`]}", "`q${k}2`].filter(x=>!/^q/.test(x)||!VO.clips||VO.clips[x])}"),
     ("provider:'kakao'", "provider:'google'"),
     ("b.onclick=()=>b.dataset.kk==='in'?kakaoLogin():kakaoLogout()",
      "b.onclick=()=>b.dataset.kk==='in'?gate(()=>{$('pc').hidden=true;kakaoLogin()},()=>{$('pc').hidden=true},'Grown-up check · Sign in'):kakaoLogout()"),

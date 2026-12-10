@@ -1018,7 +1018,7 @@ const NO=[],NT=[];
 const native=n=>String(n);
 const qP=(i,op)=>isJ()&&JQT[i+op]?JQT[i+op]:QT[i+op],qU=i=>isJ()?JUNIT[i]:UNIT[i];
 function qText(i,op,a,b){return qP(i,op)(a,b)}
-function qIds(i,op,a,b){const k=(isJ()&&JQT[i+op]?'j':'')+i+op,u=qU(i);return [`q${k}0`,`n${u}${a}`,`q${k}1`,`n${u}${b}`,`q${k}2`]}
+function qIds(i,op,a,b){const k=(isJ()&&JQT[i+op]?'j':'')+i+op,u=qU(i);return [`q${k}0`,`n${u}${a}`,`q${k}1`,`n${u}${b}`,`q${k}2`].filter(x=>!/^q/.test(x)||!VO.clips||VO.clips[x])}
 
 /* ---------- 상태 ---------- */
 let name='',si=-1,qi=0,cur=null,tries=0,sound=store.get('snd','1')==='1',busy=false;
