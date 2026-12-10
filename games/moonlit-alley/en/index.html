@@ -77,6 +77,21 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
 .card.no{animation:shake .4s;opacity:.45}
 .card.yes{background:linear-gradient(160deg,#fff1a8,#ffc94d);box-shadow:0 6px 0 #d48d1f,0 0 28px #ffd166;transform:translateY(-6px) scale(1.04)}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+/* 다른 그림 찾기 게이지 (연속 정답) · 돌발 미션 예고 번개 */
+.spg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 8px}
+.spgp,.misc{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:14px;background:#0003}
+.spg .spgi{font-size:16px}.spg b{font-size:12px;color:#c9cdf5;font-weight:400;margin-right:2px}
+.spgp i{width:13px;height:13px;border-radius:50%;background:#3b3e72;box-shadow:inset 0 -2px 0 #2b2d5a;transition:.25s}
+.spgp i.on{background:radial-gradient(circle at 40% 35%,#fff6c9,var(--gold));box-shadow:0 0 8px #ffd166}
+.spgp i.pop{animation:spgpop .45s}@keyframes spgpop{40%{transform:scale(1.7)}}
+.spg small{font-size:12px;color:#c9cdf5;min-width:24px}
+.spgp.full{background:#ffd16633;animation:spgglow 1s infinite alternate}@keyframes spgglow{to{box-shadow:0 0 18px #ffd166}}
+.spgp.broke{animation:shake .4s}
+.misc i.ml{width:9px;height:13px;border-radius:5px 5px 4px 4px;background:linear-gradient(#ffb36b,var(--lamp));box-shadow:0 0 6px #ff9a52}
+.misc.soon{background:#ff7a3d33;animation:spgglow .8s infinite alternate}
+.prog i.mis{position:relative}.prog i.mis::after{content:'⚡';position:absolute;left:50%;top:-15px;transform:translateX(-50%);font-size:13px;line-height:1;animation:misbob 1.2s ease-in-out infinite}
+@keyframes misbob{50%{transform:translate(-50%,-3px)}}
+
 /* 틀리면 잠깐 멈췄다가 카드를 새로 섞기 (막 눌러서 남은 카드 고르기 막기) */
 .cards.wait .card{opacity:.35;pointer-events:none;filter:grayscale(.6);transition:opacity .2s}
 .card.deal{animation:deal .35s ease-out}@keyframes deal{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
@@ -1098,7 +1113,7 @@ setSnd();rdInit();
 
 /* ---------- 화면 ---------- */
 function say(who,text,talk=true,ids){$('who').textContent=who;$('line').textContent=text;lineTalk={t:text,ids:ids||null};if(talk)speak(text,ids)}
-function prog(){$('prog').innerHTML=SC.map((_,i)=>`<i class="${i<si||(i===si&&qi>=2)?'on':''}"></i>`).join('')}
+function prog(){$('prog').innerHTML=SC.map((_,i)=>`<i class="${i<si||(i===si&&qi>=2)?'on':''}${i===misAt&&!misDone?' mis':''}"></i>`).join('')}
 let first=true;
 function scene(src,after){const st=$('stage'),im=$('scene');const show=()=>{im.src=src;let ok=false;const done=()=>{if(ok)return;ok=true;st.classList.remove('dim');after&&after()};setTimeout(done,1200);im.decode?im.decode().then(done,done):done()};if(first){first=false;show()}else{st.classList.add('dim');setTimeout(show,450)}}
 [...SC.map(s=>s.img),END.img].forEach(u=>{const i=new Image();i.src=u});
@@ -1173,7 +1188,7 @@ function tmStart(){tmStop();const M=MODES[gmode()];if(!M.t||!$('tmr'))return;con
 function timeUp(){
   if(busy||!cur)return;busy=true;
   const c=[...$('panel').querySelectorAll('.card')].find(x=>+x.dataset.v===cur.ans);if(c)c.classList.add('yes');$('blank').textContent=cur.ans;
-  lsQ(cur.op,false);runMiss();spRun=0;wbAdd(cur,si);wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
+  lsQ(cur.op,false);runMiss();spMiss();wbAdd(cur,si);wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
   const m=`Time's up! The answer is ${cur.ans}. I'll put this one in your review book.`;$('msg').textContent='⏰ '+m;speak(m,null);tone([392,330,262],.12);
   qi++;prog();setTimeout(qFlow,2800);
 }
@@ -1214,7 +1229,13 @@ function wbRun(L,k,fixed){
     else{tries++;c.classList.add('no');tone([330,262],.12);const m=tries>=2?'Shall we count the pictures one by one with your finger?':'So close! Want to pick again?';$('rvm').textContent=m;speak(m,[tries>=2?'count':'retry']);if(tries>=2)$('rvits').classList.add('hint')}}));
 }
 /* ---------- 보너스 코너: 다른 그림 찾기 (골목 장면 그림으로 만들어요) ---------- */
-var spotAt=-1,spRun=0;
+var spotAt=-1,spRun=0;const SPN=6;
+// 다른 그림 찾기 게이지: 한 번에 맞힐 때마다 칸이 차고, 틀리면 비워져요
+function spG(fx){const pn=$('panel');if(!pn||!pn.querySelector('.cards'))return;let g=$('spg');if(!g||!pn.contains(g)){g=document.createElement('div');g.className='spg';g.id='spg';pn.prepend(g)}
+  const L='Spot the difference',M='Surprise mission',left=!misDone&&misAt>si?misAt-si:0;
+  g.innerHTML=`<span class="spgp${spRun>=SPN?' full':''}${fx==='broke'?' broke':''}" role="img" aria-label="${L} ${spRun}/${SPN}" title="${L}"><span class="spgi" aria-hidden="true">🔍</span><b>${L}</b>${Array.from({length:SPN},(_,k)=>`<i class="${k<spRun?'on':''}${fx==='pop'&&k===spRun-1?' pop':''}"></i>`).join('')}<small>${spRun}/${SPN}</small></span>`
+   +(left?`<span class="misc${left===1?' soon':''}" role="img" aria-label="${M} ${left}" title="${M}"><span aria-hidden="true">⚡</span><b>${M}</b>${'<i class="ml"></i>'.repeat(left)}</span>`:'')}
+function spMiss(){const had=spRun>0;spRun=0;spG(had?'broke':'')}
 function spotMake(img,N){
   const W=640,H=Math.round(W*img.naturalHeight/img.naturalWidth),A=document.createElement('canvas');A.width=W;A.height=H;const ax=A.getContext('2d',{willReadFrequently:true});ax.drawImage(img,0,0,W,H);
   const src=ax.getImageData(0,0,W,H).data,B=document.createElement('canvas');B.width=W;B.height=H;const bx=B.getContext('2d',{willReadFrequently:true});const bd=ax.getImageData(0,0,W,H),D=bd.data;
@@ -1400,7 +1421,7 @@ function rkResult(R){
    <button class="ghost" id="rkopen">See full ranking</button></div>`;
 }
 
-function enter(){if(si===0)applySet();if(si===0&&rdOn()&&!store.get('rdhint','')){store.set('rdhint','1');setTimeout(()=>toast('👆 Tap any text to hear it read aloud!'),2500)}const s=SC[si];prog();scene(s.img,()=>{say(s.who,s.intro(name),true,[`${s.vp||''}intro${si}`]);ask(true)})}
+function enter(){if(si===0)applySet();if(si===0&&rdOn()&&!store.get('rdhint','')){store.set('rdhint','1');setTimeout(()=>toast('👆 Tap any text to hear it read aloud!'),2500)}const s=SC[si];prog();if(!misDone&&misAt>0&&(si===1||si===misAt-1))setTimeout(()=>toast(si===misAt-1?'⚡ Get through this alley and a surprise mission begins!':'⚡ A surprise mission appears at the lantern with the lightning mark!'),3500);scene(s.img,()=>{say(s.who,s.intro(name),true,[`${s.vp||''}intro${si}`]);ask(true)})}
 
 function ask(afterIntro){
   const s=SC[si];cur=makeQ(s.ops[qi]);tries=0;busy=false;
@@ -1418,7 +1439,7 @@ function ask(afterIntro){
   $('panel').querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>pick(c)));
   bindCandy($('panel'),()=>cur.ans,()=>busy);
   $('nx').addEventListener('click',go);
-  qStart();tmStart();
+  qStart();tmStart();spG();
   cur.vis=vis;cur.rq=rq;
   if(rq){const h=$('rqhelp');h.onclick=()=>speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('Read the words and pick the right answer!',null)}
   else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud?null:qIds(si,cur.op,cur.a,cur.b);
@@ -1603,12 +1624,12 @@ function pick(c){
     const ci=rnd(0,CHEER.length-1),m=CHEER[ci];$('msg').textContent=m;
     qi++;prog();
     if(tries>0)wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
-    spRun=tries===0?spRun+1:0;
+    if(tries===0){spRun++;spG('pop');if(spRun===1&&!store.get('sptip','')){store.set('sptip','1');toast('🔍 Each first-try answer fills one magnifier dot. Fill all 6 for spot the difference!')}if(spRun>=SPN)toast('🔍 6 in a row! Spot the difference is opening!')}else spMiss();
     const flow=spRun>=6?()=>{spRun=0;spotGame(si,qFlow)}:qFlow;
     if(qi<2||wrong.length>=3)speak(m,[`cheer${ci}`]);
     const q0=cur;setTimeout(()=>offerVerify(q0,flow),900);
   }else{
-    tries++;spRun=0;c.classList.add('no');tone([330,262],.12);
+    tries++;spMiss();c.classList.add('no');tone([330,262],.12);
     const rqh=cur.rq&&tries>=2;if(rqh&&cur.vis&&!$('its').innerHTML)$('its').innerHTML=cur.vis;
     const m=rqh?(cur.vis?'Read it again slowly! I\'ll show you the pictures too.':'Shall we read it again slowly?'):tries>=2?'Shall we count the pictures one by one with your finger?':'So close! Want to pick again?';
     $('msg').textContent=m;speak(m,rqh?null:[tries>=2?'count':'retry']);

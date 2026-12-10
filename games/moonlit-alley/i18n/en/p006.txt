@@ -384,3 +384,16 @@ Full screen is blocked here. Open it with "Add to Home Screen" in the browser me
 Exit full screen
 @@ 962
 Full screen
+
+@@ 963
+Spot the difference
+@@ 964
+🔍 Each first-try answer fills one magnifier dot. Fill all 6 for spot the difference!
+@@ 965
+🔍 6 in a row! Spot the difference is opening!
+@@ 966
+⚡ A surprise mission appears at the lantern with the lightning mark!
+@@ 967
+⚡ Get through this alley and a surprise mission begins!
+@@ 968
+Surprise mission
