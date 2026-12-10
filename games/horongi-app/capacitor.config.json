@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.marketerya_lang.horongi",
+  "appName": "호롱이 수학 모험",
+  "webDir": "www",
+  "backgroundColor": "#14163a",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

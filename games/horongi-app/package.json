@@ -1,0 +1,17 @@
+{
+  "name": "horongi-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "호롱이 수학 모험 안드로이드 앱 (Capacitor)",
+  "scripts": {
+    "www": "bash build_app.sh",
+    "sync": "bash build_app.sh && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
+}

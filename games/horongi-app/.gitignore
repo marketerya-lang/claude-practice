@@ -1,0 +1,12 @@
+# 서명 키와 빌드 결과물은 올리지 않아요
+*.keystore
+*.jks
+*.aab
+*.apk
+build/
+app/build/
+.gradle/
+node_modules/
+www/
+android/app/src/main/assets/public/
+android/local.properties

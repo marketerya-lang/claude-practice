@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Horongi Math Adventure</string>
+    <string name="title_activity_main">Horongi Math Adventure</string>
+    <string name="package_name">io.github.marketerya_lang.horongi</string>
+    <string name="custom_url_scheme">io.github.marketerya_lang.horongi</string>
+</resources>
