@@ -432,3 +432,52 @@ Star
 <div class="pcard"><h3>⭐ Leave a rating</h3><p>Ratings and reviews help other parents find Horongi.</p><button class="next" id="psrev">Rate us on Google Play</button></div>
 @@ 983
 <p>· Visit stats: once a day, only the date, language and how many days since the first visit, with no name or device ID.</p>
+@@ 984
+Gold capsule
+@@ 985
+Purple capsule
+@@ 986
+Blue capsule
+@@ 987
+Green capsule
+@@ 988
+Orange capsule
+@@ 989
+Pink capsule
+@@ 990
+<table class="slodd"><tr><th>Capsule</th><th>Inside</th><th>Chance</th></tr>${CAPS.filter(c=>capW(c)).map(c=>`<tr><td><i class="gc" style="--c:${c.col};position:static;display:inline-block;width:16px;height:16px;vertical-align:middle"></i> ${c.nm}</td><td>${slIc(c.id,20)} ${capName(c.id)} ×${c.n}</td><td>${p(capW(c)/t)}</td></tr>`).join('')}</table>
+@@ 991
+🪙 Horongi capsule machine!
+@@ 992
+<h2>${T}</h2><p class="sub">${W}<br>You got 1 Horongi coin!</p>
+   <div class="cmach" id="gm"><div class="cm-dome">${dome}</div><div class="cm-body"><div class="cm-slot" aria-hidden="true"></div><button class="cm-knob" id="gmk" aria-label="Turn the handle" disabled></button><div class="cm-out"></div></div><div class="cm-coin" id="gmc" aria-hidden="true">★</div></div>
+   <div class="gtray" id="gtray"></div><p class="evo" id="gmsg" aria-live="polite">Shall we put in the coin?</p>
+   <button class="next" id="slgo">🪙 Put in the coin</button><div id="slres" aria-live="polite"></div><button class="ghost slob" id="slob">See the odds</button><div id="slodd" hidden></div>
+@@ 993
+${W} Shall we use your Horongi coin to get a capsule?
+@@ 994
+Clink! Now turn the handle!
+@@ 995
+Turn the handle!
+@@ 996
+🔄 Turn the handle
+@@ 997
+Rattle, rattle…
+@@ 998
+<button class="gcap drop${cap.c==='gold'?' gold':''}" id="gcap" style="--c:${cap.col}" aria-label="Open the ${cap.nm}"><i class="gct"></i><i class="gcb"></i><span class="gcin">${slIc(cap.id,58)}</span></button>
+@@ 999
+Wow! A sparkly gold capsule! Tap it to open!
+@@ 1000
+A ${cap.nm.toLowerCase()} came out! Tap it to open!
+@@ 1001
+Wow! A gold capsule!
+@@ 1002
+A capsule came out! Tap to open it!
+@@ 1003
+A special gift came out of the gold capsule!
+@@ 1004
+There was a gift inside the capsule!
+@@ 1005
+<div class="sldrop">${g.map(([k,nm,c])=>`<div class="drop"><div class="dicon">${slIc(k,56)}</div><b>${esc(nm)}</b><small>×${c}</small></div>`).join('')}</div>
+          ${g.some(x=>x[0]==='ticket')?'<p class="sub">🎟️ When play time for today runs out, use a ticket to play 10 more minutes.</p>':''}${g.some(x=>x[0]==='wear')?'<p class="sub">🎀 Put on new clothes in the wardrobe under [My card].</p>':''}
+          <button class="next" id="slok">Collect!</button>

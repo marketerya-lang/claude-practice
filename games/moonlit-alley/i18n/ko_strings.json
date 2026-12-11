@@ -5902,5 +5902,137 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "'금빛 캡슐'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'보라 캡슐'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'파랑 캡슐'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'초록 캡슐'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'주황 캡슐'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'분홍 캡슐'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<table class=\"slodd\"><tr><th>캡슐</th><th>들어 있는 것</th><th>확률</th></tr>${CAPS.filter(c=>capW(c)).map(c=>`<tr><td><i class=\"cmb\" style=\"--c:${c.col};position:static;display:inline-block;width:16px;height:16px;vertical-align:middle\"></i> ${c.nm}</td><td>${slIc(c.id,20)} ${capName(c.id)} ×${c.n}</td><td>${p(capW(c)/t)}</td></tr>`).join('')}</table>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🪙 호롱 캡슐머신!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>${T}</h2><p class=\"sub\">${W}<br>호롱 동전 1개를 받았어요!</p>\n   <div class=\"cmach\" id=\"gm\"><div class=\"cm-dome\">${dome}</div><div class=\"cm-body\"><div class=\"cm-slot\" aria-hidden=\"true\"></div><button class=\"cm-knob\" id=\"gmk\" aria-label=\"손잡이 돌리기\" disabled></button><div class=\"cm-out\"></div></div><div class=\"cm-coin\" id=\"gmc\" aria-hidden=\"true\">★</div></div>\n   <div class=\"gtray\" id=\"gtray\"></div><p class=\"evo\" id=\"gmsg\" aria-live=\"polite\">동전을 넣어 볼까요?</p>\n   <button class=\"next\" id=\"slgo\">🪙 동전 넣기</button><div id=\"slres\" aria-live=\"polite\"></div><button class=\"ghost slob\" id=\"slob\">확률 보기</button><div id=\"slodd\" hidden></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${W} 호롱 동전으로 캡슐을 뽑아 볼까?`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'찰랑! 이제 손잡이를 돌려요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'손잡이를 돌려요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🔄 손잡이 돌리기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'드르륵 드르륵…'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<button class=\"gcap drop${cap.c==='gold'?' gold':''}\" id=\"gcap\" style=\"--c:${cap.col}\" aria-label=\"${cap.nm} 열기\"><i class=\"gct\"></i><i class=\"gcb\"></i><span class=\"gcin\">${slIc(cap.id,58)}</span></button>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'와! 반짝반짝 금빛 캡슐이에요! 눌러서 열어 봐요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${cap.nm}이 나왔어요! 눌러서 열어 봐요!`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'와! 금빛 캡슐이야!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'캡슐이 나왔어! 눌러서 열어 봐!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'금빛 캡슐에서 특별한 선물이 나왔어요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'캡슐 안에 선물이 들어 있었어요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"sldrop\">${g.map(([k,nm,c])=>`<div class=\"drop\"><div class=\"dicon\">${slIc(k,56)}</div><b>${esc(nm)}</b><small>×${c}</small></div>`).join('')}</div>\n          ${g.some(x=>x[0]==='ticket')?'<p class=\"sub\">🎟️ 이용권은 오늘 놀이 시간이 다 됐을 때 써서 10분 더 놀 수 있어요.</p>':''}${g.some(x=>x[0]==='wear')?'<p class=\"sub\">🎀 새 옷은 [내 카드] 옷장에서 입을 수 있어요.</p>':''}\n          <button class=\"next\" id=\"slok\">받기!</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]
