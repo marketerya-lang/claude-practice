@@ -119,7 +119,7 @@ out = out.replace('<text x="12" y="13.6" font-size="5.2" text-anchor="middle" fi
 
 # 언어 고르기 (오른쪽 아래 작은 버튼) + 처음 고른 언어 기억
 LANG = ('<a class="langsw" href="./?lang=ko" lang="ko" onclick="try{localStorage.setItem(\'hl\',\'ko\')}catch(e){}">🌐 한국어</a>'
-        '<style>.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}</style>')
+        '<style>.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}@media(max-width:600px){.langsw{position:absolute;top:calc(16px + env(safe-area-inset-top));bottom:auto}}</style>')
 out = out.replace('</body>', LANG + '\n</body>', 1)
 # 영어판에 들어오면 '영어' 선택을 기억
 out = out.replace('<script>', "<script>try{if(!localStorage.getItem('hl'))localStorage.setItem('hl','en')}catch(e){}</script>\n<script>", 1)

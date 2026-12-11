@@ -191,6 +191,12 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
  .top{grid-area:top}.stage{grid-area:stage;max-height:none}.say{grid-area:say;margin:10px 0 0}.q{grid-area:q;margin-top:0}.note{grid-area:note}
  .card{aspect-ratio:auto;height:min(18vh,120px)}.items{min-height:48px}.grp svg{width:30px;height:30px}.eq{font-size:clamp(30px,5vh,44px)}}
 @media(orientation:landscape) and (max-height:460px){.wrap{padding-top:8px}.stage{aspect-ratio:auto;height:50vh}.say{padding:8px 12px}.say p{font-size:15px}.top h1{font-size:20px}.qtext{font-size:15px;margin-bottom:4px}.card{height:22vh;font-size:34px}.eq{margin:0 0 6px}.note{display:none}.next{height:46px;margin-top:8px}}
+/* 세로 휴대폰: 그림·대사·문제·카드가 한 화면에 보이게 */
+@media(max-width:600px) and (orientation:portrait){.stage{aspect-ratio:2/1}.say{margin:6px 0 0;padding:6px 8px 6px 12px;border-radius:14px;align-items:center}.say>div{line-height:1.35}.say b{display:inline;font-size:14px;margin-right:6px}.say p{display:inline;font-size:14px;line-height:1.35;margin:0}.say .ibtn{width:40px;height:40px}.say .ibtn .bl{display:none}
+ .q{margin-top:8px;padding:8px 8px 10px}.spg{margin-bottom:4px}.tmr{margin-bottom:4px}.qtext{font-size:16px;line-height:1.35;margin:0 0 4px}.q .qsay,.q .rqhelp{height:34px;font-size:15px;padding:0 14px;margin:0 auto 4px}
+ .items{min-height:36px;margin-bottom:2px;gap:2px 6px}.grp svg{width:28px;height:28px}.eq{font-size:32px;margin:0 0 8px}
+ .card{aspect-ratio:auto;height:clamp(60px,9.5vh,84px);font-size:36px}.q .usebtn{margin-top:8px;height:38px}.msg{margin-top:6px;min-height:1.3em;font-size:17px}}
+@media(max-width:360px) and (orientation:portrait){.card{height:52px}}
 
 /* 스티커판 · 쿠폰 · 성장 카드 */
 .reward{display:grid;gap:18px;justify-items:center;text-align:center}
@@ -1554,8 +1560,14 @@ function ask(afterIntro){
   else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud?null:qIds(si,cur.op,cur.a,cur.b);
     $('qsay').onclick=()=>{const was=sound;sound=true;actx();speak(qt,qi_);sound=was};
     lineTalk=afterIntro&&lineTalk.t?{t:lineTalk.t+' '+qt,ids:lineTalk.ids&&qi_?[...lineTalk.ids,...qi_]:null}:{t:qt,ids:qi_};speak(qt,qi_,!!afterIntro)}
-  if(document.documentElement.scrollHeight>innerHeight+4)requestAnimationFrame(()=>$('panel').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+  if(document.documentElement.scrollHeight>innerHeight+4)requestAnimationFrame(qScroll);
 }
+
+/* 문제가 나오면 화면 맞추기: 세로 휴대폰은 그림 위쪽부터 카드까지 한 화면에 들어오면 그림 위쪽에 맞춰요 */
+function qScroll(){const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',pn=$('panel');
+  if(!matchMedia('(max-width:600px) and (orientation:portrait)').matches){pn.scrollIntoView({block:'nearest',behavior:sm});return}
+  const st=$('stage').getBoundingClientRect().top+scrollY-6,pb=pn.getBoundingClientRect().bottom+scrollY+8;
+  scrollTo({top:Math.max(0,pb-st<=innerHeight?st:pb-innerHeight),behavior:sm})}
 
 function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const p=document.createElement('i');p.className='spark';p.style.left=(r.left+r.width/2+scrollX)+'px';p.style.top=(r.top+r.height/2+scrollY)+'px';const a=Math.random()*6.28,d=60+Math.random()*70;p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');p.style.background=['#ffd166','#ff9eb5','#fff','#ff7a3d'][i%4];document.body.appendChild(p);setTimeout(()=>p.remove(),950)}}
 
@@ -3635,7 +3647,7 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;con
 attDot();startScreen();
 }
 </script>
-<a class="langsw" id="langsw" href="en/" lang="en" onclick="try{localStorage.setItem('hl','en')}catch(e){}">🌐 English</a><style id="langswcss">.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}</style>
+<a class="langsw" id="langsw" href="en/" lang="en" onclick="try{localStorage.setItem('hl','en')}catch(e){}">🌐 English</a><style id="langswcss">.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}@media(max-width:600px){.langsw{position:absolute;top:calc(16px + env(safe-area-inset-top));bottom:auto}}</style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
