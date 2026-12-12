@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script id="hlsw">/* 한국어가 아닌 브라우저로 처음 오면 영어판으로 (한 번 고른 언어는 기억) */try{var q=new URLSearchParams(location.search).get('lang');if(q==='ko')localStorage.setItem('hl','ko');var h=localStorage.getItem('hl');if(!window.claude&&!/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)&&h!=='ko'&&(h==='en'||!(navigator.languages||[navigator.language]).some(function(l){return /^ko/i.test(l)})))location.replace('en/'+location.hash)}catch(e){}</script>
+<script id="hlsw">/* 한국어가 아닌 브라우저로 처음 오면 영어판으로 (한 번 고른 언어는 기억) */try{var q=new URLSearchParams(location.search).get('lang');if(q==='ko')localStorage.setItem('hl','ko');var h=localStorage.getItem('hl');if(!window.claude&&!/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)&&h!=='ko'&&(h==='en'||!(navigator.languages||[navigator.language]).some(function(l){return /^ko/i.test(l)})))location.replace('en/'+(h==='en'?'':'?auto=1')+location.hash)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>호롱이 수학 모험</title>
 <meta name="description" content="그림책 속 동물 친구들과 하는 덧셈·뺄셈·구구단 셈놀이. 5~9세, 무료 · 광고 없음 · 가입 없이 바로.">
@@ -3647,7 +3647,7 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;con
 attDot();startScreen();
 }
 </script>
-<a class="langsw" id="langsw" href="en/" lang="en" onclick="try{localStorage.setItem('hl','en')}catch(e){}">🌐 English</a><style id="langswcss">.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}@media(max-width:600px){.langsw{position:absolute;top:calc(16px + env(safe-area-inset-top));bottom:auto}}</style>
+<a class="langsw" id="langsw" href="en/" lang="en" onclick="try{localStorage.setItem('hl','en')}catch(e){}">🌐 English</a><style id="langswcss">.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}@media(max-width:600px){.langsw{position:absolute;top:calc(16px + env(safe-area-inset-top));bottom:auto}}.fr{position:relative}.fr .langsw{position:absolute;top:10px;right:10px;bottom:auto;z-index:3}body.pre>.langsw{display:none}</style><script>(function(){var o=document.getElementById('langsw')||document.querySelector('body>.langsw'),f=document.getElementById('front');if(!o||!f)return;function put(){var c=f.querySelector('.fr');if(c&&!c.querySelector('.langsw')){var k=o.cloneNode(true);k.removeAttribute('id');c.appendChild(k)}}new MutationObserver(put).observe(f,{childList:true});put()})()</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
