@@ -43,7 +43,7 @@ for kind, s, e, t in items:
 
 # 0) 한국어판 전용 언어 이동 코드는 빼기
 out = re.sub(r'<script id="hlsw">.*?</script>\n', '', out, count=1, flags=re.S)
-out = re.sub(r'<a class="langsw" id="langsw".*?</style>\n', '', out, count=1, flags=re.S)
+out = re.sub(r'<a class="langsw" id="langsw".*?</style><script>.*?</script>\n', '', out, count=1, flags=re.S)
 out = re.sub(r'<link rel="alternate" hreflang=[^>]*>\n', '', out)
 
 # 2) 코드 패치: (찾을 글, 바꿀 글) — 꼭 한 번씩 있어야 함
@@ -119,19 +119,20 @@ out = out.replace('<text x="12" y="13.6" font-size="5.2" text-anchor="middle" fi
 
 # 언어 고르기 (오른쪽 아래 작은 버튼) + 처음 고른 언어 기억
 LANG = ('<a class="langsw" href="./?lang=ko" lang="ko" onclick="try{localStorage.setItem(\'hl\',\'ko\')}catch(e){}">🌐 한국어</a>'
-        '<style>.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}@media(max-width:600px){.langsw{position:absolute;top:calc(16px + env(safe-area-inset-top));bottom:auto}}.fr{position:relative}.fr .langsw{position:absolute;top:10px;right:10px;bottom:auto;z-index:3}body.pre>.langsw{display:none}</style><script>(function(){var o=document.getElementById(\'langsw\')||document.querySelector(\'body>.langsw\'),f=document.getElementById(\'front\');if(!o||!f)return;function put(){var c=f.querySelector(\'.fr\');if(c&&!c.querySelector(\'.langsw\')){var k=o.cloneNode(true);k.removeAttribute(\'id\');c.appendChild(k)}}new MutationObserver(put).observe(f,{childList:true});put()})()</script>')
+        '<style>.langsw{position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 12px;border-radius:16px;background:#0008;color:#fff;font:14px system-ui,sans-serif;text-decoration:none}@media(max-width:600px){.langsw{position:absolute;top:calc(16px + env(safe-area-inset-top));bottom:auto}}.fr{position:relative}.fr .langsw{position:absolute;top:10px;right:10px;bottom:auto;z-index:3}body.pre>.langsw{display:none}</style><script>(function(){var o=document.getElementById(\'langsw\')||document.querySelector(\'body>.langsw\'),f=document.getElementById(\'front\');if(!o||!f)return;function put(){var c=f.querySelector(\'.fr\');if(c&&!c.querySelector(\'.langsw\')){var k=o.cloneNode(true);k.removeAttribute(\'id\');c.appendChild(k)}var a=document.getElementById(\'hlask\');if(c&&a&&!c.querySelector(\'.hlask\')){var k2=a.cloneNode(true);k2.removeAttribute(\'id\');c.appendChild(k2)}}new MutationObserver(put).observe(f,{childList:true});put();window.langPut=put})()</script>')
 out = out.replace('</body>', LANG + '\n</body>', 1)
 # 영어판에 들어오면 '영어' 선택을 기억
 # 브라우저 언어 때문에 저절로 넘어온 경우(?auto=1)는 '영어'로 기억하지 않고, 위에 한국어 선택 띠를 보여 줘요
 out = out.replace('<script>', "<script>try{var hla=/[?&]auto=1/.test(location.search);if(hla)history.replaceState(null,'',location.pathname+location.hash);else if(!localStorage.getItem('hl'))localStorage.setItem('hl','en');window.HL_AUTO=hla}catch(e){}</script>\n<script>", 1)
-AUTO = ('<div class="hlask" id="hlask" hidden lang="ko"><span>🌐 한국어로 볼까요?</span>'
+AUTO = ('<div class="hlask" id="hlask" lang="ko"><span>🌐 한국어로 볼까요?</span>'
         '<a href="./?lang=ko" onclick="try{localStorage.setItem(\'hl\',\'ko\')}catch(e){}">한국어</a>'
-        '<button type="button" lang="en" onclick="try{localStorage.setItem(\'hl\',\'en\')}catch(e){}this.parentNode.remove()">English</button></div>'
-        '<style>.hlask{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;'
-        'padding:8px 10px 8px 14px;border-radius:24px;background:#fffaf0;color:#3a2a20;box-shadow:0 8px 24px #0009;font:15px system-ui,sans-serif;white-space:nowrap}'
+        '<button type="button" lang="en" onclick="try{localStorage.setItem(\'hl\',\'en\')}catch(e){}document.body.classList.remove(\'hlauto\')">English</button></div>'
+        '<style>.hlask{display:none}body.hlauto .langsw{display:none}'
+        'body.hlauto .fr .hlask{display:flex;position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;align-items:center;gap:8px;'
+        'padding:7px 8px 7px 14px;border-radius:24px;background:#fffaf0;color:#3a2a20;box-shadow:0 6px 18px #0008;font:15px system-ui,sans-serif;white-space:nowrap}'
         '.hlask a,.hlask button{border:0;border-radius:16px;padding:7px 14px;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer}'
         '.hlask a{background:#ff8a3d;color:#fff}.hlask button{background:#e8e2d6;color:#3a2a20}</style>'
-        '<script>try{if(window.HL_AUTO)document.getElementById(\'hlask\').hidden=false}catch(e){}</script>')
+        '<script>try{if(window.HL_AUTO){document.body.classList.add(\'hlauto\');window.langPut&&langPut()}}catch(e){}</script>')
 out = out.replace('</body>', AUTO + '\n</body>', 1)
 
 # 3) 검사: 주석·정규식 밖의 한글
