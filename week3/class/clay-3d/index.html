@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>클레이 미 — 내 사진을 클레이 3D로</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <!-- ⚠️ 모든 CDN은 버전을 고정한다. Babel은 7.x 고정 (8.x는 인라인 text/babel 미지원) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    @keyframes blob { 0%,100% { border-radius: 42% 58% 60% 40% / 45% 45% 55% 55% } 50% { border-radius: 58% 42% 38% 62% / 55% 60% 40% 45% } }
+    .animate-blob { animation: blob 3s ease-in-out infinite; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.98) } to { opacity: 1; transform: none } }
+    .animate-rise { animation: rise .4s ease-out; }
+    .clay-shadow { box-shadow: 0 10px 0 rgba(0,0,0,.06), 0 18px 40px -12px rgba(120,60,20,.25), inset 0 -6px 0 rgba(0,0,0,.05); }
+    input[type=range] { accent-color: #f97316; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#fdf3e7] text-stone-800">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useRef, useEffect, useCallback } = React;
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ children, variant = 'primary', size = 'md', disabled, onClick, className = '', type = 'button', ...rest }) {
+      const variants = {
+        primary: 'bg-orange-500 text-white hover:bg-orange-600 shadow-[0_5px_0_#c2410c] active:translate-y-[3px] active:shadow-[0_2px_0_#c2410c]',
+        secondary: 'bg-white text-stone-700 hover:bg-stone-50 ring-1 ring-stone-200 shadow-[0_4px_0_#e7e5e4] active:translate-y-[2px] active:shadow-[0_2px_0_#e7e5e4]',
+        danger: 'bg-red-500 text-white hover:bg-red-600',
+        ghost: 'text-stone-500 hover:bg-stone-100',
+      };
+      const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-5 py-2.5 text-sm', lg: 'px-7 py-3.5 text-base' };
+      return (
+        <button
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          className={`rounded-2xl font-bold transition disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0
+            focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 ${variants[variant]} ${sizes[size]} ${className}`}
+          {...rest}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    function Card({ children, className = '' }) {
+      return <div className={`clay-shadow rounded-[2rem] bg-white p-5 sm:p-6 ${className}`}>{children}</div>;
+    }
+
+    function Badge({ children, color = 'orange', className = '' }) {
+      const colors = {
+        orange: 'bg-orange-100 text-orange-700',
+        stone: 'bg-stone-100 text-stone-600',
+        green: 'bg-emerald-100 text-emerald-700',
+      };
+      return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${colors[color]} ${className}`}>{children}</span>;
+    }
+
+    function Modal({ isOpen, onClose, title, children, size = 'md' }) {
+      useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e) => e.key === 'Escape' && onClose();
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [isOpen, onClose]);
+      if (!isOpen) return null;
+      const sizes = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-3xl' };
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4" onClick={onClose}>
+          <div role="dialog" aria-modal="true" aria-label={title} className={`animate-rise w-full ${sizes[size]} rounded-[2rem] bg-white p-5`} onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-bold">{title}</h2>
+              <Button variant="ghost" size="sm" onClick={onClose} aria-label="닫기">✕</Button>
+            </div>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    function OptionChips({ label, options, value, onChange, disabled }) {
+      return (
+        <fieldset disabled={disabled}>
+          <legend className="mb-2 text-sm font-bold text-stone-600">{label}</legend>
+          <div className="flex flex-wrap gap-2">
+            {options.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={value === o.id}
+                onClick={() => onChange(o.id)}
+                className={`flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50
+                  ${value === o.id ? 'bg-orange-500 text-white shadow-[0_4px_0_#c2410c]' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`}
+              >
+                <span aria-hidden="true">{o.icon}</span>{o.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      );
+    }
+
+    function ProgressBar({ value, label }) {
+      return (
+        <div>
+          <div className="h-4 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-[width] duration-200" style={{ width: `${value}%` }} />
+          </div>
+          <p className="mt-2 text-center text-sm font-semibold text-stone-500">{label}</p>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🤖 AI 생성 (server.js → fal.ai)
+    // ========================================
+    const API_BASE_URL = '/api';
+
+    const STYLES = [
+      { id: 'classic', label: '클래식 클레이', icon: '🧸' },
+      { id: 'pastel',  label: '파스텔',       icon: '🍬' },
+      { id: 'toy',     label: '비비드 장난감', icon: '🧩' },
+      { id: 'terra',   label: '테라코타',     icon: '🏺' },
+    ];
+    const BACKGROUNDS = [
+      { id: 'photo', label: '원본 배경', icon: '🖼️' },
+      { id: 'peach', label: '피치',     icon: '🍑' },
+      { id: 'mint',  label: '민트',     icon: '🌿' },
+      { id: 'sky',   label: '하늘',     icon: '☁️' },
+    ];
+    // 실제 생성은 보통 10~30초 걸린다. 그동안 단계 문구를 차례로 보여 준다
+    const STEPS = ['사진 보내는 중', '사진 분석 중', '찰흙 빚는 중', '조명 비추는 중', '거의 다 됐어요'];
+    const SEND_SIDE = 1024;
+    const MAX_FILE_MB = 10;
+    const ASPECTS = [['1:1', 1], ['3:4', 3 / 4], ['4:3', 4 / 3], ['2:3', 2 / 3], ['3:2', 3 / 2], ['9:16', 9 / 16], ['16:9', 16 / 9]];
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('이미지를 읽지 못했어요. 다른 사진으로 시도해 주세요.'));
+        img.src = src;
+      });
+    }
+
+    // 보내기 전에 1024px JPEG 로 줄인다: 업로드가 빨라지고 서버 용량 제한(Vercel 4.5MB)에도 걸리지 않는다
+    function prepareImage(img) {
+      const scale = Math.min(1, SEND_SIDE / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; // 투명 PNG 도 흰 바탕으로
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const ratio = img.width / img.height;
+      const aspect = ASPECTS.reduce((best, a) => (Math.abs(Math.log(a[1] / ratio)) < Math.abs(Math.log(best[1] / ratio)) ? a : best))[0];
+      return { image: canvas.toDataURL('image/jpeg', 0.9), aspect };
+    }
+
+    async function requestClay(payload, signal) {
+      let res;
+      try {
+        res = await fetch(`${API_BASE_URL}/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal,
+        });
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        throw new Error('서버에 연결하지 못했어요. 이 폴더에서 npm start 로 서버를 켰는지 확인해 주세요.');
+      }
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.success) throw new Error(body?.message || `이미지를 만들지 못했어요. (${res.status})`);
+      return body.data;
+    }
+
+    // ========================================
+    // 🧩 Layout Components
+    // ========================================
+    function Header() {
+      return (
+        <header className="text-center">
+          <div className="animate-blob mx-auto mb-3 flex h-16 w-16 items-center justify-center bg-gradient-to-br from-amber-300 to-orange-500 text-3xl shadow-[0_8px_0_#c2410c]" aria-hidden="true">🧸</div>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">클레이 미</h1>
+          <p className="mt-2 text-stone-500">내 사진을 말랑말랑한 <strong className="text-orange-600">클레이 3D 캐릭터</strong>로 바꿔 드려요</p>
+          <Badge color="stone" className="mt-3">fal.ai 나노바나나 모델로 생성 · 한 장에 10~30초</Badge>
+        </header>
+      );
+    }
+
+    function Footer() {
+      return (
+        <footer className="mt-10 text-center text-xs text-stone-400">
+          🔒 사진은 이미지 생성에만 쓰이고, 이 앱의 서버에는 저장하지 않아요. 생성을 위해 fal.ai로 전송돼요.
+        </footer>
+      );
+    }
+
+    // ========================================
+    // 📄 Page Components
+    // ========================================
+    function UploadZone({ onFile, error }) {
+      const inputRef = useRef(null);
+      const [dragging, setDragging] = useState(false);
+
+      const handleDrop = (e) => {
+        e.preventDefault();
+        setDragging(false);
+        const file = e.dataTransfer.files?.[0];
+        if (file) onFile(file);
+      };
+
+      return (
+        <div>
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="사진 올리기: 클릭하거나 사진을 끌어다 놓으세요"
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), inputRef.current?.click())}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-[1.75rem] border-4 border-dashed px-6 py-14 text-center transition
+              focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300
+              ${dragging ? 'border-orange-400 bg-orange-50 scale-[1.01]' : 'border-stone-200 bg-stone-50 hover:border-orange-300 hover:bg-orange-50/50'}`}
+          >
+            <p className="text-5xl mb-3" aria-hidden="true">📸</p>
+            <p className="font-bold text-stone-700">사진을 끌어다 놓거나 눌러서 고르세요</p>
+            <p className="mt-1 text-sm text-stone-400">JPG · PNG · WEBP, {MAX_FILE_MB}MB 이하 · 얼굴이 크게 나온 사진이 잘 나와요</p>
+          </div>
+          <input
+            ref={inputRef}
+            id="photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ''; }}
+          />
+          {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600">{error}</p>}
+        </div>
+      );
+    }
+
+    // 좌우로 끌어서 원본과 결과를 비교하는 슬라이더
+    function CompareView({ before, after }) {
+      const [pos, setPos] = useState(50);
+      return (
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-stone-100 select-none">
+          <img src={after} alt="클레이 스타일 결과" className="block w-full" draggable="false" />
+          <img
+            src={before}
+            alt="원본 사진"
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+            draggable="false"
+          />
+          <div className="pointer-events-none absolute inset-y-0 w-1 bg-white shadow" style={{ left: `calc(${pos}% - 2px)` }}>
+            <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-sm font-bold text-orange-500 shadow-lg">⇆</div>
+          </div>
+          <Badge color="stone" className="absolute left-3 top-3">원본</Badge>
+          <Badge className="absolute right-3 top-3">클레이</Badge>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={pos}
+            onChange={(e) => setPos(Number(e.target.value))}
+            aria-label="원본과 결과 비교 위치"
+            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+          />
+        </div>
+      );
+    }
+
+    function GeneratorPage() {
+      const [photo, setPhoto] = useState(null);       // { url, name }
+      const [styleId, setStyleId] = useState('classic');
+      const [bgId, setBgId] = useState('photo');
+      const [strength, setStrength] = useState(50);
+      const [status, setStatus] = useState('idle');   // idle | generating | done
+      const [progress, setProgress] = useState(0);
+      const [stepLabel, setStepLabel] = useState('');
+      const [result, setResult] = useState(null);
+      const [history, setHistory] = useState([]);     // [{ id, url, style }]
+      const [error, setError] = useState(null);
+      const [preview, setPreview] = useState(null);
+      const runId = useRef(0);
+      const abortRef = useRef(null);
+
+      // 화면을 떠나면 진행 중인 요청을 취소한다
+      useEffect(() => () => abortRef.current?.abort(), []);
+
+      // 올린 사진의 object URL 은 바뀔 때 정리한다
+      useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
+
+      const handleFile = useCallback((file) => {
+        setError(null);
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          setError('JPG, PNG, WEBP 사진만 올릴 수 있어요.');
+          return;
+        }
+        if (file.size > MAX_FILE_MB * 1024 * 1024) {
+          setError(`사진이 너무 커요. ${MAX_FILE_MB}MB 이하로 올려 주세요.`);
+          return;
+        }
+        runId.current++;
+        abortRef.current?.abort();
+        setPhoto({ url: URL.createObjectURL(file), name: file.name });
+        setResult(null);
+        setStatus('idle');
+      }, []);
+
+      const generate = async () => {
+        if (!photo) return;
+        const id = ++runId.current;
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+        setStatus('generating');
+        setError(null);
+        setProgress(3);
+        setStepLabel(STEPS[0]);
+
+        // 진행 막대: 응답이 올 때까지 92%까지 천천히 차오른다
+        const startedAt = Date.now();
+        const timer = setInterval(() => {
+          const t = (Date.now() - startedAt) / 1000;
+          setProgress(Math.min(92, 3 + 89 * (1 - Math.exp(-t / 12))));
+          setStepLabel(STEPS[Math.min(STEPS.length - 1, Math.floor(t / 5))]);
+        }, 250);
+
+        try {
+          const img = await loadImage(photo.url);
+          const { image, aspect } = prepareImage(img);
+          const data = await requestClay({ image, aspect, style: styleId, background: bgId, strength }, controller.signal);
+          if (runId.current !== id) return;
+          setProgress(100);
+          setResult(data.image);
+          setStatus('done');
+          const style = STYLES.find((s) => s.id === styleId);
+          setHistory((h) => [{ id: Date.now(), url: data.image, style: style.label }, ...h].slice(0, 8));
+        } catch (e) {
+          if (runId.current !== id || e.name === 'AbortError') return;
+          setError(e.message || '이미지를 만들지 못했어요.');
+          setStatus(result ? 'done' : 'idle');
+        } finally {
+          clearInterval(timer);
+        }
+      };
+
+      const download = (url, suffix = '') => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clay-me${suffix}.png`;
+        a.click();
+      };
+
+      const resetAll = () => {
+        runId.current++;
+        abortRef.current?.abort();
+        setPhoto(null);
+        setResult(null);
+        setStatus('idle');
+        setError(null);
+      };
+
+      const generating = status === 'generating';
+
+      return (
+        <main className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          {/* 왼쪽: 사진 + 옵션 */}
+          <Card>
+            <h2 className="mb-4 text-lg font-black">① 사진 올리기</h2>
+            {!photo ? (
+              <UploadZone onFile={handleFile} error={error} />
+            ) : (
+              <div className="animate-rise">
+                <div className="relative overflow-hidden rounded-[1.75rem] bg-stone-100">
+                  <img src={photo.url} alt="올린 사진" className="mx-auto max-h-72 w-full object-contain" />
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <p className="truncate text-sm text-stone-500">{photo.name}</p>
+                  <Button variant="ghost" size="sm" onClick={resetAll} disabled={generating}>다른 사진</Button>
+                </div>
+                {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600">{error}</p>}
+              </div>
+            )}
+
+            <h2 className="mb-4 mt-8 text-lg font-black">② 스타일 고르기</h2>
+            <div className="space-y-5">
+              <OptionChips label="클레이 스타일" options={STYLES} value={styleId} onChange={setStyleId} disabled={generating} />
+              <OptionChips label="배경" options={BACKGROUNDS} value={bgId} onChange={setBgId} disabled={generating} />
+              <div>
+                <label htmlFor="strength" className="mb-2 flex justify-between text-sm font-bold text-stone-600">
+                  <span>말랑함 정도</span><span className="text-orange-600">{strength}</span>
+                </label>
+                <input id="strength" type="range" min="0" max="100" value={strength} disabled={generating}
+                  onChange={(e) => setStrength(Number(e.target.value))} className="w-full" />
+                <div className="flex justify-between text-xs text-stone-400"><span>사진에 가깝게</span><span>찰흙 덩어리처럼</span></div>
+              </div>
+            </div>
+
+            <Button size="lg" className="mt-8 w-full" onClick={generate} disabled={!photo || generating}>
+              {generating ? '빚는 중…' : result ? '🔁 이 설정으로 다시 만들기' : '✨ 클레이로 만들기'}
+            </Button>
+          </Card>
+
+          {/* 오른쪽: 결과 */}
+          <Card className="flex flex-col">
+            <h2 className="mb-4 text-lg font-black">③ 결과</h2>
+            <div className="flex flex-1 flex-col justify-center" aria-live="polite">
+              {status === 'idle' && !result && (
+                <div className="py-16 text-center">
+                  <div className="animate-blob mx-auto mb-4 h-24 w-24 bg-gradient-to-br from-orange-200 to-amber-300 opacity-70" aria-hidden="true" />
+                  <p className="font-bold text-stone-500">{photo ? '스타일을 고르고 “클레이로 만들기”를 눌러 주세요' : '먼저 사진을 올려 주세요'}</p>
+                </div>
+              )}
+              {generating && (
+                <div className="py-12">
+                  <div className="animate-blob mx-auto mb-6 h-28 w-28 bg-gradient-to-br from-amber-300 to-orange-500 shadow-[0_10px_0_#c2410c]" aria-hidden="true" />
+                  <ProgressBar value={progress} label={stepLabel} />
+                </div>
+              )}
+              {status === 'done' && result && (
+                <div className="animate-rise">
+                  <CompareView before={photo.url} after={result} />
+                  <p className="mt-2 text-center text-xs text-stone-400">가운데 막대를 좌우로 끌어 원본과 비교해 보세요</p>
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <Button variant="secondary" onClick={() => setPreview(result)}>🔍 크게 보기</Button>
+                    <Button onClick={() => download(result)}>⬇️ 저장하기</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {history.length > 0 && (
+              <section className="mt-6 border-t border-stone-100 pt-4">
+                <h3 className="mb-3 text-sm font-bold text-stone-500">이번에 만든 작품 {history.length}개</h3>
+                <ul className="grid grid-cols-4 gap-2">
+                  {history.map((h) => (
+                    <li key={h.id}>
+                      <button type="button" onClick={() => setPreview(h.url)} className="block w-full overflow-hidden rounded-2xl ring-2 ring-transparent transition hover:ring-orange-400 focus:outline-none focus-visible:ring-orange-400" aria-label={`${h.style} 작품 크게 보기`}>
+                        <img src={h.url} alt="" className="aspect-square w-full object-cover" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </Card>
+
+          <Modal isOpen={!!preview} onClose={() => setPreview(null)} title="클레이 작품" size="lg">
+            {preview && (
+              <>
+                <img src={preview} alt="클레이 작품 크게 보기" className="max-h-[70vh] w-full rounded-2xl object-contain bg-stone-100" />
+                <div className="mt-4 flex justify-end">
+                  <Button onClick={() => download(preview, `-${Date.now()}`)}>⬇️ 저장하기</Button>
+                </div>
+              </>
+            )}
+          </Modal>
+        </main>
+      );
+    }
+
+    // ========================================
+    // 🚀 App Component
+    // ========================================
+    function App() {
+      return (
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+          <Header />
+          <GeneratorPage />
+          <Footer />
+        </div>
+      );
+    }
+
+    // ========================================
+    // Rendering
+    // ========================================
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
