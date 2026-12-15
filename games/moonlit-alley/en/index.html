@@ -470,6 +470,19 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .pgate{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}
 .pgate .gq{font:400 34px Jua,sans-serif;color:var(--gold)}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
+/* 호롱 상점 */
+.shpbox h2{margin:4px 0 6px;text-align:center;font:400 26px Jua,sans-serif;color:var(--gold)}.shppt{text-align:center;margin:0;font:400 20px Jua,sans-serif}.shppt b{color:var(--gold);font-size:28px}.shphow{text-align:center;font-size:14px;opacity:.85;margin:4px 0 10px}
+.shpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0}
+.shpi{display:grid;justify-items:center;gap:4px;padding:12px 10px;border-radius:16px;background:#ffffff0d;border:2px solid #474a85;color:var(--ink);font:inherit;text-align:center}.shpi.ok{border-color:var(--gold);background:#ffd16614}button.shpi{cursor:pointer}
+.shpe{font-size:38px;line-height:1.1}.shpi b{font:400 17px Jua,sans-serif}.shpp{font:400 16px Jua,sans-serif;color:var(--gold)}
+.shpbar{display:block;width:100%;height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}.shpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb36b,var(--gold))}
+.shpi .next{height:40px;width:100%;margin:4px 0 0;padding:0 8px;font-size:15px}.shpi .next:disabled{opacity:.55;filter:grayscale(.5);cursor:default;box-shadow:none}
+.shpfree{display:block;width:100%;margin:6px 0;padding:12px;border-radius:16px;border:2px dashed var(--gold);background:#ffd16622;color:#ffe7a8;font:400 19px Jua,sans-serif;cursor:pointer}
+.shpw{margin-top:10px;padding:10px 12px;border-radius:14px;background:#ffffff0d}.shpw h3{margin:0 0 4px;font:400 17px Jua,sans-serif}.shpw p{margin:2px 0}.shpw small{opacity:.7}
+.shpl{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.shpl li{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:12px;padding:8px 10px}.shpl li span{flex:1;display:grid;text-align:left}.shpl li small{opacity:.7;font-size:12px}.shpl li b{font:400 16px Jua,sans-serif;color:var(--gold);white-space:nowrap}.shpl .next{height:38px;width:auto;margin:0;padding:0 12px;font-size:15px}.shpl .ghost{height:36px;padding:0 10px;font-size:14px}
+.shadd{display:flex;gap:6px;flex-wrap:wrap}.shadd input{flex:1 1 120px;height:42px;border-radius:10px;border:2px solid #474a85;background:#fffaf0;color:#3a2a20;padding:0 10px;font:16px inherit}.shadd .next{height:42px;width:auto;margin:0;padding:0 16px;font-size:16px}
+.shpkid{margin:6px auto 0;padding:8px 14px;border-radius:14px;background:#ffd16622;border:2px solid var(--gold);font:400 18px Jua,sans-serif;color:#ffe7a8;text-align:center}.shpkid b{color:var(--gold)}
+.shpplus{display:inline-block;margin-left:6px;padding:0 8px;border-radius:10px;background:#ffd16633;color:var(--gold);font-size:15px;animation:shpup .9s ease-out}@keyframes shpup{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 .rest{text-align:center;display:grid;gap:12px;justify-items:center}
 .rest .moon{font-size:70px}
 .reward p{margin:0;color:var(--soft)}
@@ -914,6 +927,7 @@ body.full .wrap{padding-top:calc(8px + env(safe-area-inset-top))}
       <button class="ibtn" id="mycard" aria-label="See my card and stickers" title="My card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M12 8.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/></svg><span class="bl">My card</span></button>
       <button class="ibtn" id="rkbtn" aria-label="See rankings" title="Ranks"><span aria-hidden="true" style="font-size:20px;line-height:1">🏆</span><span class="bl">Ranks</span></button>
       <button class="ibtn" id="shbtn" aria-label="Share with friends" title="Share with friends"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7a3 3 0 0 0 .1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16z" fill="#ffd166"/></svg><span class="bl">Share</span><i class="shn" id="shn"></i></button>
+      <button class="ibtn" id="shopbtn" style="display:none" aria-label="Horongi Shop" title="Horongi Shop"><span aria-hidden="true" style="font-size:20px;line-height:1">🛒</span><span class="bl">Shop</span></button>
       <button class="ibtn" id="pcbtn" aria-label="Parents' corner" title="Parents' corner"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M2.5 20c.5-4.2 2.6-6.5 5.5-6.5s5 2.3 5.5 6.5M13.5 20c.4-3 1.6-4.8 3.5-4.8s3.1 1.8 3.5 4.8"/></svg><span class="bl">Parents</span></button>
       <button class="ibtn" id="snd" aria-label="Sound on/off" title="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span class="bl son">Sound</span><span class="bl soff">Muted</span></button>
     </div>
@@ -1190,7 +1204,7 @@ function selectStep(){
   applySet();const cur=$('lvl').value,opts=[...$('lvl').options];
   const lvBtn=o=>{const lock=o.value==='lock',t=o.textContent.replace(/^🔒\s*/,'').split(' · ');
     return `<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}</b><small>${esc(t[1]||'')}</small>${lock?'<i>Unlocks after you send feedback</i>':+o.value>1?'<i>🌴 Jungle</i>':'<i>🌙 Moonlit Alley</i>'}</button>`};
-  const tl=[['rkbtn','🏆','Ranks'],['mycard','🃏','My card'],['attbtn','🏮','Daily'],['shbtn','💬','Invite'],['pcbtn','👪','Parents'],['snd',sound?'🔊':'🔈','Sound']];
+  const tl=[['rkbtn','🏆','Ranks'],['mycard','🃏','My card'],['attbtn','🏮','Daily'],['shbtn','💬','Invite'],['pcbtn','👪','Parents'],['snd',sound?'🔊':'🔈','Sound']];shopUi();if(shop().on)tl.splice(4,0,['shopbtn','🛒','Shop']);
   $('front').innerHTML=`<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(heroAt(grow()).kind)} · ${grow()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
    <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
    <h2 class="fr-h">① Pick a level</h2><div class="frlvs">${opts.map(lvBtn).join('')}</div>
@@ -1744,7 +1758,7 @@ function pick(c){
   const v=+c.dataset.v;
   if(v===cur.ans){
     tmStop();runHit(tries===0);busy=true;c.classList.add('yes');if(cur.op==='+')S.add++;else S.sub++;lsQ(cur.op,tries===0);if(tries===0)jFirst++;save();$('blank').textContent=v;if(cur.rq){$('eqline').classList.add('show');if(cur.vis)$('its').innerHTML=cur.vis}burst(c);tone([659,784,1047]);
-    const ci=rnd(0,CHEER.length-1),m=CHEER[ci];$('msg').textContent=m;
+    const ci=rnd(0,CHEER.length-1),m=CHEER[ci];$('msg').textContent=m;{const sa=shopHit(tries===0);if(sa)$('msg').insertAdjacentHTML('beforeend',` <span class="shpplus">+${pt(sa)}</span>`)}
     qi++;prog();
     if(tries>0)wrong.push({a:cur.a,b:cur.b,op:cur.op,item:SC[si].item});
     if(tries===0){spRun++;spG('pop');if(spRun===1&&!store.get('sptip','')){store.set('sptip','1');toast('🔍 Each first-try answer fills one magnifier dot. Fill all 6 for spot the difference!')}if(spRun>=SPN)toast('🔍 6 in a row! Spot the difference is opening!')}else spMiss();
@@ -2756,13 +2770,87 @@ function bindPcGift(){
   $('pcc').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const k=b.dataset.pg,useGift=(S.gift||0)>0;const c=makeGiftCode(k,useGift);pcGiftNew={c,k};pcGiftOk=true;tone([523,659,784,1047],.09);showPC('gift');burst($('pcc').querySelector('.gnew')||$('pcc'))});
   $('pcc').querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Really delete?';return}S.codes=(S.codes||[]).filter(x=>x.c!==b.dataset.gdel);if(pcGiftNew&&pcGiftNew.c===b.dataset.gdel)pcGiftNew=null;save();showPC('gift')});
 }
+/* ---------- 호롱 상점 ----------
+   한 번에 맞힌 문제마다 상점 포인트가 쌓여요(기본 10P, 하루 한도는 부모님이 정해요).
+   10문제를 연속으로 한 번에 맞히면 무료 간식 쿠폰 1장(하루 1장).
+   아이가 '사 주세요!'를 누르면 포인트(또는 쿠폰)가 빠지고 구매 요청이 남아요. 카톡 공유 창으로 부모님께 알리고,
+   부모님은 실제로 사 준 뒤 부모님 코너 → 상점에서 '사 줬어요'를 눌러요. 거절하면 '돌려주기'로 포인트가 돌아가요.
+   게임은 돈을 받거나 보내지 않아요. 기본은 꺼져 있고 부모님 코너에서 켜요.
+   S.shop={on,per(문제당),cap(하루 최대, 0=없음),sn(간식 쿠폰),pts,dd/dn(오늘 날짜·오늘 받은 포인트),cd(쿠폰 받은 날),cp(쿠폰 수),run(연속 정답),
+           items:[{e,n,p}], req:[{e,n,p,t(요청한 날),st:'w'|'ok'|'back',f(무료 쿠폰),d(처리한 날)}]} */
+const SHOP_ITEMS=[['🏪','Dollar store $1',1000],['🏪','Dollar store $3',3000],['🏪','Dollar store $5',5000],['🍗','Fried chicken',15000],['🍭','Corner shop $1',1000],['🍭','Corner shop $3',3000],['🍭','Corner shop $5',5000]];
+const SNACKS=[['🍦','Ice cream'],['🍫','Chocolate'],['🍪','Chips'],['🍬','Candy'],['🧃','Juice'],['🍓','Fruit']];
+const SHOP_RUN=10;
+function shop(){let O=S.shop;if(!O||typeof O!=='object')O=S.shop={on:0,per:10,cap:0,sn:1,pts:0,items:SHOP_ITEMS.map(([e,n,p])=>({e,n,p})),req:[]};
+  if(!Array.isArray(O.items))O.items=SHOP_ITEMS.map(([e,n,p])=>({e,n,p}));O.req=O.req||[];O.pts=O.pts||0;O.run=O.run||0;O.cp=O.cp||0;if(O.per==null)O.per=10;if(O.cap==null)O.cap=0;if(O.sn==null)O.sn=1;return O}
+const pt=n=>`${(+n||0).toLocaleString()}P`;
+function shopUi(){const b=$('shopbtn');if(b)b.style.display=shop().on?'':'none'}
+/* 문제를 맞혔을 때: 한 번에 맞혔으면 포인트·연속 정답, 아니면 연속 정답만 0으로. 받은 포인트를 돌려줘요 */
+function shopHit(first){const O=shop();if(!O.on)return 0;if(!first){if(O.run){O.run=0;save()}return 0}
+  const d=today();if(O.dd!==d){O.dd=d;O.dn=0}
+  const add=O.cap?Math.max(0,Math.min(O.per,O.cap-O.dn)):O.per;O.pts+=add;O.dn+=add;
+  if(O.sn&&++O.run>=SHOP_RUN){O.run=0;if(O.cd!==d){O.cd=d;O.cp++;setTimeout(()=>toast('🎁 10 in a row! You got a free snack coupon. Pick a snack in the shop!'),1200)}}
+  save();return add}
+const SHOP_KID=O=>`<p class="shpkid">🛒 My shop points <b>${pt(O.pts)}</b>${O.cp?` · 🎁 ${O.cp} snack coupon(s)`:''}</p>`;
+document.body.insertAdjacentHTML('beforeend','<div class="ov" id="shp" hidden role="dialog" aria-modal="true" aria-label="Horongi Shop"><div class="box shpbox"><button class="ibtn cls" id="shpx" aria-label="Close">✕</button><div id="shpc"></div></div></div>');
+$('shpx').addEventListener('click',()=>{$('shp').hidden=true});
+$('shp').addEventListener('click',e=>{if(e.target===$('shp'))$('shp').hidden=true});
+function shopBuy(v){const O=shop();let it;
+  if(v.f){if(O.cp<1)return null;O.cp--;it={e:SNACKS[v.ask][0],n:SNACKS[v.ask][1],p:0}}
+  else{it=O.items[v.ask];if(!it||O.pts<it.p)return null;O.pts-=it.p}
+  const r={e:it.e,n:it.n,p:it.p,t:today(),st:'w',f:v.f?1:0};O.req.push(r);if(O.req.length>100)O.req=O.req.slice(-100);save();tone([523,659,784,1047],.1);return r}
+async function shopNotify(r,out){
+  const txt=`🛒 [Horongi Math Adventure shop]\n${name} is asking for: ${r.e} ${r.n}${r.f?' (free snack coupon)':` (${pt(r.p)})`}\nAfter you buy it, tap 'Bought it' in the game's Parents' corner → 🛒 Shop.`;
+  if(navigator.share){try{await navigator.share({text:txt});out.innerHTML='<p class="sub rkcp">✅ Sent! Your grown-up will get it for you after they check.</p>';return}catch(e){if(e&&e.name==='AbortError')return}}
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  out.innerHTML=ok?'<p class="sub rkcp">✅ <b>Copied!</b> <b>Paste</b> it into a message to your grown-up and send it.</p>'
+    :`<p class="sub">Press and hold the text below to copy it, then send it to your grown-up.</p><textarea class="shcopy" rows="4" readonly>${esc(txt)}</textarea>`}
+function shopOpen(v){const O=shop(),c=$('shpc');let h;
+  if(v==='snack')h=`<h2>🎁 Pick a free snack</h2><p class="sub">Use 1 coupon to pick one snack.</p><div class="shpg">${SNACKS.map(([e,n],i)=>`<button class="shpi ok" type="button" data-sn="${i}"><span class="shpe">${e}</span><b>${n}</b></button>`).join('')}</div><div class="drwbtns"><button class="ghost" id="shpback">← Back to shop</button></div>`;
+  else if(v&&v.ask!=null){const it=v.f?{e:SNACKS[v.ask][0],n:SNACKS[v.ask][1],p:0}:O.items[v.ask];
+    h=`<h2>${it.e} ${esc(it.n)}</h2><p class="sub">${v.f?'This uses 1 free snack coupon.':`This uses ${pt(it.p)}. You'll have ${pt(O.pts-it.p)} left.`}<br>Ask your grown-up to buy it?</p><div class="drwbtns"><button class="next" id="shpyes">Please buy it!</button><button class="ghost" id="shpno">Let me think again</button></div>`}
+  else if(v&&v.sent){const r=v.sent;h=`<h2>📮 You asked your grown-up!</h2><p class="sub">${r.e} <b>${esc(r.n)}</b><br>Let your grown-up know with a message.</p><div class="drwbtns"><button class="kbtn" id="shpkk">💬 Tell my grown-up</button></div><div class="rkout" id="shpko" aria-live="polite"></div><div class="drwbtns"><button class="ghost" id="shpback">← Back to shop</button></div>`}
+  else{const w=O.req.filter(r=>r.st==='w');
+    h=`<h2>🛒 Horongi Shop</h2><p class="shppt">My points <b>${pt(O.pts)}</b></p><p class="sub shphow">Get ${pt(O.per)} for every question you get right on the first try.${O.sn?' Get 10 right in a row on the first try for a free snack coupon!':''}</p>
+     ${O.cp?`<button class="shpfree" type="button" id="shpfree">🎁 ${O.cp} free snack coupon(s) · Pick a snack</button>`:''}
+     <div class="shpg">${O.items.map((it,i)=>{const ok=O.pts>=it.p,pc=Math.min(100,Math.floor(O.pts/it.p*100)||0);return `<div class="shpi${ok?' ok':''}"><span class="shpe">${it.e}</span><b>${esc(it.n)}</b><span class="shpp">${pt(it.p)}</span><i class="shpbar" aria-hidden="true"><i style="width:${pc}%"></i></i><button class="next" type="button" data-buy="${i}"${ok?'':' disabled'}>${ok?'Please buy it!':`${pt(it.p-O.pts)} more to go`}</button></div>`}).join('')}</div>
+     ${w.length?`<div class="shpw"><h3>⏳ Waiting for your grown-up</h3>${w.map(r=>`<p>${r.e} ${esc(r.n)} <small>${r.t}</small></p>`).join('')}</div>`:''}`}
+  c.innerHTML=h;$('shp').hidden=false;$('shp').scrollTop=0;
+  c.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>shopOpen({ask:+b.dataset.buy})));
+  c.querySelectorAll('[data-sn]').forEach(b=>b.addEventListener('click',()=>shopOpen({ask:+b.dataset.sn,f:1})));
+  const on=(id,f)=>{const e=$(id);if(e)e.addEventListener('click',f)};
+  on('shpfree',()=>shopOpen('snack'));on('shpback',()=>shopOpen());on('shpno',()=>shopOpen(v&&v.f?'snack':undefined));
+  on('shpyes',()=>{const r=shopBuy(v);if(r)shopOpen({sent:r});else shopOpen()});
+  on('shpkk',()=>shopNotify(v.sent,$('shpko')))}
+function pcShop(){const O=shop(),R=O.req.map((r,i)=>({...r,i})),w=R.filter(r=>r.st==='w'),h=R.filter(r=>r.st!=='w').slice(-20).reverse();
+  const B=(k,v,cur,t)=>`<button class="ghost" data-${k}="${v}" aria-pressed="${cur}" style="${cur?'border-color:var(--gold);background:#474a85':''}">${t}</button>`;
+  return `<div class="pcsec"><div class="pcard"><h3>🛒 Horongi Shop</h3><p>Your child earns points for each question answered right on the first try. When they tap 'Please buy it!' in the shop, you get a request. The game never takes or sends money. Buy the item yourself, then tap 'Bought it' below.</p>
+   <div class="plim">${B('shon',1,!!O.on,'On')}${B('shon',0,!O.on,'Off')}</div><p>Child's points <b>${pt(O.pts)}</b> · ${O.cp} snack coupon(s)</p></div>
+   <div class="pcard"><h3>Requests <small>${w.length}</small></h3>${w.length?`<ul class="shpl">${w.map(r=>`<li><span>${r.e} ${esc(r.n)}<small>${r.t} · ${r.f?'Free snack coupon':pt(r.p)}</small></span><button class="next" data-shok="${r.i}">Bought it</button><button class="ghost" data-shback="${r.i}">Give back</button></li>`).join('')}</ul>`:'<p>No new requests.</p>'}</div>
+   <div class="pcard"><h3>Point rules</h3><p>Per question right on the first try</p><div class="plim">${[5,10,20].map(m=>B('shper',m,O.per===m,pt(m))).join('')}</div>
+    <p>Daily maximum</p><div class="plim">${[0,200,300,500].map(m=>B('shcap',m,O.cap===m,m?pt(m):'No limit')).join('')}</div>
+    <p>10 in a row → free snack coupon (1 a day)</p><div class="plim">${B('shsn',1,!!O.sn,'On')}${B('shsn',0,!O.sn,'Off')}</div></div>
+   <div class="pcard"><h3>Items</h3><ul class="shpl">${O.items.map((it,i)=>`<li><span>${it.e} ${esc(it.n)}</span><b>${pt(it.p)}</b><button class="ghost" data-shdel="${i}" aria-label="Remove ${esc(it.n)}">Remove</button></li>`).join('')}</ul>
+    <div class="shadd"><input id="shan" maxlength="20" placeholder="Item name" aria-label="Item name"><input id="shap" type="number" min="10" step="10" inputmode="numeric" placeholder="Points" aria-label="Points"><button class="next" id="shaok">Add</button></div><p class="pcmsg" id="shamsg"></p></div>
+   ${h.length?`<div class="pcard"><h3>History</h3><ul class="shpl done">${h.map(r=>`<li><span>${r.e} ${esc(r.n)}<small>${r.t}${r.d?` → ${r.d}`:''}</small></span><b>${r.st==='ok'?'Bought it':'Given back'}</b></li>`).join('')}</ul></div>`:''}</div>`}
+function bindShop(){const c=$('pcc'),O=shop(),re=()=>showPC('shop');
+  const each=(k,f)=>c.querySelectorAll(`[data-${k}]`).forEach(b=>b.addEventListener('click',()=>{f(b.getAttribute(`data-${k}`));save();re()}));
+  each('shon',v=>{O.on=+v;shopUi();toast(O.on?'The Horongi Shop is on. A 🛒 Shop button appears at the top.':'The Horongi Shop is off.')});
+  each('shper',v=>{O.per=+v});each('shcap',v=>{O.cap=+v});each('shsn',v=>{O.sn=+v});
+  each('shok',v=>{const r=O.req[+v];if(r){r.st='ok';r.d=today()}});
+  each('shback',v=>{const r=O.req[+v];if(r&&r.st==='w'){r.st='back';r.d=today();if(r.f)O.cp++;else O.pts+=r.p}});
+  each('shdel',v=>{O.items.splice(+v,1)});
+  const ok=$('shaok');if(ok)ok.addEventListener('click',()=>{const n=$('shan').value.trim(),p=Math.round(+$('shap').value||0);
+    if(!n||p<10){$('shamsg').textContent='Enter an item name and at least 10 points.';return}O.items.push({e:'🎁',n:n.slice(0,20),p});save();re()})}
+
 function showPC(tab){if(tab!=='gift'){pcGiftOk=false;pcGiftNew=null}pcTab=tab;
-  const T=[['rep','📊 Report'],['gift','🎁 Gift codes'],['lim','⏰ Play rules'],['sv','📝 Survey'],['inf','🔒 Info']];
+  const T=[['rep','📊 Report'],['gift','🎁 Gift codes'],['lim','⏰ Play rules'],['shop','🛒 Shop'],['sv','📝 Survey'],['inf','🔒 Info']];
   $('pcc').innerHTML=`<h2>Parents' corner</h2><div class="pctabs" role="tablist">${T.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</div>
    ${tab==='rep'?pcReport():tab==='gift'?pcGift():tab==='lim'?pcLimit():tab==='sv'?pcSurvey():pcInfo()}`;
+  if(tab==='shop'){const sc=$('pcc').querySelector('.pcsec');if(sc)sc.outerHTML=pcShop()}
   $('pc').hidden=false;$('pc').scrollTop=0;
   $('pcc').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>showPC(b.dataset.t)));
-  if(tab==='gift')bindPcGift();
+  if(tab==='gift')bindPcGift();if(tab==='shop')bindShop();
   const pw=$('pcpw');if(pw)pw.addEventListener('click',()=>{$('pc').hidden=true;parentSetup(()=>{toast('Password saved!');showPC('inf')})});
   const cp=$('pccopy');if(cp)cp.addEventListener('click',async()=>{const t=pcReportText();try{await navigator.clipboard.writeText(t);$('pcmsg').textContent='Copied! Paste it into a message to share.'}catch(e){$('pcmsg').textContent=t}});
   $('pcc').querySelectorAll('[data-rdm]').forEach(b=>b.addEventListener('click',()=>{store.set('rdm',b.dataset.rdm);showPC('lim');toast(b.dataset.rdm==='1'?'Read-aloud mode is on.':'Read-aloud mode is off.')}));
@@ -2794,7 +2882,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hideCodes()
 window.addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())hideCodes()},300));
 $('pcx').addEventListener('click',()=>{pcGiftOk=false;pcGiftNew=null});
 $('att').addEventListener('click',e=>{if(e.target===$('att'))hideCodes()});
-$('pcbtn').addEventListener('click',openPC);
+$('pcbtn').addEventListener('click',openPC);$('shopbtn').addEventListener('click',()=>shopOpen());
 $('pcx').addEventListener('click',()=>{$('pc').hidden=true});
 $('pc').addEventListener('click',e=>{if(e.target===$('pc')&&!$('pcx').hidden)$('pc').hidden=true});
 
@@ -2812,6 +2900,7 @@ function ending(){
       <div class="evo" id="evo" aria-live="polite"></div>
       <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
       <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`On to the next level · ${LVN[nl]}`:`🔒 Send feedback to unlock ${LVN[nl]}`}</button>`:`<button class="next" id="lvup">Master level once more!</button>`}<button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>`;
+    if(shop().on){const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',SHOP_KID(shop()))}
     bindCoupon($('panel'));bindFb(lv,()=>{const u=$('lvup');if(u&&lv<6&&lvOpen()>=nl){u.textContent=`On to the next level · ${LVN[nl]}`;u.classList.add('flash')}});
     tone([523,659,784,1047,1319],.16);burst($('panel').querySelector('.slot.new')||$('panel'));
     setTimeout(()=>{

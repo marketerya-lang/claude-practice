@@ -6034,5 +6034,197 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "호롱 상점",
+"kind": "attr",
+"n": 1,
+"line": 0
+},
+{
+"ko": "상점",
+"kind": "html",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'상점'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'다이소 1,000원'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'다이소 3,000원'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'다이소 5,000원'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'치킨 1마리'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'철이네 1,000원'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'철이네 3,000원'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'철이네 5,000원'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'아이스크림'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'초콜릿'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'과자'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'사탕'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'음료수'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'과일'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🎁 10문제 연속 정답! 무료 간식 쿠폰을 받았어요. 상점에서 간식을 골라요!'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"shpkid\">🛒 내 상점 포인트 <b>${pt(O.pts)}</b>${O.cp?` · 🎁 간식 쿠폰 ${O.cp}장`:''}</p>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'<div class=\"ov\" id=\"shp\" hidden role=\"dialog\" aria-modal=\"true\" aria-label=\"호롱 상점\"><div class=\"box shpbox\"><button class=\"ibtn cls\" id=\"shpx\" aria-label=\"닫기\">✕</button><div id=\"shpc\"></div></div></div>'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`🛒 [호롱이 수학 모험 상점]\\n${jo(name,'이','가')} 부탁해요: ${r.e} ${r.n}${r.f?' (무료 간식 쿠폰)':` (${pt(r.p)})`}\\n사 주신 뒤 게임의 부모님 코너 → 🛒 상점에서 '사 줬어요'를 눌러 주세요.`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'<p class=\"sub rkcp\">✅ 보냈어요! 부모님이 확인하면 사 주실 거야.</p>'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'<p class=\"sub rkcp\">✅ <b>복사했어요!</b> 카카오톡 부모님 대화방 입력칸을 <b>길게 눌러 붙여넣기</b> 후 보내 주세요.</p>'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"sub\">아래 글을 길게 눌러 복사해 부모님께 보내 주세요.</p><textarea class=\"shcopy\" rows=\"4\" readonly>${esc(txt)}</textarea>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>🎁 무료 간식 고르기</h2><p class=\"sub\">쿠폰 1장으로 간식 하나를 골라요.</p><div class=\"shpg\">${SNACKS.map(([e,n],i)=>`<button class=\"shpi ok\" type=\"button\" data-sn=\"${i}\"><span class=\"shpe\">${e}</span><b>${n}</b></button>`).join('')}</div><div class=\"drwbtns\"><button class=\"ghost\" id=\"shpback\">← 상점으로</button></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>${it.e} ${esc(it.n)}</h2><p class=\"sub\">${v.f?'무료 간식 쿠폰 1장을 써요.':`${pt(it.p)}를 써요. 남는 포인트는 ${pt(O.pts-it.p)}예요.`}<br>부모님께 사 달라고 할까요?</p><div class=\"drwbtns\"><button class=\"next\" id=\"shpyes\">사 주세요!</button><button class=\"ghost\" id=\"shpno\">다시 생각할래</button></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>📮 부모님께 부탁했어요!</h2><p class=\"sub\">${r.e} <b>${esc(r.n)}</b><br>카톡으로 부모님께 알려 드려요.</p><div class=\"drwbtns\"><button class=\"kbtn\" id=\"shpkk\">💬 카톡으로 부모님께 알리기</button></div><div class=\"rkout\" id=\"shpko\" aria-live=\"polite\"></div><div class=\"drwbtns\"><button class=\"ghost\" id=\"shpback\">← 상점으로</button></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>🛒 호롱 상점</h2><p class=\"shppt\">내 포인트 <b>${pt(O.pts)}</b></p><p class=\"sub shphow\">문제를 한 번에 맞히면 ${pt(O.per)}씩 모여요.${O.sn?' 10문제를 연속으로 한 번에 맞히면 무료 간식 쿠폰!':''}</p>\n     ${O.cp?`<button class=\"shpfree\" type=\"button\" id=\"shpfree\">🎁 무료 간식 쿠폰 ${O.cp}장 · 간식 고르기</button>`:''}\n     <div class=\"shpg\">${O.items.map((it,i)=>{const ok=O.pts>=it.p,pc=Math.min(100,Math.floor(O.pts/it.p*100)||0);return `<div class=\"shpi${ok?' ok':''}\"><span class=\"shpe\">${it.e}</span><b>${esc(it.n)}</b><span class=\"shpp\">${pt(it.p)}</span><i class=\"shpbar\" aria-hidden=\"true\"><i style=\"width:${pc}%\"></i></i><button class=\"next\" type=\"button\" data-buy=\"${i}\"${ok?'':' disabled'}>${ok?'사 주세요!':`${pt(it.p-O.pts)} 더 모아요`}</button></div>`}).join('')}</div>\n     ${w.length?`<div class=\"shpw\"><h3>⏳ 부모님께 부탁한 것</h3>${w.map(r=>`<p>${r.e} ${esc(r.n)} <small>${r.t}</small></p>`).join('')}</div>`:''}`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"pcsec\"><div class=\"pcard\"><h3>🛒 호롱 상점</h3><p>아이가 문제를 한 번에 맞히면 포인트가 쌓이고, 상점에서 '사 주세요!'를 누르면 구매 요청이 와요. 게임은 돈을 받거나 보내지 않아요. 부모님이 직접 사 주신 뒤 아래에서 '사 줬어요'를 눌러 주세요.</p>\n   <div class=\"plim\">${B('shon',1,!!O.on,'켜기')}${B('shon',0,!O.on,'끄기')}</div><p>아이 포인트 <b>${pt(O.pts)}</b> · 간식 쿠폰 ${O.cp}장</p></div>\n   <div class=\"pcard\"><h3>구매 요청 <small>${w.length}개</small></h3>${w.length?`<ul class=\"shpl\">${w.map(r=>`<li><span>${r.e} ${esc(r.n)}<small>${r.t} · ${r.f?'무료 간식 쿠폰':pt(r.p)}</small></span><button class=\"next\" data-shok=\"${r.i}\">사 줬어요</button><button class=\"ghost\" data-shback=\"${r.i}\">돌려주기</button></li>`).join('')}</ul>`:'<p>새 요청이 없어요.</p>'}</div>\n   <div class=\"pcard\"><h3>포인트 규칙</h3><p>한 번에 맞힌 문제 하나에</p><div class=\"plim\">${[5,10,20].map(m=>B('shper',m,O.per===m,pt(m))).join('')}</div>\n    <p>하루 최대</p><div class=\"plim\">${[0,200,300,500].map(m=>B('shcap',m,O.cap===m,m?pt(m):'제한 없음')).join('')}</div>\n    <p>10문제 연속 정답 → 무료 간식 쿠폰 (하루 1장)</p><div class=\"plim\">${B('shsn',1,!!O.sn,'켜기')}${B('shsn',0,!O.sn,'끄기')}</div></div>\n   <div class=\"pcard\"><h3>상품 목록</h3><ul class=\"shpl\">${O.items.map((it,i)=>`<li><span>${it.e} ${esc(it.n)}</span><b>${pt(it.p)}</b><button class=\"ghost\" data-shdel=\"${i}\" aria-label=\"${esc(it.n)} 빼기\">빼기</button></li>`).join('')}</ul>\n    <div class=\"shadd\"><input id=\"shan\" maxlength=\"20\" placeholder=\"상품 이름\" aria-label=\"상품 이름\"><input id=\"shap\" type=\"number\" min=\"10\" step=\"10\" inputmode=\"numeric\" placeholder=\"포인트\" aria-label=\"포인트\"><button class=\"next\" id=\"shaok\">추가</button></div><p class=\"pcmsg\" id=\"shamsg\"></p></div>\n   ${h.length?`<div class=\"pcard\"><h3>지난 기록</h3><ul class=\"shpl done\">${h.map(r=>`<li><span>${r.e} ${esc(r.n)}<small>${r.t}${r.d?` → ${r.d}`:''}</small></span><b>${r.st==='ok'?'사 줬어요':'돌려줌'}</b></li>`).join('')}</ul></div>`:''}</div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'호롱 상점을 켰어요. 맨 위 🛒 상점 버튼이 생겨요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'호롱 상점을 껐어요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'상품 이름과 10 이상의 포인트를 써 주세요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🛒 상점'",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]

@@ -481,3 +481,78 @@ There was a gift inside the capsule!
 <div class="sldrop">${g.map(([k,nm,c])=>`<div class="drop"><div class="dicon">${slIc(k,56)}</div><b>${esc(nm)}</b><small>×${c}</small></div>`).join('')}</div>
           ${g.some(x=>x[0]==='ticket')?'<p class="sub">🎟️ When play time for today runs out, use a ticket to play 10 more minutes.</p>':''}${g.some(x=>x[0]==='wear')?'<p class="sub">🎀 Put on new clothes in the wardrobe under [My card].</p>':''}
           <button class="next" id="slok">Collect!</button>
+@@ 1006
+Horongi Shop
+@@ 1007
+Shop
+@@ 1008
+Shop
+@@ 1009
+Dollar store $1
+@@ 1010
+Dollar store $3
+@@ 1011
+Dollar store $5
+@@ 1012
+Fried chicken
+@@ 1013
+Corner shop $1
+@@ 1014
+Corner shop $3
+@@ 1015
+Corner shop $5
+@@ 1016
+Ice cream
+@@ 1017
+Chocolate
+@@ 1018
+Chips
+@@ 1019
+Candy
+@@ 1020
+Juice
+@@ 1021
+Fruit
+@@ 1022
+🎁 10 in a row! You got a free snack coupon. Pick a snack in the shop!
+@@ 1023
+<p class="shpkid">🛒 My shop points <b>${pt(O.pts)}</b>${O.cp?` · 🎁 ${O.cp} snack coupon(s)`:''}</p>
+@@ 1024
+<div class="ov" id="shp" hidden role="dialog" aria-modal="true" aria-label="Horongi Shop"><div class="box shpbox"><button class="ibtn cls" id="shpx" aria-label="Close">✕</button><div id="shpc"></div></div></div>
+@@ 1025
+🛒 [Horongi Math Adventure shop]\n${name} is asking for: ${r.e} ${r.n}${r.f?' (free snack coupon)':` (${pt(r.p)})`}\nAfter you buy it, tap 'Bought it' in the game's Parents' corner → 🛒 Shop.
+@@ 1026
+<p class="sub rkcp">✅ Sent! Your grown-up will get it for you after they check.</p>
+@@ 1027
+<p class="sub rkcp">✅ <b>Copied!</b> <b>Paste</b> it into a message to your grown-up and send it.</p>
+@@ 1028
+<p class="sub">Press and hold the text below to copy it, then send it to your grown-up.</p><textarea class="shcopy" rows="4" readonly>${esc(txt)}</textarea>
+@@ 1029
+<h2>🎁 Pick a free snack</h2><p class="sub">Use 1 coupon to pick one snack.</p><div class="shpg">${SNACKS.map(([e,n],i)=>`<button class="shpi ok" type="button" data-sn="${i}"><span class="shpe">${e}</span><b>${n}</b></button>`).join('')}</div><div class="drwbtns"><button class="ghost" id="shpback">← Back to shop</button></div>
+@@ 1030
+<h2>${it.e} ${esc(it.n)}</h2><p class="sub">${v.f?'This uses 1 free snack coupon.':`This uses ${pt(it.p)}. You'll have ${pt(O.pts-it.p)} left.`}<br>Ask your grown-up to buy it?</p><div class="drwbtns"><button class="next" id="shpyes">Please buy it!</button><button class="ghost" id="shpno">Let me think again</button></div>
+@@ 1031
+<h2>📮 You asked your grown-up!</h2><p class="sub">${r.e} <b>${esc(r.n)}</b><br>Let your grown-up know with a message.</p><div class="drwbtns"><button class="kbtn" id="shpkk">💬 Tell my grown-up</button></div><div class="rkout" id="shpko" aria-live="polite"></div><div class="drwbtns"><button class="ghost" id="shpback">← Back to shop</button></div>
+@@ 1032
+<h2>🛒 Horongi Shop</h2><p class="shppt">My points <b>${pt(O.pts)}</b></p><p class="sub shphow">Get ${pt(O.per)} for every question you get right on the first try.${O.sn?' Get 10 right in a row on the first try for a free snack coupon!':''}</p>
+     ${O.cp?`<button class="shpfree" type="button" id="shpfree">🎁 ${O.cp} free snack coupon(s) · Pick a snack</button>`:''}
+     <div class="shpg">${O.items.map((it,i)=>{const ok=O.pts>=it.p,pc=Math.min(100,Math.floor(O.pts/it.p*100)||0);return `<div class="shpi${ok?' ok':''}"><span class="shpe">${it.e}</span><b>${esc(it.n)}</b><span class="shpp">${pt(it.p)}</span><i class="shpbar" aria-hidden="true"><i style="width:${pc}%"></i></i><button class="next" type="button" data-buy="${i}"${ok?'':' disabled'}>${ok?'Please buy it!':`${pt(it.p-O.pts)} more to go`}</button></div>`}).join('')}</div>
+     ${w.length?`<div class="shpw"><h3>⏳ Waiting for your grown-up</h3>${w.map(r=>`<p>${r.e} ${esc(r.n)} <small>${r.t}</small></p>`).join('')}</div>`:''}
+@@ 1033
+<div class="pcsec"><div class="pcard"><h3>🛒 Horongi Shop</h3><p>Your child earns points for each question answered right on the first try. When they tap 'Please buy it!' in the shop, you get a request. The game never takes or sends money. Buy the item yourself, then tap 'Bought it' below.</p>
+   <div class="plim">${B('shon',1,!!O.on,'On')}${B('shon',0,!O.on,'Off')}</div><p>Child's points <b>${pt(O.pts)}</b> · ${O.cp} snack coupon(s)</p></div>
+   <div class="pcard"><h3>Requests <small>${w.length}</small></h3>${w.length?`<ul class="shpl">${w.map(r=>`<li><span>${r.e} ${esc(r.n)}<small>${r.t} · ${r.f?'Free snack coupon':pt(r.p)}</small></span><button class="next" data-shok="${r.i}">Bought it</button><button class="ghost" data-shback="${r.i}">Give back</button></li>`).join('')}</ul>`:'<p>No new requests.</p>'}</div>
+   <div class="pcard"><h3>Point rules</h3><p>Per question right on the first try</p><div class="plim">${[5,10,20].map(m=>B('shper',m,O.per===m,pt(m))).join('')}</div>
+    <p>Daily maximum</p><div class="plim">${[0,200,300,500].map(m=>B('shcap',m,O.cap===m,m?pt(m):'No limit')).join('')}</div>
+    <p>10 in a row → free snack coupon (1 a day)</p><div class="plim">${B('shsn',1,!!O.sn,'On')}${B('shsn',0,!O.sn,'Off')}</div></div>
+   <div class="pcard"><h3>Items</h3><ul class="shpl">${O.items.map((it,i)=>`<li><span>${it.e} ${esc(it.n)}</span><b>${pt(it.p)}</b><button class="ghost" data-shdel="${i}" aria-label="Remove ${esc(it.n)}">Remove</button></li>`).join('')}</ul>
+    <div class="shadd"><input id="shan" maxlength="20" placeholder="Item name" aria-label="Item name"><input id="shap" type="number" min="10" step="10" inputmode="numeric" placeholder="Points" aria-label="Points"><button class="next" id="shaok">Add</button></div><p class="pcmsg" id="shamsg"></p></div>
+   ${h.length?`<div class="pcard"><h3>History</h3><ul class="shpl done">${h.map(r=>`<li><span>${r.e} ${esc(r.n)}<small>${r.t}${r.d?` → ${r.d}`:''}</small></span><b>${r.st==='ok'?'Bought it':'Given back'}</b></li>`).join('')}</ul></div>`:''}</div>
+@@ 1034
+The Horongi Shop is on. A 🛒 Shop button appears at the top.
+@@ 1035
+The Horongi Shop is off.
+@@ 1036
+Enter an item name and at least 10 points.
+@@ 1037
+🛒 Shop
