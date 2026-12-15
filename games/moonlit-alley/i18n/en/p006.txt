@@ -767,3 +767,152 @@ It gathers full-moon power to burst 3 flames, and guards friends with 2 wind shi
 <p class="hrmis">🦕 Haku traveled with you too: growth +${pts}${hrEvo?` · ${hrB.kind} → ${hrAt(S.hr).kind} evolved!`:''}</p>
 @@ 1120
 <p class="evo">×${dan} table done! Growth +${gain}</p>${HR_MIS(gain)}<div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>
+@@ 1121
+Burrow Village
+@@ 1122
+the glowing-mushroom entrance to Burrow Village
+@@ 1123
+Dudu the mole explorer, holding a glowing-mushroom lantern,
+@@ 1124
+Dudu the Mole Explorer
+@@ 1125
+Hi, ${n}! I'm Dudu, the mole explorer. Congratulations on graduating! This is the Times-Table World, Burrow Village. Let's count the glowing-mushroom lamps and head into the tunnel!
+@@ 1126
+Dudu-du! The path is bright now. Let's go to the ant storeroom inside!
+@@ 1127
+The Ant Movers
+@@ 1128
+Heave-ho! We're the ant movers. We each carry the same number of seeds. Can you use multiplication to count them all?
+@@ 1129
+Thanks! The pill-bug train is leaving soon. Hurry and hop on!
+@@ 1130
+Pill-Bug Train Conductor
+@@ 1131
+Choo-choo! I'm the pill-bug train conductor. Every car holds the same number of raspberries. Guess how many in all and I'll give you a ride!
+@@ 1132
+Roll, roll~ We're here! The earthworm gardener is over in the carrot patch.
+@@ 1133
+Wiggles the Earthworm Gardener
+@@ 1134
+Wiggle wiggle, welcome, ${n}! I'm Wiggles the gardener. I planted the same number of carrots in every row. Can you count them all?
+@@ 1135
+Thanks! Follow the tunnel to Rolly the beetle's marble playground.
+@@ 1136
+Rolly the Beetle
+@@ 1137
+Roll, roll~ I'm Rolly the beetle! Every pouch has the same number of marbles. Can you guess how many in all?
+@@ 1138
+Wow, you're a whiz! Hear the cricket band? It's that way!
+@@ 1139
+Cricket Bandleader
+@@ 1140
+Chirp chirp~ I'm the cricket bandleader. We play the same number of notes in every bar. Can you count all the notes?
+@@ 1141
+Great rhythm! The pangolin guardian protects the crystal cave, deep at the bottom of the burrow.
+@@ 1142
+Pangolin Guardian
+@@ 1143
+Welcome, ${n}. I am the pangolin guardian of Burrow Village. Solve these crystal puzzles and I will open the door to the outside.
+@@ 1144
+Sparkle sparkle~ The crystal door is open! The sun is waiting for you.
+@@ 1145
+Dudu-du! Surprise mission! Get the multiplication right for double growth points! But a wrong answer costs a few points.
+@@ 1146
+A prize for finishing the times-table journey. Open the treasure chest and feed Horongi or Haku.
+@@ 1147
+
+@@ 1148
+
+@@ 1149
+
+@@ 1150
+
+@@ 1151
+
+@@ 1152
+
+@@ 1153
+${K} rows of glowing-mushroom lamps are lit, with ${A} in each row. How many mushrooms in all?
+@@ 1154
+${K} ants each carry ${A} seeds. How many seeds in all?
+@@ 1155
+The pill-bug train has ${K} cars with ${A} raspberries in each. How many raspberries in all?
+@@ 1156
+We planted ${K} rows of carrots, ${A} in each row. How many carrots in all?
+@@ 1157
+There are ${K} pouches with ${A} marbles in each. How many marbles in all?
+@@ 1158
+The band played ${K} bars with ${A} notes in each. How many notes in all?
+@@ 1159
+There are ${K} boxes with ${A} crystals in each. How many crystals in all?
+@@ 1160
+${n}
+@@ 1161
+${n}
+@@ 1162
+${LVN[lv]} once more!
+@@ 1163
+🔒 Send feedback to unlock ${LVN[nl]}
+@@ 1164
+⛏️ Off to the Times-Table World!
+@@ 1165
+Times tables · 2s & 5s
+@@ 1166
+Times tables · 3s & 4s
+@@ 1167
+Times tables · 6s & 7s
+@@ 1168
+Times tables · 8s & 9s
+@@ 1169
+Times tables · Mixed
+@@ 1170
+<h2 class="fr-h w2h">⛏️ Times-Table World · Burrow Village</h2>${w.length?`<div class="frlvs">${w.map(lvBtn).join('')}</div>`:'<p class="frgrad">🔒 Opens when you graduate: earn ⭐ on “up to 20” and ⭐ on “Groups”</p>'}
+@@ 1171
+<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}${(S.flu||{})[o.value]?' ⭐':''}</b><small>${esc(t[1]||'')}</small>${lock?'<i>Unlocks after you send feedback</i>':+o.value>=7?'<i>⛏️ Burrow Village</i>':+o.value>1?'<i>🌴 Jungle</i>':'<i>🌙 Moonlit Alley</i>'}</button>
+@@ 1172
+<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(heroAt(grow()).kind)} · ${grow()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
+   <h2 class="fr-h">① Pick a level</h2>${S.grad?'<p class="frgrad">🎓 Graduated to the Times-Table World! Play the challenge level only if you want.</p>':'<p class="frgrad">🎓 Earn ⭐ on “up to 20” and ⭐ on “Groups” to graduate to the Times-Table World</p>'}<div class="frlvs">${opts.filter(o=>!(+o.value>=7)).map(lvBtn).join('')}</div>${w2Html(opts,lvBtn)}
+   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <h2 class="fr-h">② Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>
+@@ 1173
+<button class="drwx" id="rvx" aria-label="Close">✕</button><h2>📒 Missed questions</h2>${L.length?`<p class="sub"><b>${L.length}</b> questions you ran out of time on in time attack are saved here.<br>Solve them with no time limit, and if you get one <b>right on the first try</b>, it disappears from the book.</p>
+   <div class="wbl">${L.slice(-12).reverse().map(x=>`<span>${wEq(x)}</span>`).join('')}${L.length>12?`<span>…and ${L.length-12} more</span>`:''}</div><div class="drwbtns"><button class="next" id="rvgo">Start review ▶</button></div>`
+   :'<p class="sub">Nothing to review! 🎉<br>Questions you run out of time on in time attack will show up here.</p>'}
+@@ 1174
+<button class="drwx" id="rvx" aria-label="Close">✕</button><h2>📒 Review ${k+1} / ${L.length}</h2><p class="qtext">You ran out of time on this one last time. Shall we take it slowly?</p>
+   <div class="items" id="rvits">${vis}</div><div class="eq">${wEq(x)} = <span id="rvb">?</span></div>
+   <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div><p class="msg" id="rvm" aria-live="polite"></p>
+@@ 1175
+<button class="drwx" id="rkx" aria-label="Close">✕</button><h2>🏆 Rankings</h2>
+   ${msg?`<p class="rkmsg">${esc(msg)}</p>`:''}
+   <div class="rktabs rksc" role="tablist" aria-label="Scope"><button class="${sc==='home'?'on':''}" data-rs="home" role="tab" aria-selected="${sc==='home'}">🏠 Our family</button><button class="${sc==='fr'?'on':''}" data-rs="fr" role="tab" aria-selected="${sc==='fr'}">👫 Friends</button>${sb?`<button class="${sc==='nat'?'on':''}" data-rs="nat" role="tab" aria-selected="${sc==='nat'}">🌏 Worldwide</button>`:''}</div>
+   <div class="rktabs" role="tablist" aria-label="Level">${[1,2,3,4,5,6,7,8,9,10,11].filter(l=>l<7||l<=w2Max()||l===lv).map(l=>`<button class="${l===lv?'on':''}" data-rl="${l}" role="tab" aria-selected="${l===lv}">${LVN[l].split(' · ')[0]}<small>${LVN[l].split(' · ')[1]||''}</small></button>`).join('')}</div>
+   <div class="rktabs rkm" role="tablist" aria-label="Mode">${MODES.map((x,i)=>`<button class="${i===m?'on':''}" data-rm="${i}" role="tab" aria-selected="${i===m}">${x.ic} ${x.n}</button>`).join('')}</div>
+   ${sc==='nat'?'<div id="rknat"><p class="sub">Loading the worldwide ranking…</p></div>':rkTable(lv,m,hl,sc)}
+   ${sc==='nat'?`<p class="sub rkme">On the worldwide ranking you appear as the auto nickname <b>${esc(nickOf(myPid()))}</b> instead of your name. One best score per player is shown.</p>`:''}
+   ${sc==='fr'?(best?`<p class="sub rkme">My nickname <b>${esc(nickOf(myPid()))}</b> · send our family's best score on this level, ${best.sc.toLocaleString()} pts, to a friend</p>${rkSendBtn('rksend')}`:'<p class="sub rkme">Finish a journey on this level and mode to send your score to friends.</p>'):''}
+   <p class="rkhow">Scoring: right on the first try <b>100 pts</b> + speed bonus <b>up to 50</b> · right on a retry 40 pts + half bonus · time out 0 pts<br>The speed bonus is based on ${MODES.map((x,i)=>`${x.n} ${RKLIM[i]}s`).join(' · ')} and grows the faster you answer. On a tie, the faster average speed ranks higher.</p>
+@@ 1176
+${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:`<button class="ghost rqhelp qsay" id="qsay">🔊 Hear the question</button>`}<div class="items" id="its">${rq?'':vis}</div>
+  <div class="eq${rq?' rqh':''}${cur.g&&!cur.mul&&cur.op==='+'&&cur.g.k>3?' eqg':''}" id="eqline">${gEq(cur)} = <span id="blank">?</span></div>${cur.g?`<p class="gtip">${cur.mul?`🦘 Skip-count by ${cur.g.n}s, ${cur.g.k} times`:cur.op==='+'?`🦘 Skip-count by ${cur.g.n}s`:`🦘 Skip-count back by ${cur.g.n}s`}</p>`:''}
+  <div class="cards">${cur.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="Card ${i+1}: ${v}">${v}</button>`).join('')}</div>
+  ${candyBtn()}<p class="msg" id="msg" aria-live="polite">${qi===0?'':'One more question!'}</p><button class="next" id="nx" hidden>Next challenge</button>
+@@ 1177
+<option value="${i+7}">${LVN[i+7]} · ⛏️ Burrow Village</option>
+@@ 1178
+<div class="grad"><b>🎓 Congratulations, graduate!</b><p>You're fluent with sums up to 20 and with counting groups.<br>The <b>Times-Table World · Burrow Village</b> is now open! Start with the 2s and 5s alongside Dudu the mole.</p></div>
+@@ 1179
+<div class="reward">
+      <h2>All ${SC.length} of ${esc(name)}'s lanterns are glowing!</h2>
+      <p class="count">${LVN[+$('lvl').value]} finished · growth <b>+${pts}</b>${pts>1?' (level bonus!)':''}</p>
+      ${board(newIdx)}${coupon()}${fbHTML()}
+      <div class="evo" id="evo" aria-live="polite"></div>
+      <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
+      <div class="btns"><button class="next" id="lvup">${lvupLab(lv,nl)}</button><button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>
+@@ 1180
+<p class="qtext"><b class="who">${nm}'s Horongi's turn!</b> Villain HP ${tot()}</p><div class="items" id="bits">${vis}</div>
+     <div class="eq">${wEq(w)} = <span id="bblank">?</span></div>
+     <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
+     ${spellRow()}${candyBtn()}<p class="msg" id="bmsg" aria-live="polite"></p>
