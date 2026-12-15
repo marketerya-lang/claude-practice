@@ -7084,5 +7084,149 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "`<div class=\"fr fr-sel\"><div class=\"fr-head\"><div><p class=\"fr-who\">안녕, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · 성장 ${bPts()}점</small></p></div><button class=\"linkb\" type=\"button\" id=\"frback\">다른 이름으로</button></div>\n   <div class=\"fr-tools\">${tl.map(([id,ic,t])=>`<button type=\"button\" class=\"frt\" data-ft=\"${id}\"><span>${ic}</span>${t}</button>`).join('')}</div>\n   ${bPick()}<h2 class=\"fr-h\">② 난이도 고르기</h2>${S.grad?'<p class=\"frgrad\">🎓 구구단 세계 졸업! 도전 단계는 하고 싶을 때만 해요.</p>':'<p class=\"frgrad\">🎓 20까지 ⭐ + 묶어 세기 ⭐ 를 모으면 구구단 세계로 졸업해요</p>'}<div class=\"frlvs\">${opts.filter(o=>!(+o.value>=7)).map(lvBtn).join('')}</div>${w2Html(opts,lvBtn)}\n   <div class=\"fr-prev\" style=\"background-image:url('${SC[0].img}')\"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ 땅굴 마을':curB>=4?' · 🌴 정글':' · 🌙 달빛 골목'}</span></div>\n   <h2 class=\"fr-h\">③ 게임 모드</h2><form class=\"start fr-body2\" id=\"sf2\">${gmPick()}\n   <button class=\"next\" type=\"submit\">여행 시작!</button><button class=\"ghost fsstart\" type=\"button\" id=\"fsgo\">전체화면으로 시작</button></form></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"evo\">복습 상: ${bNm()} 성장 점수 +1 🌱</p>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'하쿠'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'호롱이'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2 class=\"fr-h\">① 함께 여행할 친구</h2><p class=\"bphint\">카드를 누르면 뒤집혀서 특성을 볼 수 있어요<span class=\"sw\"> · 옆으로 밀면 ${hk?'호롱이':'하쿠'}도 있어요 👉</span></p><div class=\"bpick\" role=\"radiogroup\" aria-label=\"함께 여행할 친구\">\n   <div class=\"bpk${hk?'':' on'}\" data-bk=\"fox\">${heroCard(grow()).replace(' id=\"hc\"','')}<button type=\"button\" class=\"bpgo\" data-bud=\"fox\" role=\"radio\" aria-checked=\"${!hk}\">${hk?'':'✔ '}🏮 호롱이와 여행하기</button></div>\n   <div class=\"bpk hk${hk?' on':''}\" data-bk=\"haku\">${harongCard().replace(' id=\"hrc\"','')}<button type=\"button\" class=\"bpgo\" data-bud=\"haku\" role=\"radio\" aria-checked=\"${hk}\">${hk?'✔ ':''}🦕 하쿠와 여행하기</button></div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🦕 하쿠와 여행하기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🏮 호롱이와 여행하기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${bAt().kind} · 성장 ${bPts()}점`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${bNm()}와 함께 떠나자!`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${name}, 모든 등불을 밝혔어! 완료 스티커를 받았단다.${evolved?` 앗, ${bNm()}가 ${ha.kind}로 진화했어!`:` ${bNm()}도 한 뼘 더 자랐어.`}`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"reward\">\n      <h2>${esc(name)}의 등불 ${SC.length}개 모두 반짝!</h2>\n      <p class=\"count\">${LVN[+$('lvl').value]} 완주 · 성장 점수 <b>+${pts}</b>${pts>1?' (난이도 보너스!)':''}</p>\n      ${board(newIdx)}${coupon()}${fbHTML()}\n      <div class=\"evo\" id=\"evo\" aria-live=\"polite\"></div>\n      <div id=\"hwrap\" style=\"width:100%;display:grid;justify-items:center\">${bCard(isHk()?hr0:before)}</div>\n      <div class=\"btns\"><button class=\"next\" id=\"lvup\">${lvupLab(lv,nl)}</button><button class=\"ghost\" id=\"same\">같은 난이도 다시</button><button class=\"ghost\" id=\"drwopen\">🎨 따라 그리기</button><button class=\"ghost\" id=\"tosel\">🏠 난이도 고르기</button></div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`${bNm()}가 자라고 있어요!`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"drop\" style=\"--rc:${RC[f.r]}\"><div class=\"dicon\"><svg viewBox=\"0 0 40 40\" width=\"84\" height=\"84\" aria-hidden=\"true\">${f.svg}</svg></div><span class=\"rar\">${f.r}</span><b>${f.n}</b><p>${f.d}</p><small>먹이면 성장 점수 +${f.p}</small></div>\n        <div class=\"twobtn\"><button class=\"next\" id=\"tfeed\">${bNm()}에게 먹이기</button><button class=\"ghost later\" id=\"tlater\">다음에 사용하기</button></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`냠냠! ${bNm()}가 ${a.kind}로 진화했어!`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<h2>출석 등불</h2>\n   <p class=\"sub\">${ci?(ci.broke?'다시 시작! 오늘부터 등불을 하나씩 켜 보자.':'오늘도 와 줬구나! 출석 등불이 켜졌어요.'):'매일 오면 등불이 하나씩 켜져요. 7개를 다 켜면 특별 선물!'}</p>\n   <div class=\"lamps\">${ATTR.map((r,i)=>`<div class=\"lamp${i<lit?' on':''}${ci&&i===day-1?' new':''}${i===6?' big':''}\"><span class=\"ld\">${i+1}일</span>${icon('lantern')}<span class=\"lr\">${r.t}</span></div>`).join('')}</div>\n   <p class=\"count\">연속 <b>${a.streak||0}</b>일 · 모두 <b>${a.total||0}</b>일 출석</p>\n   ${ci?`<p class=\"evo\">오늘의 출석 선물: ${ci.r.t}!${ci.evo&&!isHk()?` 호롱이가 ${heroAt(grow()).kind}로 진화했어요!`:''}</p>`:''}\n   ${(S.gift||0)>0?`<div class=\"dmbox pgift\"><p><b>부모님 선물 상자 ${S.gift}개!</b> 일주일 출석을 모두 마쳤어요. 부모님께 보여 주세요.</p><button class=\"next\" id=\"pgo\">부모님 확인하기</button></div>`:''}\n   <div class=\"dmbox\">${dmDone()?`<p>오늘의 미션 완료! (${S.daily.score}/3) 내일 또 만나요.</p>`:`<p><b>오늘의 미션</b> · 셈 3문제를 풀면 성장 점수 +1, 3문제 모두 한 번에 맞히면 +2!</p><button class=\"next\" id=\"dmgo\">오늘의 미션 하기</button>`}</div>\n   <button class=\"ghost\" id=\"attx\">${done&&si>=0&&si<SC.length?'여행 시작하기':'닫기'}</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"alert\">오늘의 미션 완료!</p><p class=\"evo\">${score===3?'3문제 모두 한 번에 정답! ':''}성장 점수 +${g}</p>\n     <div style=\"display:grid;justify-items:center\">${bCard()}</div><button class=\"next\" id=\"dmback\">${si>=0&&si<SC.length?'여행 시작하기':'계속하기'}</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`냠냠! ${bNm()}가 ${after.kind}로 진화했어!`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"alert\">돌발 미션!</p><p class=\"sub\">${bAt().kind} 단계 미션: <b>${dans[0]}단 · ${dans[1]}단</b><br>맞히면 성장 점수 <b>+${gain}</b> (두 배!) · 틀리면 <b>-${pen}</b></p>\n   <div class=\"q2\"><p class=\"qtext\">별사탕이 ${a}개씩 담긴 접시가 ${b}개 있어. 별사탕은 모두 몇 개일까?</p>${vis}\n   <div class=\"eq\">${a} × ${b} = <span id=\"mblank\">?</span></div>\n   <div class=\"cards\">${opts.map((n,i)=>`<button class=\"card\" data-v=\"${n}\" aria-label=\"${i+1}번 카드 ${n}\">${n}</button>`).join('')}</div>\n   <div id=\"mres\" aria-live=\"polite\"></div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"evo ${ok?'':'bad'}\">${ok?`정답! 성장 점수 ${diff} 두 배 획득!`:`아쉬워! 정답은 ${ans}. 성장 점수 ${diff}`}</p>\n      ${ok?'':`<p class=\"sub\">별사탕 ${a}개를 ${b}번 더하면 ${Array(b).fill(a).join(' + ')} = ${ans}개예요.</p><button class=\"ghost later\" id=\"mexpb\">🔍 그림으로 알아보기</button>`}\n      <div id=\"mwrap\" style=\"display:grid;justify-items:center\">${bCard()}</div><button class=\"next\" id=\"mback\">여행 계속하기</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"evo\">${dan}단 따라 말하기 완료! 성장 점수 +${gain}</p>${HR_MIS(gain)}<div id=\"mwrap\" style=\"display:grid;justify-items:center\">${bCard()}</div><button class=\"next\" id=\"mback\">여행 계속하기</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"alert\">돌발 상황!${NV>1?` 악당 ${NV}마리 등장!`:''}</p><p class=\"sub\">틀렸던 문제 ${list.length}개를 다시 풀어 악당을 물리치자! <b>악당 Lv.${h.st}</b> · 공격력 ${T.atk} · ${gaugeTxt}${NV>1?'<br>악당 카드를 누르면 공격할 악당을 고를 수 있어요.':''}</p>\n   <div class=\"arena${NV>1?' multi':''}\">\n    <div class=\"mc a${h.st}\" id=\"mh\"><span class=\"tb\">내 차례</span><div class=\"in\"><div class=\"art\"><img src=\"${bAt().img}\" alt=\"${bAt().kind}\">${isHk()?'':wearHTML(h.st)}${ally?`<img class=\"budally budi idle\" id=\"bally\" src=\"${ally.img}\" alt=\"내 그림 친구 ${esc(ally.n)}\" title=\"${esc(ally.n)}\">`:''}</div><div class=\"nm\">${nm}의 ${bAt().kind}</div>${isHk()?'':`<div class=\"pas\">✦ ${PASSIVE[h.st-1].n}</div>`}${mshow.length?`<div class=\"mins\">${mshow.map(m=>`<img src=\"${VIL[m].img}\" alt=\"부하 ${VIL[m].name} Lv.${mTier(m)}\" title=\"부하 ${VIL[m].name} Lv.${mTier(m)}\">`).join('')}</div>`:''}<div class=\"hpbar\" id=\"hhp\">${'<i></i>'.repeat(P.hp)}</div><div class=\"mpbar\" id=\"hmp\" aria-label=\"MP\">${'<i></i>'.repeat(MPM)}</div></div></div>\n    <div class=\"vs\">VS</div>\n    <div class=\"vgrp n${NV}\" style=\"--n:${NV}\">${foes.map(f=>`<div class=\"mc vil t${h.st}\" data-f=\"${f.j}\"><span class=\"tb\">악당 차례</span><span class=\"tgt\">조준</span><div class=\"in\"><div class=\"art${f.dv?' dvart':''}\"><img src=\"${f.img||f.v.img}\" alt=\"${esc(f.vn)}\"></div><div class=\"nm\">${esc(f.vn)} <small>Lv.${h.st}</small></div><div class=\"pas vp\">${f.dv?`😈 내가 그린 악당 · `:''}공격력 ${T.atk}${f.j===0&&T.extra?` · HP +${T.extra}`:''}</div><div class=\"hpbar\">${'<i></i>'.repeat(f.max)}</div></div></div>`).join('')}</div>\n   </div>\n   <div class=\"q2\" id=\"bq\"></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"qtext\"><b class=\"who\">${nm}의 ${bNm()} 차례!</b> 악당 HP ${tot()}</p><div class=\"items\" id=\"bits\">${vis}</div>\n     <div class=\"eq\">${wEq(w)} = <span id=\"bblank\">?</span></div>\n     <div class=\"cards\">${q.opts.map((n,i)=>`<button class=\"card\" data-v=\"${n}\" aria-label=\"${i+1}번 카드 ${n}\">${n}</button>`).join('')}</div>\n     ${spellRow()}${candyBtn()}<p class=\"msg\" id=\"bmsg\" aria-live=\"polite\"></p>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`위험해! 한 번 더 맞으면 ${bNm()}가 쓰러져요. 이 문제는 나중에 다시 나와요.`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"reward\"><h2>${bNm()}가 지쳐 쓰러졌어요…</h2><p>${NV>1?`악당 ${NV}마리가`:esc(jo(vn,'이','가'))} 너무 강했어요! 틀렸던 문제를 차근차근 다시 풀어 보면 이길 수 있어요.</p>\n      <button class=\"next\" id=\"retryb\">다시 도전!</button></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]

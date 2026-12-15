@@ -916,3 +916,89 @@ ${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri
      <div class="eq">${wEq(w)} = <span id="bblank">?</span></div>
      <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
      ${spellRow()}${candyBtn()}<p class="msg" id="bmsg" aria-live="polite"></p>
+@@ 1181
+<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
+   ${bPick()}<h2 class="fr-h">② Pick a level</h2>${S.grad?'<p class="frgrad">🎓 Graduated to the Times-Table World! Play the challenge level only if you want.</p>':'<p class="frgrad">🎓 Earn ⭐ on “up to 20” and ⭐ on “Groups” to graduate to the Times-Table World</p>'}<div class="frlvs">${opts.filter(o=>!(+o.value>=7)).map(lvBtn).join('')}</div>${w2Html(opts,lvBtn)}
+   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <h2 class="fr-h">③ Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>
+@@ 1182
+<p class="evo">Review prize: ${bNm()} growth +1 🌱</p>
+@@ 1183
+Haku
+@@ 1184
+Horongi
+@@ 1185
+<h2 class="fr-h">① Pick your travel buddy</h2><p class="bphint">Tap a card to flip it and see its traits<span class="sw"> · Swipe to see ${hk?'Horongi':'Haku'} too 👉</span></p><div class="bpick" role="radiogroup" aria-label="Travel buddy">
+   <div class="bpk${hk?'':' on'}" data-bk="fox">${heroCard(grow()).replace(' id="hc"','')}<button type="button" class="bpgo" data-bud="fox" role="radio" aria-checked="${!hk}">${hk?'':'✔ '}🏮 Travel with Horongi</button></div>
+   <div class="bpk hk${hk?' on':''}" data-bk="haku">${harongCard().replace(' id="hrc"','')}<button type="button" class="bpgo" data-bud="haku" role="radio" aria-checked="${hk}">${hk?'✔ ':''}🦕 Travel with Haku</button></div></div>
+@@ 1186
+🦕 Travel with Haku
+@@ 1187
+🏮 Travel with Horongi
+@@ 1188
+${bAt().kind} · ${bPts()} growth points
+@@ 1189
+Let's go with ${bNm()}!
+@@ 1190
+${name}, you lit every lantern! You earned a finish sticker.${evolved?` Oh! ${bNm()} evolved into ${ha.kind}!`:` ${bNm()} grew a little bigger, too.`}
+@@ 1191
+<div class="reward">
+      <h2>All ${SC.length} of ${esc(name)}'s lanterns are glowing!</h2>
+      <p class="count">${LVN[+$('lvl').value]} finished · growth <b>+${pts}</b>${pts>1?' (level bonus!)':''}</p>
+      ${board(newIdx)}${coupon()}${fbHTML()}
+      <div class="evo" id="evo" aria-live="polite"></div>
+      <div id="hwrap" style="width:100%;display:grid;justify-items:center">${bCard(isHk()?hr0:before)}</div>
+      <div class="btns"><button class="next" id="lvup">${lvupLab(lv,nl)}</button><button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>
+@@ 1192
+${bNm()} is growing!
+@@ 1193
+<div class="drop" style="--rc:${RC[f.r]}"><div class="dicon"><svg viewBox="0 0 40 40" width="84" height="84" aria-hidden="true">${f.svg}</svg></div><span class="rar">${f.r}</span><b>${f.n}</b><p>${f.d}</p><small>Feed it for growth +${f.p}</small></div>
+        <div class="twobtn"><button class="next" id="tfeed">Feed ${bNm()}</button><button class="ghost later" id="tlater">Use later</button></div>
+@@ 1194
+Yum yum! ${bNm()} evolved into ${a.kind}!
+@@ 1195
+<h2>Daily lantern</h2>
+   <p class="sub">${ci?(ci.broke?'Starting again! Let\'s light one lantern at a time from today.':'You came again today! Your check-in lantern is lit.'):'Come every day and one lantern lights up. Light all 7 for a special gift!'}</p>
+   <div class="lamps">${ATTR.map((r,i)=>`<div class="lamp${i<lit?' on':''}${ci&&i===day-1?' new':''}${i===6?' big':''}"><span class="ld">Day ${i+1}</span>${icon('lantern')}<span class="lr">${r.t}</span></div>`).join('')}</div>
+   <p class="count">Streak <b>${a.streak||0}</b> · total check-ins <b>${a.total||0}</b></p>
+   ${ci?`<p class="evo">Today's check-in gift: ${ci.r.t}!${ci.evo&&!isHk()?` Horongi evolved into ${heroAt(grow()).kind}!`:''}</p>`:''}
+   ${(S.gift||0)>0?`<div class="dmbox pgift"><p><b>${S.gift} parent gift boxes!</b> You checked in every day for a week. Show a parent.</p><button class="next" id="pgo">Parent check</button></div>`:''}
+   <div class="dmbox">${dmDone()?`<p>Today's mission done! (${S.daily.score}/3) See you tomorrow.</p>`:`<p><b>Today's mission</b> · Solve 3 sums for growth +1, or get all 3 right on the first try for +2!</p><button class="next" id="dmgo">Do today's mission</button>`}</div>
+   <button class="ghost" id="attx">${done&&si>=0&&si<SC.length?'Start the journey':'Close'}</button>
+@@ 1196
+<p class="alert">Today's mission done!</p><p class="evo">${score===3?'All 3 right on the first try! ':''}Growth +${g}</p>
+     <div style="display:grid;justify-items:center">${bCard()}</div><button class="next" id="dmback">${si>=0&&si<SC.length?'Start the journey':'Continue'}</button>
+@@ 1197
+Yum yum! ${bNm()} evolved into ${after.kind}!
+@@ 1198
+<p class="alert">Surprise mission!</p><p class="sub">${bAt().kind} mission: <b>×${dans[0]} · ×${dans[1]} tables</b><br>Get it right for growth <b>+${gain}</b> (double!) · miss it and <b>-${pen}</b></p>
+   <div class="q2"><p class="qtext">There are ${b} plates with ${a} star candies on each. How many star candies are there in all?</p>${vis}
+   <div class="eq">${a} × ${b} = <span id="mblank">?</span></div>
+   <div class="cards">${opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
+   <div id="mres" aria-live="polite"></div></div>
+@@ 1199
+<p class="evo ${ok?'':'bad'}">${ok?`Correct! Double growth points: ${diff}!`:`So close! The answer is ${ans}. Growth points: ${diff}`}</p>
+      ${ok?'':`<p class="sub">Adding ${a} star candies ${b} times: ${Array(b).fill(a).join(' + ')} = ${ans}.</p><button class="ghost later" id="mexpb">🔍 See it in pictures</button>`}
+      <div id="mwrap" style="display:grid;justify-items:center">${bCard()}</div><button class="next" id="mback">Keep going</button>
+@@ 1200
+<p class="evo">×${dan} table done! Growth +${gain}</p>${HR_MIS(gain)}<div id="mwrap" style="display:grid;justify-items:center">${bCard()}</div><button class="next" id="mback">Keep going</button>
+@@ 1201
+<p class="alert">Surprise battle!${NV>1?` ${NV} villains appear!`:''}</p><p class="sub">Solve the ${list.length} questions you missed to beat the villain! <b>Villain Lv.${h.st}</b> · Attack ${T.atk} · ${gaugeTxt}${NV>1?'<br>Tap a villain card to choose who to attack.':''}</p>
+   <div class="arena${NV>1?' multi':''}">
+    <div class="mc a${h.st}" id="mh"><span class="tb">My turn</span><div class="in"><div class="art"><img src="${bAt().img}" alt="${bAt().kind}">${isHk()?'':wearHTML(h.st)}${ally?`<img class="budally budi idle" id="bally" src="${ally.img}" alt="My drawing friend ${esc(ally.n)}" title="${esc(ally.n)}">`:''}</div><div class="nm">${nm}'s ${bAt().kind}</div>${isHk()?'':`<div class="pas">✦ ${PASSIVE[h.st-1].n}</div>`}${mshow.length?`<div class="mins">${mshow.map(m=>`<img src="${VIL[m].img}" alt="Helper ${VIL[m].name} Lv.${mTier(m)}" title="Helper ${VIL[m].name} Lv.${mTier(m)}">`).join('')}</div>`:''}<div class="hpbar" id="hhp">${'<i></i>'.repeat(P.hp)}</div><div class="mpbar" id="hmp" aria-label="MP">${'<i></i>'.repeat(MPM)}</div></div></div>
+    <div class="vs">VS</div>
+    <div class="vgrp n${NV}" style="--n:${NV}">${foes.map(f=>`<div class="mc vil t${h.st}" data-f="${f.j}"><span class="tb">Villain's turn</span><span class="tgt">Target</span><div class="in"><div class="art${f.dv?' dvart':''}"><img src="${f.img||f.v.img}" alt="${esc(f.vn)}"></div><div class="nm">${esc(f.vn)} <small>Lv.${h.st}</small></div><div class="pas vp">${f.dv?`😈 My drawn villain · `:''}Attack ${T.atk}${f.j===0&&T.extra?` · HP +${T.extra}`:''}</div><div class="hpbar">${'<i></i>'.repeat(f.max)}</div></div></div>`).join('')}</div>
+   </div>
+   <div class="q2" id="bq"></div>
+@@ 1202
+<p class="qtext"><b class="who">${nm}'s ${bNm()}'s turn!</b> Villain HP ${tot()}</p><div class="items" id="bits">${vis}</div>
+     <div class="eq">${wEq(w)} = <span id="bblank">?</span></div>
+     <div class="cards">${q.opts.map((n,i)=>`<button class="card" data-v="${n}" aria-label="Card ${i+1}: ${n}">${n}</button>`).join('')}</div>
+     ${spellRow()}${candyBtn()}<p class="msg" id="bmsg" aria-live="polite"></p>
+@@ 1203
+Careful! One more hit and ${bNm()} will faint. This question will come back later.
+@@ 1204
+<div class="reward"><h2>${bNm()} got tired and fell down…</h2><p>${NV>1?`The ${NV} villains were`:esc(vn)+' was'} too strong! Solve the missed questions again step by step and you can win.</p>
+      <button class="next" id="retryb">Try again!</button></div>
