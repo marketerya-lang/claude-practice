@@ -653,3 +653,76 @@ Now as big as a Brachiosaurus, its mighty roar turns the whole forest green agai
    <div class="xpb${nx?'':' max'}" role="img" aria-label="${nx?`${pct}% to next evolution`:'Top stage'}"><i style="width:${pct}%"></i><span>${'<u></u>'.repeat(10)}</span><b>${nx?`${pct}%`:'MAX ★'}</b></div>
    <div class="xpl"><span>${nx?`Next ▶ ${nx.kind}`:'Top stage reached!'}</span><span>${nx?`🌿 ${nx.need-c} to go`:'★★★'}</span></div>
 <button class="flipbtn" type="button">↻ Flip to see traits</button></div></div>${back}</div></div>
+@@ 1078
+acorns
+@@ 1079
+lotus flowers
+@@ 1080
+rice cakes
+@@ 1081
+umbrellas
+@@ 1082
+bells
+@@ 1083
+glow fruits
+@@ 1084
+bananas
+@@ 1085
+mangoes
+@@ 1086
+mushrooms
+@@ 1087
+gems
+@@ 1088
+${k} groups
+@@ 1089
+${k} groups
+@@ 1090
+There are ${k} groups of ${n} ${N}. How many ${N} in all?
+@@ 1091
+There were ${k} groups of ${n} ${N}. You gave one group to a friend. How many ${N} are left?
+@@ 1092
+Two-digit · Tens
+@@ 1093
+Two-digit · Tens & ones
+@@ 1094
+Times-table prep · Groups
+@@ 1095
+Challenge · up to 100 (optional)
+@@ 1096
+<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}${(S.flu||{})[o.value]?' ⭐':''}</b><small>${esc(t[1]||'')}</small>${lock?'<i>Unlocks after you send feedback</i>':+o.value>1?'<i>🌴 Jungle</i>':'<i>🌙 Moonlit Alley</i>'}</button>
+@@ 1097
+<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(heroAt(grow()).kind)} · ${grow()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
+   <h2 class="fr-h">① Pick a level</h2>${S.grad?'<p class="frgrad">🎓 Graduated to the Times-Table World! Play the challenge level only if you want.</p>':'<p class="frgrad">🎓 Earn ⭐ on “up to 20” and ⭐ on “Groups” to graduate to the Times-Table World</p>'}<div class="frlvs">${opts.map(lvBtn).join('')}</div>
+   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <h2 class="fr-h">② Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>
+@@ 1098
+${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>s</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 Too hard? I'll read it to you</button>`:`<button class="ghost rqhelp qsay" id="qsay">🔊 Hear the question</button>`}<div class="items" id="its">${rq?'':vis}</div>
+  <div class="eq${rq?' rqh':''}${cur.g&&cur.op==='+'&&cur.g.k>3?' eqg':''}" id="eqline">${gEq(cur)} = <span id="blank">?</span></div>${cur.g?`<p class="gtip">${cur.op==='+'?`🦘 Skip-count by ${cur.g.n}s`:`🦘 Skip-count back by ${cur.g.n}s`}</p>`:''}
+  <div class="cards">${cur.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="Card ${i+1}: ${v}">${v}</button>`).join('')}</div>
+  ${candyBtn()}<p class="msg" id="msg" aria-live="polite">${qi===0?'':'One more question!'}</p><button class="next" id="nx" hidden>Next challenge</button>
+@@ 1099
+<div class="pcsec">
+   <div class="pcard"><h3>Play time this week · ${tot} min total</h3><div class="pbars">${wk.map(x=>`<div><small>${x.m}</small><i style="height:${Math.round(x.m/mx*80)}%"></i><span>${['Su','Mo','Tu','We','Th','Fr','Sa'][new Date(x.k).getDay()]}</span></div>`).join('')}</div></div>
+   <div class="pcard"><h3>Right on the first try</h3>${meter('Addition',ad,l.op['+']&&l.op['+'][1])}${meter('Subtraction',sb,l.op['-']&&l.op['-'][1])}
+    ${lvRows.map(r=>meter(LVN[r.k].split(' · ')[0],r.p,r.n)).join('')}</div>
+   <div class="pcard"><h3>Times-table surprise missions</h3>${dans.length?`<div class="pdan">${dans.map(d=>`<span class="${weak.includes(d)?'weak':''}">×${d} ⭕${l.mul[d][0]} ❌${l.mul[d][1]}</span>`).join('')}</div>`:'<p>No times-table mission records yet.</p>'}${weak.length?`<p>Tables to review: <b>×${weak.join(', ×')}</b></p>`:''}</div>
+   <div class="pcard"><h3>Progress</h3><p>Journeys finished <b>${S.clears||0}</b> · highest level <b>${S.best?LVN[S.best]:'-'}</b>${S.grad?` · 🎓 Graduated to the Times-Table World (${S.grad})`:''} · fluency stars <b>${Object.keys(S.flu||{}).map(k=>LVN[k].split(' · ')[1]).join(', ')||'-'}</b> · villains beaten <b>${S.wins||0}</b> · Horongi <b>${esc(heroAt(grow()).kind)}</b> · stickers <b>${S.stk||0}</b></p></div>
+   <div class="pcard"><h3>Today's tips</h3>${tips.map(t=>`<p class="ptip">${t}</p>`).join('')}</div>
+   <button class="ghost" id="pccopy">📋 Copy report as text (share with family)</button><p class="msg" id="pcmsg" aria-live="polite"></p></div>
+@@ 1100
+<p class="flu${F.ok?' ok':''}">${F.ok?`⭐ You've got it! ${F.nw?'You earned a fluency star. ':''}`:'🌱 '}Right on the first try <b>${r.p}%</b> · average <b>${r.s}s</b>${F.ok?'':` <small>(${FL_P}% or more within ${FL_S}s earns a ⭐ fluency star)</small>`}</p>
+@@ 1101
+<div class="grad"><b>🎓 Congratulations, graduate!</b><p>You're fluent with sums up to 20 and with counting groups.<br>You're ready for the <b>Times-Table World</b>! Meet the 2s and 5s first in surprise missions.</p></div>
+@@ 1102
+<div class="gradck"><b>🎓 Road to the Times-Table World</b><span>${f[2]?'✅':'⬜'} Up to 20 ⭐</span><span>${f[5]?'✅':'⬜'} Groups ⭐</span></div>
+@@ 1103
+<div class="reward">
+      <h2>All ${SC.length} of ${esc(name)}'s lanterns are glowing!</h2>
+      <p class="count">${LVN[+$('lvl').value]} finished · growth <b>+${pts}</b>${pts>1?' (level bonus!)':''}</p>
+      ${board(newIdx)}${coupon()}${fbHTML()}
+      <div class="evo" id="evo" aria-live="polite"></div>
+      <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
+      <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`On to the next level · ${LVN[nl]}`:`🔒 Send feedback to unlock ${LVN[nl]}`}</button>`:`<button class="next" id="lvup">Challenge level once more!</button>`}<button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>

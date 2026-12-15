@@ -63,6 +63,20 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
 .grp{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:360px}
 .grp svg{width:clamp(30px,5vw,40px);height:clamp(30px,5vw,40px)}
 .grp svg.gone{opacity:.28;filter:grayscale(1)}
+.tvb{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:3px;max-width:300px}
+.tbar{display:grid;grid-template-rows:repeat(10,1fr);gap:1px;width:13px;height:64px;padding:1px;border-radius:3px;background:#7a4a14;box-shadow:0 0 6px #ffb13d66}.tbar i{background:#ffd166;border-radius:1px}
+.tone{width:13px;height:13px;border-radius:3px;background:#ffd166;box-shadow:0 0 0 1px #7a4a14}
+.tbar.gone,.tone.gone{opacity:.25;filter:grayscale(1)}
+.gq{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:420px}
+.gbox{display:grid;grid-template-columns:repeat(5,auto);gap:1px;padding:3px;border:2px dashed #ffd16699;border-radius:8px}.gbox svg{width:19px;height:19px}.gbox.gone{opacity:.35;border-style:dotted}
+.gbox:not(.g10){grid-template-columns:repeat(5,auto)}
+.eq.eqg{font-size:clamp(20px,4.6vw,32px);letter-spacing:0}
+.gtip{margin:-8px 0 8px;text-align:center;font-size:14px;opacity:.85}
+.flu{margin:4px 0;font-size:14px;text-align:center}.flu.ok{color:#ffd166}.flu small{opacity:.75}
+.grad{margin:8px auto;max-width:360px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#ffe9a8,#ffc27a);color:#3a2410;text-align:center;box-shadow:0 6px 18px #0006}.grad b{font:400 20px Jua,sans-serif}.grad p,.reward .grad p{margin:4px 0 0;font-size:14px;color:#3a2410}.grad p b{color:#9a3d10;font-size:15px}
+.fr-sel:has(>.langsw) .fr-head{margin-top:34px}
+.gradck{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin:6px 0;font-size:14px}.gradck b{width:100%;text-align:center;font:400 15px Jua,sans-serif}
+.frgrad{margin:-4px 0 8px;font-size:13px;opacity:.85;text-align:center}
 .grp svg.gone .x{display:inline}
 .x{display:none}
 .op{font:400 34px Jua,sans-serif;color:var(--gold)}
@@ -1095,17 +1109,37 @@ const NO=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉
 const native=n=>n===100?'백':n%10===0?(n===20?'스무':NT[n/10]):NT[Math.floor(n/10)]+NO[n%10];
 const qP=(i,op)=>isJ()&&JQT[i+op]?JQT[i+op]:QT[i+op],qU=i=>isJ()?JUNIT[i]:UNIT[i];
 function qText(i,op,a,b,spoken){const P=qP(i,op),u=qU(i),A=spoken?`${native(a)} ${u}`:`${a}${u}`,B=spoken?`${native(b)} ${u}`:`${b}${u}`;return `${P[0]} ${A}${P[1][0]===','?'':' '}${P[1]} ${B} ${P[2]}`}
+const GN=['등불','도토리','연꽃','경단','우산','별','방울'],JGN=['반짝 열매','바나나','연꽃','망고','버섯','별','보석'];
+const joG=(w,t)=>{const c=w.charCodeAt(w.length-1)-0xAC00,f=c>=0&&c<11172&&c%28;return w+(t?(f?'\uC740':'\uB294'):(f?'\uC774':'\uAC00'))};
+function gText(i,q,sp){const N=(isJ()?JGN:GN)[i]||GN[0],u=qU(i),n=q.g.n,k=q.g.k,A=sp?`${native(n)} ${u}`:`${n}${u}`,K=sp?`${native(k)} 묶음`:`${k}묶음`;
+  return q.op==='+'?`${joG(N,0)} ${A}씩 ${K} 있어. 모두 몇 ${u}일까?`:`${joG(N,0)} ${A}씩 ${K} 있었는데, 한 묶음을 친구에게 나눠 줬어. 남은 ${joG(N,1)} 몇 ${u}일까?`}
+const gEq=q=>q.g&&q.op==='+'?Array(q.g.k).fill(q.g.n).join(' + '):`${q.a} ${q.op==='+'?'+':'−'} ${q.b}`;
+/* 수 모형: 10묶음 막대 + 낱개 */
+function tvBlock(v,gt,go){const t=Math.floor(v/10),o=v%10;return `<div class="tvb">${Array.from({length:t},(_,i)=>`<span class="tbar${i>=t-gt?' gone':''}">${'<i></i>'.repeat(10)}</span>`).join('')}${Array.from({length:o},(_,i)=>`<span class="tone${i>=o-go?' gone':''}"></span>`).join('')}</div>`}
+function tvVis(q){return q.op==='+'?`${tvBlock(q.a,0,0)}<span class="op">+</span>${tvBlock(q.b,0,0)}`:tvBlock(q.a,Math.floor(q.b/10),q.b%10)}
+function gVis(q,ic){const {n,k}=q.g;return `<div class="gq">${Array.from({length:k},(_,j)=>`<div class="gbox${n===10?' g10':''}${q.op==='-'&&j===k-1?' gone':''}">${Array.from({length:n},()=>ic(q.op==='-'&&j===k-1)).join('')}</div>`).join('')}</div>`}
 function qIds(i,op,a,b){const k=(isJ()&&JQT[i+op]?'j':'')+i+op,u=qU(i);return [`q${k}0`,`n${u}${a}`,`q${k}1`,`n${u}${b}`,`q${k}2`]}
 
 /* ---------- 상태 ---------- */
 let name='',si=-1,qi=0,cur=null,tries=0,sound=store.get('snd','1')==='1',busy=false;
 if(!store.get('lvlv','')){const o=store.get('lvl','1');store.set('lvl',o==='3'?'5':o==='4'?'6':o);store.set('lvlv','2')}
 $('lvl').value=store.get('lvl','1');
-const LIM={1:10,2:20,3:30,4:40,5:50,6:100};const LVN={1:'쉬움 · 10까지',2:'보통 · 20까지',3:'튼튼 · 30까지',4:'씩씩 · 40까지',5:'도전 · 50까지',6:'달인 · 100까지'};
+const LIM={1:10,2:20,3:30,4:40,5:50,6:100};const LVN={1:'쉬움 · 10까지',2:'보통 · 20까지',3:'두 자리 · 몇십',4:'두 자리 · 몇십몇',5:'구구단 준비 · 묶어 세기',6:'도전 · 100까지 (선택)'};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
+/* 7세 교육 순서: 10까지 → 20까지(10 만들기) → 두 자리 수(10묶음·자리값) → 구구단 준비(뛰어 세기·묶어 세기) → (선택) 100까지 받아올림 */
+function tvQ(a,b,op){const q=withOpts(a,b,op);q.tv=1;return q}
+function tensQ(op){let a,b;if(op==='+'){const x=rnd(1,8);a=x*10;b=rnd(1,9-x)*10}else{const x=rnd(3,9);a=x*10;b=rnd(1,x-1)*10}return tvQ(a,b,op)}
+function twoQ(op){let a,b;
+  if(op==='+'){if(Math.random()<.3){a=rnd(2,9)*10;b=rnd(1,9)}else{const ta=rnd(1,7),oa=rnd(0,8),ob=rnd(1,9-oa);a=ta*10+oa;b=Math.random()<.5?ob:rnd(1,8-ta)*10+ob}}
+  else{const ta=rnd(2,9),oa=rnd(1,9),ob=rnd(1,oa);a=ta*10+oa;b=Math.random()<.5?ob:rnd(1,ta-1)*10+ob}
+  return tvQ(a,b,op)}
+function grpQ(op){const n=[2,5,10][rnd(0,2)],k=op==='+'?rnd(2,9):rnd(3,9),a=op==='+'?n*(k-1):n*k,q=withOpts(a,n,op),st=new Set([q.ans]);
+  [q.ans+n,q.ans-n,q.ans+1,q.ans-1,q.ans+2].filter(v=>v>0).sort(()=>Math.random()-.5).forEach(v=>{if(st.size<4)st.add(v)});
+  q.opts=[...st].sort(()=>Math.random()-.5);q.g={n,k};return q}
 function makeQ(op){
-  const lv=+$('lvl').value||1,L=LIM[lv]||10,lo=lv===1?3:lv===2?10:(LIM[lv-1]||0)+1;let a,b;
+  const lv0=+$('lvl').value||1;if(lv0===3)return tensQ(op);if(lv0===4)return twoQ(op);if(lv0===5)return grpQ(op);
+  const lv=lv0,L=LIM[lv]||10,lo=lv===1?3:lv===2?10:(LIM[lv-1]||0)+1;let a,b;
   // 결과값(답)이 난이도 범위 안에 오게: 20까지=10~20, 30까지=21~30, 40까지=31~40 … (쉬움은 그대로)
   if(op==='+'){const t=rnd(lo,L),m=Math.max(1,Math.floor(t*.2));a=rnd(m,t-m);b=t-a;}
   else if(lv===1){a=rnd(lo,L);const m=Math.max(1,Math.floor(a*.2));b=rnd(m,a-1);}
@@ -1203,11 +1237,11 @@ function loginStep(){
 function selectStep(){
   applySet();const cur=$('lvl').value,opts=[...$('lvl').options];
   const lvBtn=o=>{const lock=o.value==='lock',t=o.textContent.replace(/^🔒\s*/,'').split(' · ');
-    return `<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}</b><small>${esc(t[1]||'')}</small>${lock?'<i>피드백 보내면 열려요</i>':+o.value>1?'<i>🌴 정글</i>':'<i>🌙 달빛 골목</i>'}</button>`};
+    return `<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}${(S.flu||{})[o.value]?' ⭐':''}</b><small>${esc(t[1]||'')}</small>${lock?'<i>피드백 보내면 열려요</i>':+o.value>1?'<i>🌴 정글</i>':'<i>🌙 달빛 골목</i>'}</button>`};
   const tl=[['rkbtn','🏆','랭킹'],['mycard','🃏','내 카드'],['attbtn','🏮','출석'],['shbtn','💬','친구 초대'],['pcbtn','👪','부모님'],['snd',sound?'🔊':'🔈','소리']];shopUi();if(shop().on)tl.splice(4,0,['shopbtn','🛒','상점']);
   $('front').innerHTML=`<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">안녕, <b>${esc(name)}</b>! <small>${esc(heroAt(grow()).kind)} · 성장 ${grow()}점</small></p></div><button class="linkb" type="button" id="frback">다른 이름으로</button></div>
    <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
-   <h2 class="fr-h">① 난이도 고르기</h2><div class="frlvs">${opts.map(lvBtn).join('')}</div>
+   <h2 class="fr-h">① 난이도 고르기</h2>${S.grad?'<p class="frgrad">🎓 구구단 세계 졸업! 도전 단계는 하고 싶을 때만 해요.</p>':'<p class="frgrad">🎓 20까지 ⭐ + 묶어 세기 ⭐ 를 모으면 구구단 세계로 졸업해요</p>'}<div class="frlvs">${opts.map(lvBtn).join('')}</div>
    <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB>=4?' · 🌴 정글':' · 🌙 달빛 골목'}</span></div>
    <h2 class="fr-h">② 게임 모드</h2><form class="start fr-body2" id="sf2">${gmPick()}
    <button class="next" type="submit">여행 시작!</button><button class="ghost fsstart" type="button" id="fsgo">전체화면으로 시작</button></form></div>`;
@@ -1440,7 +1474,7 @@ function spotGame(i,done){
 }
 
 /* ---------- 랭킹: 단계(난이도)·모드별 점수 + 문제 푼 속도 (이 기기 안 "우리 집 랭킹") ---------- */
-var run=null,qT0=0,qPz=0;
+var run=null,qT0=0,qPz=0,lastRun=null;
 const RKLIM=[20,15,7];
 setInterval(()=>{if(run&&cur&&!busy&&tmPaused())qPz+=250},250);
 function runStart(){run={lv:+$('lvl').value||1,m:gmode(),sc:0,n:0,first:0,retry:0,tmo:0,ts:0,tn:0,id:'r'+Date.now().toString(36)}}
@@ -1452,6 +1486,7 @@ function runMiss(){if(!run)return;run.n++;run.tmo++}
 function rkAll(){try{const a=JSON.parse(store.get('rank','[]'));return Array.isArray(a)?a:[]}catch(e){return []}}
 function rkBoard(lv,m){return rkAll().filter(r=>r.lv===lv&&r.m===m).sort((p,q)=>q.sc-p.sc||p.avg-q.avg)}
 function runFinish(){
+  lastRun=run&&run.n?{lv:run.lv,p:Math.round(run.first/run.n*100),s:+(run.ts/Math.max(1,run.tn)).toFixed(1)}:null;
   if(!run||run.n<10){run=null;return null}
   const who=(name||store.get('name','')||'친구').trim()||'친구',r={id:run.id,n:who,lv:run.lv,m:run.m,sc:run.sc,avg:+(run.ts/Math.max(1,run.tn)).toFixed(1),f:run.first,q:run.n,d:today()};
   const all=rkAll();all.push(r);
@@ -1561,15 +1596,15 @@ function enter(){if(si===0)applySet();if(si===0&&rdOn()&&!store.get('rdhint','')
 
 function ask(afterIntro){
   const s=SC[si];cur=makeQ(s.ops[qi]);tries=0;busy=false;
-  const rq=rqOn(),show=cur.op==='+'?cur.a+cur.b<=20:cur.a<=20,bud=show&&qi===1&&!rq?curBud():null;
-  const text=bud?budQ(bud,cur.op,cur.a,cur.b):qText(si,cur.op,cur.a,cur.b,rq),ic=g=>bud?budIcon(bud,g):icon(s.item,g);
+  const rq=rqOn(),show=!cur.g&&!cur.tv&&(cur.op==='+'?cur.a+cur.b<=20:cur.a<=20),bud=show&&qi===1&&!rq?curBud():null;
+  const text=bud?budQ(bud,cur.op,cur.a,cur.b):cur.g?gText(si,cur,rq):qText(si,cur.op,cur.a,cur.b,rq),ic=g=>bud?budIcon(bud,g):icon(s.item,g);
   let vis='';
   if(show){
     if(cur.op==='+')vis=`<div class="grp">${Array.from({length:cur.a},()=>ic()).join('')}</div><span class="op">+</span><div class="grp">${Array.from({length:cur.b},()=>ic()).join('')}</div>`;
     else vis=`<div class="grp">${Array.from({length:cur.a},(_,i)=>ic(i>=cur.a-cur.b)).join('')}</div>`;
-  }
+  }else if(cur.g)vis=gVis(cur,ic);else if(cur.tv)vis=tvVis(cur);
   $('panel').innerHTML=`${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="남은 시간"><i id="tmri"></i><b><span aria-hidden="true">${MODES[gmode()].ic}</span> <span id="tmrn"></span>초</b></div>`:''}<p class="qtext${rq?' rqtext':''}">${esc(text)}</p>${rq?`<button class="ghost rqhelp" id="rqhelp">🔊 어려우면 읽어 줄게요</button>`:`<button class="ghost rqhelp qsay" id="qsay">🔊 문제 듣기</button>`}<div class="items" id="its">${rq?'':vis}</div>
-  <div class="eq${rq?' rqh':''}" id="eqline">${cur.a} ${cur.op==='+'?'+':'−'} ${cur.b} = <span id="blank">?</span></div>
+  <div class="eq${rq?' rqh':''}${cur.g&&cur.op==='+'&&cur.g.k>3?' eqg':''}" id="eqline">${gEq(cur)} = <span id="blank">?</span></div>${cur.g?`<p class="gtip">${cur.op==='+'?`🦘 ${cur.g.n}씩 뛰어 세어 봐요`:`🦘 ${cur.g.n}씩 거꾸로 뛰어 세어 봐요`}</p>`:''}
   <div class="cards">${cur.opts.map((v,i)=>`<button class="card" data-v="${v}" aria-label="${i+1}번 카드 ${v}">${v}</button>`).join('')}</div>
   ${candyBtn()}<p class="msg" id="msg" aria-live="polite">${qi===0?'':'한 문제 더!'}</p><button class="next" id="nx" hidden>다음 도전으로</button>`;
   $('panel').querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>pick(c)));
@@ -1577,8 +1612,8 @@ function ask(afterIntro){
   $('nx').addEventListener('click',go);
   qStart();tmStart();spG();
   cur.vis=vis;cur.rq=rq;
-  if(rq){const h=$('rqhelp');h.onclick=()=>speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('글을 읽고 알맞은 답을 골라 봐!',null)}
-  else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud?null:qIds(si,cur.op,cur.a,cur.b);
+  if(rq){const h=$('rqhelp');h.onclick=()=>cur.g?speak(gText(si,cur,true),null):speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('글을 읽고 알맞은 답을 골라 봐!',null)}
+  else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):cur.g?gText(si,cur,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud||cur.g?null:qIds(si,cur.op,cur.a,cur.b);
     $('qsay').onclick=()=>{const was=sound;sound=true;actx();speak(qt,qi_);sound=was};
     lineTalk=afterIntro&&lineTalk.t?{t:lineTalk.t+' '+qt,ids:lineTalk.ids&&qi_?[...lineTalk.ids,...qi_]:null}:{t:qt,ids:qi_};speak(qt,qi_,!!afterIntro)}
   if(document.documentElement.scrollHeight>innerHeight+4)requestAnimationFrame(qScroll);
@@ -2680,7 +2715,7 @@ function pcReport(){
    <div class="pcard"><h3>한 번에 맞힌 비율</h3>${meter('덧셈',ad,l.op['+']&&l.op['+'][1])}${meter('뺄셈',sb,l.op['-']&&l.op['-'][1])}
     ${lvRows.map(r=>meter(LVN[r.k].split(' · ')[0],r.p,r.n)).join('')}</div>
    <div class="pcard"><h3>구구단 돌발 미션</h3>${dans.length?`<div class="pdan">${dans.map(d=>`<span class="${weak.includes(d)?'weak':''}">${d}단 ⭕${l.mul[d][0]} ❌${l.mul[d][1]}</span>`).join('')}</div>`:'<p>아직 구구단 미션 기록이 없어요.</p>'}${weak.length?`<p>복습이 필요한 단: <b>${weak.join(', ')}단</b></p>`:''}</div>
-   <div class="pcard"><h3>성장 기록</h3><p>여행 완주 <b>${S.clears||0}</b>번 · 최고 난이도 <b>${S.best?LVN[S.best]:'-'}</b> · 악당 물리침 <b>${S.wins||0}</b>번 · 호롱이 <b>${esc(heroAt(grow()).kind)}</b> · 스티커 <b>${S.stk||0}</b>장</p></div>
+   <div class="pcard"><h3>성장 기록</h3><p>여행 완주 <b>${S.clears||0}</b>번 · 최고 난이도 <b>${S.best?LVN[S.best]:'-'}</b>${S.grad?` · 🎓 구구단 세계 졸업 (${S.grad})`:''} · 익숙 별 <b>${Object.keys(S.flu||{}).map(k=>LVN[k].split(' · ')[1]).join(', ')||'-'}</b> · 악당 물리침 <b>${S.wins||0}</b>번 · 호롱이 <b>${esc(heroAt(grow()).kind)}</b> · 스티커 <b>${S.stk||0}</b>장</p></div>
    <div class="pcard"><h3>오늘의 도움말</h3>${tips.map(t=>`<p class="ptip">${t}</p>`).join('')}</div>
    <button class="ghost" id="pccopy">📋 리포트 글로 복사하기 (가족과 공유)</button><p class="msg" id="pcmsg" aria-live="polite"></p></div>`;
 }
@@ -2942,9 +2977,19 @@ $('pcbtn').addEventListener('click',openPC);$('shopbtn').addEventListener('click
 $('pcx').addEventListener('click',()=>{$('pc').hidden=true});
 $('pc').addEventListener('click',e=>{if(e.target===$('pc')&&!$('pcx').hidden)$('pc').hidden=true});
 
+/* 익숙함 기준: 한 번에 맞힘 90% 이상 + 평균 8초 이내면 그 단계 ⭐익숙 별. 20까지 ⭐ + 묶어 세기 ⭐ = 구구단 세계 졸업 */
+const FL_P=90,FL_S=8;
+function flCheck(lv){const r=lastRun&&lastRun.lv===lv?lastRun:null,ok=!!r&&r.p>=FL_P&&r.s<=FL_S;S.flu=S.flu||{};const nw=ok&&!S.flu[lv];if(ok)S.flu[lv]=1;
+  const grad=!S.grad&&S.flu[2]&&S.flu[5];if(grad)S.grad=today();return {r,ok,nw,grad}}
+function flHTML(lv,F){const r=F.r,f=S.flu||{};let h='';
+  if(r)h+=`<p class="flu${F.ok?' ok':''}">${F.ok?`⭐ 익숙해요! ${F.nw?'익숙 별을 받았어요. ':''}`:'🌱 '}한 번에 맞힘 <b>${r.p}%</b> · 평균 <b>${r.s}초</b>${F.ok?'':` <small>(${FL_P}% 이상, ${FL_S}초 안이면 ⭐익숙 별)</small>`}</p>`;
+  if(F.grad)h+=`<div class="grad"><b>🎓 졸업 축하해요!</b><p>20까지 셈과 묶어 세기가 모두 익숙해졌어요.<br>이제 <b>구구단 세계</b>로 떠날 준비 완료! 돌발 미션에서 2단·5단부터 만나요.</p></div>`;
+  else if(lv>=2&&lv<=5&&!S.grad)h+=`<div class="gradck"><b>🎓 구구단 세계로 가는 길</b><span>${f[2]?'✅':'⬜'} 20까지 ⭐</span><span>${f[5]?'✅':'⬜'} 묶어 세기 ⭐</span></div>`;
+  return h}
 function ending(){
   const before=grow(),pts=LVPTS[+$('lvl').value]||1;
-  S.clears++;S.xp+=pts;if(S.stk<GOAL)S.stk++;const pb=S.best||0;S.best=Math.max(S.best,+$('lvl').value);slotLv(pb);save();
+  S.clears++;S.xp+=pts;if(S.stk<GOAL)S.stk++;const pb=S.best||0;S.best=Math.max(S.best,+$('lvl').value);slotLv(pb);
+  const FL=flCheck(+$('lvl').value);save();
   const newIdx=S.stk-1,hb=heroAt(before),ha=heroAt(grow()),evolved=hb!==ha;
   const lv=+$('lvl').value,nl=Math.min(lv+1,6);
   prog();if((S.slotQ||[]).length)setTimeout(()=>slotCheck(),4500);scene(END.img,()=>{
@@ -2955,7 +3000,8 @@ function ending(){
       ${board(newIdx)}${coupon()}${fbHTML()}
       <div class="evo" id="evo" aria-live="polite"></div>
       <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
-      <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`다음 난이도로 출발 · ${LVN[nl]}`:`🔒 피드백 보내고 ${LVN[nl]} 열기`}</button>`:`<button class="next" id="lvup">달인 단계 한 번 더!</button>`}<button class="ghost" id="same">같은 난이도 다시</button><button class="ghost" id="drwopen">🎨 따라 그리기</button><button class="ghost" id="tosel">🏠 난이도 고르기</button></div></div>`;
+      <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`다음 난이도로 출발 · ${LVN[nl]}`:`🔒 피드백 보내고 ${LVN[nl]} 열기`}</button>`:`<button class="next" id="lvup">도전 단계 한 번 더!</button>`}<button class="ghost" id="same">같은 난이도 다시</button><button class="ghost" id="drwopen">🎨 따라 그리기</button><button class="ghost" id="tosel">🏠 난이도 고르기</button></div></div>`;
+    {const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',flHTML(lv,FL))}
     if(shop().on){const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',SHOP_KID(shop()))}
     bindCoupon($('panel'));bindFb(lv,()=>{const u=$('lvup');if(u&&lv<6&&lvOpen()>=nl){u.textContent=`다음 난이도로 출발 · ${LVN[nl]}`;u.classList.add('flash')}});
     tone([523,659,784,1047,1319],.16);burst($('panel').querySelector('.slot.new')||$('panel'));
@@ -3357,11 +3403,11 @@ function dailyMission(done){
 function attDot(){const b=$('attbtn');if(b)b.classList.toggle('todo',!dmDone())}
 
 /* ---------- 돌발 미션: 곱하기 ---------- */
-const DAN={1:[2,3],2:[5,6],3:[7,8],4:[9,10],5:[11,12]},MPEN={1:1,2:1,3:1,4:2,5:2,6:2};
+const DAN={1:[2,5],2:[3,4],3:[6,7],4:[8,9],5:[6,7,8,9]},MPEN={1:1,2:1,3:1,4:2,5:2,6:2};
 function mission(done){
   const mwk=Object.keys(S.mw||{}).filter(k=>S.mw[k]>0).map(Number).sort((x,y)=>x-y);
   if(mwk.length)return recite(mwk[0],done);
-  const lv=+$('lvl').value,dans=DAN[heroAt(grow()).st]||DAN[1],a=dans[rnd(0,1)],b=rnd(2,9),ans=a*b,gain=(LVPTS[lv]||1)*2,pen=MPEN[lv]||1;
+  const lv=+$('lvl').value,dans=DAN[heroAt(grow()).st]||DAN[1],a=dans[rnd(0,dans.length-1)],b=rnd(2,9),ans=a*b,gain=(LVPTS[lv]||1)*2,pen=MPEN[lv]||1;
   const set=new Set([ans]);[ans+1,ans-1,ans+a,ans-a,ans+b,ans-b,a+b].filter(v=>v>0&&v!==ans).sort(()=>Math.random()-.5).forEach(v=>{if(set.size<4)set.add(v)});let k=ans+2;while(set.size<4)set.add(k++);
   const opts=[...set].sort(()=>Math.random()-.5);
   const plate=`<div class="plate">${Array.from({length:a},()=>`<svg viewBox="0 0 40 40" aria-hidden="true">${FOOD.konpeito.svg}</svg>`).join('')}</div>`;
