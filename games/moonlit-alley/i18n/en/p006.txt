@@ -556,3 +556,36 @@ The Horongi Shop is off.
 Enter an item name and at least 10 points.
 @@ 1037
 🛒 Shop
+@@ 1038
+Baby Harong
+@@ 1039
+A baby dinosaur with a little leaf on its head. It first opened its eyes in the firefly forest.
+@@ 1040
+Little Harong
+@@ 1041
+It marches bravely down the lantern path, counting numbers one by one.
+@@ 1042
+Crystal Harong
+@@ 1043
+When the green crystals on its back glow, it races happily along the river.
+@@ 1044
+Guardian Harong
+@@ 1045
+The forest's guardian dinosaur, wearing a flower crown and watching over the full-moon hill.
+@@ 1046
+World-Tree Great Spirit Harong
+@@ 1047
+The forest's great spirit, carrying a world-tree sprout on its back as it flies above the clouds.
+@@ 1048
+🦕 Feed Harong
+@@ 1049
+<p class="hrmis">🦕 Harong grows +1 too!</p>
+@@ 1050
+<div class="hrcard" id="hrc" data-st="${h.st}"><div class="hrimg" role="img" aria-label="${h.kind}" style="background-image:url('${h.img}')"><span class="stg">${h.lab}</span><span class="lvb">Lv.${c+1}</span></div>
+   <div class="hrin"><b class="hrnm">🦕 ${h.kind}</b><p class="hrflv">${h.flv}</p>
+   <div class="hrbar" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="hrnx">${nx?`${nx.need-c} more to evolve into '${nx.kind}'`:'Reached the top stage!'}</p>
+   <p class="hrhow">Harong grows when you tap 'Feed Harong' in the item box or get a surprise times-table mission right.</p></div></div>
+@@ 1051
+Yum! Harong evolved into ${h.kind}!
+@@ 1052
+Yum! Harong is now level ${S.hr+1}!

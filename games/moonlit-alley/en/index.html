@@ -470,6 +470,12 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .pgate{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}
 .pgate .gq{font:400 34px Jua,sans-serif;color:var(--gold)}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
+/* 하롱이 카드 */
+.hrcard{width:min(100%,360px);border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#2f6b55,#1f3d4a);box-shadow:0 10px 24px #0007,0 0 0 3px #7fdcaa;text-align:center}.hrcard[data-st="4"],.hrcard[data-st="5"]{box-shadow:0 10px 24px #0007,0 0 0 3px #b8f5d0,0 0 22px #7fdcaa88}
+.hrimg{position:relative;aspect-ratio:9/7;background:#1f3d4a center/cover no-repeat}.hrimg .stg,.hrimg .lvb{position:absolute;top:8px;padding:3px 10px;border-radius:12px;background:#0009;color:#d8ffe8;font:400 14px Jua,sans-serif}.hrimg .stg{left:8px}.hrimg .lvb{right:8px}
+.hrin{padding:10px 14px 12px}.hrnm{display:block;font:400 22px Jua,sans-serif;color:#c8ffdf}.hrflv{margin:4px 0 8px;font-size:14px;opacity:.9}
+.hrbar{height:10px;border-radius:5px;background:#ffffff22;overflow:hidden}.hrbar i{display:block;height:100%;background:linear-gradient(90deg,#9ff0be,#e8ffb0)}.hrnx{margin:6px 0 2px;font:400 15px Jua,sans-serif;color:#e8ffb0}.hrhow{margin:4px 0 0;font-size:12px;opacity:.75}
+.feed.feedh{background:linear-gradient(#5fc08f,#3f8f6a);box-shadow:0 3px 0 #2a6a4a}.hrmis{margin:4px 0;font:400 17px Jua,sans-serif;color:#9ff0be}
 /* 호롱 상점 */
 .shpbox h2{margin:4px 0 6px;text-align:center;font:400 26px Jua,sans-serif;color:var(--gold)}.shppt{text-align:center;margin:0;font:400 20px Jua,sans-serif}.shppt b{color:var(--gold);font-size:28px}.shphow{text-align:center;font-size:14px;opacity:.85;margin:4px 0 10px}
 .shpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:8px 0}
@@ -1989,9 +1995,39 @@ function bindCoupon(root){
     const tt=root.querySelector('#tot');if(tt)tt.remove();const bd=root.querySelector('.board');if(bd){bd.nextElementSibling.remove();bd.outerHTML=board()}
   });
 }
+/* ---------- 하롱이 (아기 공룡 · 두 번째로 키우는 친구) ----------
+   호롱이와 따로 자라요. 성장 점수 S.hr: 아이템 함의 '하롱이에게 먹이기'(먹이 점수만큼), 구구단 돌발 미션 정답(+1).
+   진화 기준은 호롱이와 같아요(0·4·12·24·40). 그림: art/harong1~5 */
+const HARONG=[
+ {st:1,need:0,lab:'Basic',kind:'Baby Harong',img:'art/harong1.webp',flv:'A baby dinosaur with a little leaf on its head. It first opened its eyes in the firefly forest.'},
+ {st:2,need:4,lab:'Evolution 1',kind:'Little Harong',img:'art/harong2.webp',flv:'It marches bravely down the lantern path, counting numbers one by one.'},
+ {st:3,need:12,lab:'Evolution 2',kind:'Crystal Harong',img:'art/harong3.webp',flv:'When the green crystals on its back glow, it races happily along the river.'},
+ {st:4,need:24,lab:'Legend',kind:'Guardian Harong',img:'art/harong4.webp',flv:'The forest\'s guardian dinosaur, wearing a flower crown and watching over the full-moon hill.'},
+ {st:5,need:40,lab:'Ultimate',kind:'World-Tree Great Spirit Harong',img:'art/harong5.webp',flv:'The forest\'s great spirit, carrying a world-tree sprout on its back as it flies above the clouds.'}];
+const hrAt=c=>HARONG.filter(h=>c>=h.need).pop();
+function hrGain(n){const b=hrAt(S.hr||0);S.hr=(S.hr||0)+n;return hrAt(S.hr)!==b}
+const HR_FEED='🦕 Feed Harong';
+const HR_MIS='<p class="hrmis">🦕 Harong grows +1 too!</p>';
+function harongCard(){const c=S.hr||0,h=hrAt(c),nx=HARONG.find(x=>x.need>c),pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
+  return `<div class="hrcard" id="hrc" data-st="${h.st}"><div class="hrimg" role="img" aria-label="${h.kind}" style="background-image:url('${h.img}')"><span class="stg">${h.lab}</span><span class="lvb">Lv.${c+1}</span></div>
+   <div class="hrin"><b class="hrnm">🦕 ${h.kind}</b><p class="hrflv">${h.flv}</p>
+   <div class="hrbar" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="hrnx">${nx?`${nx.need-c} more to evolve into '${nx.kind}'`:'Reached the top stage!'}</p>
+   <p class="hrhow">Harong grows when you tap 'Feed Harong' in the item box or get a surprise times-table mission right.</p></div></div>`}
+function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
+  const f=b.dataset.feedh,fk=f.startsWith('f:')?f.slice(2):null;S.food=S.food||{};
+  if(fk?!(S.food[fk]>0):!(S.items.fruit>0))return;
+  if(fk)S.food[fk]--;else S.items.fruit--;const evo=hrGain(fk?FOOD[fk].p:1);ledger(fk||'fruit',-1,'feedh');save();tone([523,659,784,1047],.08);
+  setTimeout(()=>{openCard();const nc=$('hrc');if(!nc)return;nc.scrollIntoView({block:'center'});burst(nc);const h=hrAt(S.hr);
+    const m=evo?`Yum! Harong evolved into ${h.kind}!`:`Yum! Harong is now level ${S.hr+1}!`;
+    const t=document.createElement('p');t.className='evo';t.textContent=m;nc.before(t);speak(m,null);
+    if(evo){nc.classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
+/* 내 카드 창에 하롱이 카드와 '하롱이에게 먹이기' 버튼 붙이기 */
+function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
+  o.querySelectorAll('[data-feed]').forEach(b=>{if(!b.nextElementSibling||!b.nextElementSibling.dataset.feedh)b.insertAdjacentHTML('afterend',`<button class="feed feedh" data-feedh="${b.dataset.feed}">${HR_FEED}</button>`)});bindFeedH()}
+
 function openCard(){
   $('ovc').innerHTML=`<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
-  bindCoupon($('ovc'));bindFeed();bindBag($('ovc'));bindBud($('ovc'));const wo=$('wbopen');if(wo)wo.onclick=wbOpen;bindWardrobe($('ovc'));$('ov').hidden=false;$('ovx').focus();if(newWear)$('ovc').querySelector('.newwear').scrollIntoView({block:'center'});
+  bindCoupon($('ovc'));bindFeed();harongInject();bindBag($('ovc'));bindBud($('ovc'));const wo=$('wbopen');if(wo)wo.onclick=wbOpen;bindWardrobe($('ovc'));$('ov').hidden=false;$('ovx').focus();if(newWear)$('ovc').querySelector('.newwear').scrollIntoView({block:'center'});
   const rb=$('cardreset');rb.addEventListener('click',()=>{
     if(!rb.dataset.ok){rb.dataset.ok=1;rb.textContent='Really reset? Tap once more to start over';$('rsmsg').textContent='Horongi\'s growth and evolution, stickers, items, pocket helpers and records will all start over. (Sticker history and the parent password stay.)';setTimeout(()=>{if(rb.isConnected&&rb.dataset.ok){delete rb.dataset.ok;rb.textContent='Reset my card';$('rsmsg').textContent=''}},6000);return}
     S=norm({hist:S.hist||[],gv:3,ppw:S.ppw});save();tone([784,659,523,392],.08);openCard();$('rsmsg').textContent='Reset done. Let\'s start again with baby Horongi!'});
@@ -3323,7 +3359,7 @@ function mission(done){
     if(lock)return;lock=true;
     const ok=+c.dataset.v===ans,before=heroAt(grow()),x0=S.xp;
     $('mblank').textContent=ans;
-    lsM(a,ok);
+    lsM(a,ok);if(ok)hrGain(1);
     if(ok){c.classList.add('yes');burst(c);S.xp+=gain;tone([659,784,1047,1319],.08)}
     else{c.classList.add('no');$('mmc').querySelector(`.card[data-v="${ans}"]`).classList.add('yes');tone([330,262,220],.12);S.mw={...(S.mw||{})};S.mw[a]=(S.mw[a]||0)+1;
       const floor=Math.max(0,before.need-S.bonus);S.xp=Math.max(floor,S.xp-pen)}
@@ -3333,6 +3369,7 @@ function mission(done){
     $('mres').innerHTML=`<p class="evo ${ok?'':'bad'}">${ok?`Correct! Double growth points: ${diff}!`:`So close! The answer is ${ans}. Growth points: ${diff}`}</p>
       ${ok?'':`<p class="sub">Adding ${a} star candies ${b} times: ${Array(b).fill(a).join(' + ')} = ${ans}.</p><button class="ghost later" id="mexpb">🔍 See it in pictures</button>`}
       <div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>`;
+    if(ok){const ev=$('mres').querySelector('.evo');if(ev)ev.insertAdjacentHTML('afterend',HR_MIS)}
     if(evo){$('hc').classList.add('flash');burst($('hc'));tone([392,523,659,784,1047,1319,1568],.1);speak(`Yum yum! Horongi evolved into ${after.kind}!`,[`feedevo${after.st-1}`])}
     else speak(ok?'Correct! Double growth points!':'So close! You lost a few growth points. You\'ll get it next time!',[ok?'mulok':'mulng']);
     $('mback').addEventListener('click',()=>{$('mm').hidden=true;done()});$('mback').focus();
