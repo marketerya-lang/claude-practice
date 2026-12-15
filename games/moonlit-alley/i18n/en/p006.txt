@@ -726,3 +726,34 @@ ${MODES[gmode()].t?`<div class="tmr" id="tmr" aria-label="Time left"><i id="tmri
       <div class="evo" id="evo" aria-live="polite"></div>
       <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
       <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`On to the next level · ${LVN[nl]}`:`🔒 Send feedback to unlock ${LVN[nl]}`}</button>`:`<button class="next" id="lvup">Challenge level once more!</button>`}<button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>
+@@ 1104
+Height 20cm · Weight 1kg
+@@ 1105
+Pop! It flicks the spark on its head. On dark paths, that spark becomes a little lantern.
+@@ 1106
+Height 40cm · Weight 4kg
+@@ 1107
+Swish! Its quick fox tail throws sparks. Sometimes it lands a super-strong hit (critical).
+@@ 1108
+Height 70cm · Weight 9kg
+@@ 1109
+Its wings of light make a wind that blocks one attack. Its pointy fox ears hear even tiny sounds.
+@@ 1110
+Height 1.2m · Weight 25kg
+@@ 1111
+Each of its nine tails holds starlight. It shoots 2 flames, and right answers heal its wounds.
+@@ 1112
+Height 3m · Weight 80kg
+@@ 1113
+It gathers full-moon power to burst 3 flames, and guards friends with 2 wind shields.
+@@ 1114
+<div class="hcard back" data-st="${h.st}" aria-hidden="true"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
+   <div class="stats">${bar('HP',hp,450,'#ff6a5a')}${bar('Attack',atk,160,'#ff9a3d')}${bar('Defense',def,120,'#5aa8ff')}${bar('MP',mp,13,'#9a6bff')}</div>
+   <div class="bk"><b>Fox trait · ✦ ${PASSIVE[h.st-1].n}</b><p>${FX.d}</p><div class="pchips"><span title="Flames">🔥×${P.shots}</span>${P.crit?`<span title="Critical hit">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="Wind shield">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="Heal on right answer">💚+${P.heal}</span>`:''}<span title="Battle HP">❤️${P.hp}</span><span title="MP (+1 per right answer)">🔮${mp}</span></div></div>
+   <div class="bk"><b>Moves</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,20)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em></span></li>`).join('')}</ul>`:'<p class="sptip">Win surprise battles to get spellbooks and learn magic.</p>'}</div>
+   <div class="bk"><b>Fox facts</b><p>${FX.size} · A fire-fox spirit that loves warm rice cakes and sweet fruit.</p></div>
+   <div class="bk"><b>Records</b><p>${c} growth points · ${S.clears} journeys finished · beat ${S.wins} villains</p></div>
+   <button class="flipbtn" type="button">↻ Back to the front</button></div></div>
+@@ 1115
+<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div class="cdet" style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>

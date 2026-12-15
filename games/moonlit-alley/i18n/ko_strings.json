@@ -6622,5 +6622,77 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "'키 20cm · 몸무게 1kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'머리 위 불씨를 톡! 날려 보내요. 어두운 길에서는 이 불씨가 작은 등불이 되어 줘요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 40cm · 몸무게 4kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'날쌘 여우 꼬리를 휙 휘두르면 불꽃이 튀어요. 가끔 아주 센 한 방(치명타)이 나와요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 70cm · 몸무게 9kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'빛의 날개로 바람을 일으켜 공격을 한 번 막아요. 쫑긋한 여우 귀로 작은 소리도 잘 들어요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 1.2m · 몸무게 25kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'아홉 꼬리마다 별빛을 품었어요. 불꽃 2발을 쏘고, 문제를 맞히면 다친 곳이 나아요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 3m · 몸무게 80kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'보름달 힘을 모아 불꽃 3발을 터뜨려요. 바람 방패 2번으로 친구들을 지켜요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"hcard back\" data-st=\"${h.st}\" aria-hidden=\"true\"><div class=\"in\">\n   <div class=\"hd\"><span class=\"stg\">${h.lab}</span><span class=\"nm\">${h.kind}</span><span class=\"lvb\">Lv.${c+1}</span></div>\n   <div class=\"stats\">${bar('HP',hp,450,'#ff6a5a')}${bar('공격력',atk,160,'#ff9a3d')}${bar('방어력',def,120,'#5aa8ff')}${bar('MP',mp,13,'#9a6bff')}</div>\n   <div class=\"bk\"><b>여우 특성 · ✦ ${PASSIVE[h.st-1].n}</b><p>${FX.d}</p><div class=\"pchips\"><span title=\"불꽃\">🔥×${P.shots}</span>${P.crit?`<span title=\"치명타\">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title=\"바람 방패\">🛡️×${P.wind}</span>`:''}${P.heal?`<span title=\"정답 때 회복\">💚+${P.heal}</span>`:''}<span title=\"배틀 체력\">❤️${P.hp}</span><span title=\"MP (정답마다 +1)\">🔮${mp}</span></div></div>\n   <div class=\"bk\"><b>기술</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul>${ns?`<ul class=\"spl\">${SPELL.slice(0,ns).map((sp,i)=>`<li style=\"--sc:${sp.c}\">${spIc(sp,20)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em></span></li>`).join('')}</ul>`:'<p class=\"sptip\">돌발 배틀에서 이기면 마법서를 얻어 마법을 배워요.</p>'}</div>\n   <div class=\"bk\"><b>여우 도감</b><p>${FX.size} · 불꽃 여우 정령이라 따뜻한 경단과 달콤한 열매를 좋아해요.</p></div>\n   <div class=\"bk\"><b>기록</b><p>성장 ${c}점 · 완주 ${S.clears}번 · 악당 ${S.wins}번 물리침</p></div>\n   <button class=\"flipbtn\" type=\"button\">↻ 앞면으로 돌아가기</button></div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"reward\"><h2>내 카드와 스티커</h2>${heroCard(grow())}<div class=\"cdet\" style=\"display:grid;gap:12px;justify-items:center;width:100%\">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id=\"tot\">받은 선물 ${S.boards}개 · 완주 ${S.clears}번</p><button class=\"ghost reset\" id=\"cardreset\">내 카드 초기화</button><p class=\"uerr\" id=\"rsmsg\" aria-live=\"polite\"></p></div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]

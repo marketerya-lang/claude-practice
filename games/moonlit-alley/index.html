@@ -486,7 +486,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
 /* 하쿠 카드 */
 .petsw{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}.petsw button{height:42px;padding:0 18px;border-radius:21px;border:2px solid #474a85;background:#ffffff0d;color:var(--ink);font:400 18px Jua,sans-serif;cursor:pointer}.petsw button[data-pet=hrc]{border-color:#7fdcaa;color:#c8ffdf}.petpop{animation:petpop .6s ease}@keyframes petpop{40%{transform:scale(1.03)}}
-.hrcard,.hflip{scroll-margin-top:12px}
+.hrcard,.hflip{scroll-margin-top:12px}.cstack{display:grid;gap:18px;justify-items:center;width:100%;align-self:start}
 .hcard.hk{--c1:#dcf7e6;--c2:#6cc49a}.hcard.hk[data-st="2"]{--c1:#d6f5c8;--c2:#5aa64a}.hcard.hk[data-st="3"]{--c1:#c9f2ea;--c2:#2fae96}.hcard.hk[data-st="4"]{--c1:#f2f7c0;--c2:#8cc43a}.hcard.hk[data-st="5"]{--c1:#d8fff0;--c2:#3fd1a0}
 .hcard.hk .stg{background:#1f4a3a}.hcard.hk .hp,.hcard.hk .lvb{color:#2a8a5f}.hcard.hk .bk{background:#e6f8ec}.hcard.hk .bk>b{color:#2a8a5f}.hcard.hk .xpb{background:#cfead9}.hcard.hk .xpb>i{background:linear-gradient(90deg,#9ff0be,#3fbf80);box-shadow:0 0 10px #5fd69a}.hcard.hk .xpl{color:#3a6a52}
 .hcard.hk .flipbtn{background:linear-gradient(90deg,#1f4a3a,#2f7a5a);color:#d8ffe8}.hcard.hk .flipbtn:hover,.hcard.hk .flipbtn:focus-visible{background:#2a8a5f;color:#fff}
@@ -572,7 +572,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .ov[hidden]{display:none}
 .ov .box{width:min(100%,520px);background:var(--panel);border-radius:22px;padding:20px 16px;position:relative}
 .ov .cls{position:absolute;top:10px;right:10px}
-@media(min-width:860px){.ov .box{width:min(100%,820px)}.ov .reward{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start;text-align:start}.ov .reward>h2{grid-column:1/-1}}
+@media(min-width:860px){.ov .reward>.petsw{grid-column:1/-1;justify-self:start}.ov .box{width:min(100%,820px)}.ov .reward{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start;text-align:start}.ov .reward>h2{grid-column:1/-1}}
 
 /* 돌발 배틀 */
 .bt{background:radial-gradient(ellipse at 50% 0,#4a1f5e,#0b0c22f2 70%)}
@@ -1961,6 +1961,13 @@ const PASSIVE=[
  {n:'날개 바람',d:'치명타 + 바람 방패 1번'},
  {n:'별빛 수호',d:'불꽃 2발 + 치명타 + 맞히면 HP 회복 + 방패 1번'},
  {n:'보름달 폭풍',d:'보름달 불꽃 3발 + 치명타 + 회복 + 방패 2번'}];
+/* 호롱이(불꽃 여우 정령) 특성 설명·몸집: 카드 뒷면 */
+const HFOX=[
+ {size:'키 20cm · 몸무게 1kg',d:'머리 위 불씨를 톡! 날려 보내요. 어두운 길에서는 이 불씨가 작은 등불이 되어 줘요.'},
+ {size:'키 40cm · 몸무게 4kg',d:'날쌘 여우 꼬리를 휙 휘두르면 불꽃이 튀어요. 가끔 아주 센 한 방(치명타)이 나와요.'},
+ {size:'키 70cm · 몸무게 9kg',d:'빛의 날개로 바람을 일으켜 공격을 한 번 막아요. 쫑긋한 여우 귀로 작은 소리도 잘 들어요.'},
+ {size:'키 1.2m · 몸무게 25kg',d:'아홉 꼬리마다 별빛을 품었어요. 불꽃 2발을 쏘고, 문제를 맞히면 다친 곳이 나아요.'},
+ {size:'키 3m · 몸무게 80kg',d:'보름달 힘을 모아 불꽃 3발을 터뜨려요. 바람 방패 2번으로 친구들을 지켜요.'}];
 const PSV=st=>({shots:st>=5?3:st>=4?2:1,crit:st>=2?.3:0,wind:st>=5?2:st>=3?1:0,heal:st>=5?3:st>=4?2:0,hp:4+st*2});
 const MPMAX=st=>3+st*2;
 const SPELL=[
@@ -1983,13 +1990,14 @@ function heroCard(c){
   const h=heroAt(c),nx=HERO.find(x=>x.need>c);
   const pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
   const nm=esc((name||store.get('name','')||'친구'));
-  const P=PSV(h.st),hp=30+c*10,atk=10+c*3+(P.shots-1)*10,def=5+c*2+P.wind*10,mp=MPMAX(h.st),ns=S.spells||0;
+  const FX=HFOX[h.st-1],P=PSV(h.st),hp=30+c*10,atk=10+c*3+(P.shots-1)*10,def=5+c*2+P.wind*10,mp=MPMAX(h.st),ns=S.spells||0;
   const bar=(lab,v,max,col)=>`<div class="sb"><span>${lab}</span><i><b style="width:${Math.min(100,Math.round(v/max*100))}%;background:${col}"></b></i><em>${v}</em></div>`;
   const back=`<div class="hcard back" data-st="${h.st}" aria-hidden="true"><div class="in">
    <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
    <div class="stats">${bar('HP',hp,450,'#ff6a5a')}${bar('공격력',atk,160,'#ff9a3d')}${bar('방어력',def,120,'#5aa8ff')}${bar('MP',mp,13,'#9a6bff')}</div>
-   <div class="bk"><b>배틀 능력 · ✦ ${PASSIVE[h.st-1].n}</b><p>${PASSIVE[h.st-1].d}</p><div class="pchips"><span title="불꽃">🔥×${P.shots}</span>${P.crit?`<span title="치명타">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="바람 방패">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="정답 때 회복">💚+${P.heal}</span>`:''}<span title="배틀 체력">❤️${P.hp}</span><span title="MP (정답마다 +1)">🔮${mp}</span></div></div>
-   <div class="bk spbk"><b>마법 · 마법서 ${ns}권</b>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,22)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em><br><small>${sp.ef(spLv(i))}</small></span></li>`).join('')}</ul>`:'<p>아직 얻은 마법서가 없어요.</p>'}<p class="sptip">${ns<SPELL.length?'돌발 배틀에서 이기면 마법서를 얻어 새 마법을 배워요. ':''}마법은 ${SPUSE}번 쓸 때마다 레벨이 올라 더 강하고 넓어져요 (최대 Lv.5).</p></div>
+   <div class="bk"><b>여우 특성 · ✦ ${PASSIVE[h.st-1].n}</b><p>${FX.d}</p><div class="pchips"><span title="불꽃">🔥×${P.shots}</span>${P.crit?`<span title="치명타">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="바람 방패">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="정답 때 회복">💚+${P.heal}</span>`:''}<span title="배틀 체력">❤️${P.hp}</span><span title="MP (정답마다 +1)">🔮${mp}</span></div></div>
+   <div class="bk"><b>기술</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,20)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em></span></li>`).join('')}</ul>`:'<p class="sptip">돌발 배틀에서 이기면 마법서를 얻어 마법을 배워요.</p>'}</div>
+   <div class="bk"><b>여우 도감</b><p>${FX.size} · 불꽃 여우 정령이라 따뜻한 경단과 달콤한 열매를 좋아해요.</p></div>
    <div class="bk"><b>기록</b><p>성장 ${c}점 · 완주 ${S.clears}번 · 악당 ${S.wins}번 물리침</p></div>
    <button class="flipbtn" type="button">↻ 앞면으로 돌아가기</button></div></div>`;
   return `<div class="hflip" role="button" tabindex="0" aria-label="호롱이 카드 (눌러서 뒤집기)"><div class="flipper"><div class="hcard" data-st="${h.st}" id="hc"><div class="in">
@@ -2074,14 +2082,14 @@ function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addE
     if(evo){nc.querySelector('.hcard').classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
 /* 내 카드 창에 하쿠 카드와 '하쿠에게 먹이기' 버튼 붙이기 */
 const HR_SW='<div class="petsw" role="group" aria-label="키우는 친구"><button type="button" data-pet="hflip">🏮 호롱이</button><button type="button" data-pet="hrc">🦕 하쿠</button></div>';
-function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
+function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc')){hf.insertAdjacentHTML('afterend',harongCard());const w=document.createElement('div');w.className='cstack';hf.before(w);w.append(hf,$('hrc'))}
   const h2=o.querySelector('.reward>h2');if(h2&&!o.querySelector('.petsw')){h2.insertAdjacentHTML('afterend',HR_SW);
     o.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.pet==='hrc'?$('hrc'):o.querySelector('.hflip');if(!t)return;
       t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.classList.remove('petpop');void t.offsetWidth;t.classList.add('petpop');tone([660,880],.05)}))}
   o.querySelectorAll('[data-feed]').forEach(b=>{if(!b.nextElementSibling||!b.nextElementSibling.dataset.feedh)b.insertAdjacentHTML('afterend',`<button class="feed feedh" data-feedh="${b.dataset.feed}">${HR_FEED}</button>`)});bindFeedH()}
 
 function openCard(){
-  $('ovc').innerHTML=`<div class="reward"><h2>내 카드와 스티커</h2>${heroCard(grow())}<div style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">받은 선물 ${S.boards}개 · 완주 ${S.clears}번</p><button class="ghost reset" id="cardreset">내 카드 초기화</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
+  $('ovc').innerHTML=`<div class="reward"><h2>내 카드와 스티커</h2>${heroCard(grow())}<div class="cdet" style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">받은 선물 ${S.boards}개 · 완주 ${S.clears}번</p><button class="ghost reset" id="cardreset">내 카드 초기화</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
   bindCoupon($('ovc'));bindFeed();harongInject();bindBag($('ovc'));bindBud($('ovc'));const wo=$('wbopen');if(wo)wo.onclick=wbOpen;bindWardrobe($('ovc'));$('ov').hidden=false;$('ovx').focus();if(newWear)$('ovc').querySelector('.newwear').scrollIntoView({block:'center'});
   const rb=$('cardreset');rb.addEventListener('click',()=>{
     if(!rb.dataset.ok){rb.dataset.ok=1;rb.textContent='정말 초기화할까요? 한 번 더 누르면 처음으로';$('rsmsg').textContent='호롱이 성장·진화, 스티커, 아이템, 포켓 부하, 기록이 모두 처음으로 돌아가요. (스티커 사용 이력과 부모님 비밀번호는 남아요)';setTimeout(()=>{if(rb.isConnected&&rb.dataset.ok){delete rb.dataset.ok;rb.textContent='내 카드 초기화';$('rsmsg').textContent=''}},6000);return}

@@ -486,7 +486,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
 /* 하쿠 카드 */
 .petsw{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}.petsw button{height:42px;padding:0 18px;border-radius:21px;border:2px solid #474a85;background:#ffffff0d;color:var(--ink);font:400 18px Jua,sans-serif;cursor:pointer}.petsw button[data-pet=hrc]{border-color:#7fdcaa;color:#c8ffdf}.petpop{animation:petpop .6s ease}@keyframes petpop{40%{transform:scale(1.03)}}
-.hrcard,.hflip{scroll-margin-top:12px}
+.hrcard,.hflip{scroll-margin-top:12px}.cstack{display:grid;gap:18px;justify-items:center;width:100%;align-self:start}
 .hcard.hk{--c1:#dcf7e6;--c2:#6cc49a}.hcard.hk[data-st="2"]{--c1:#d6f5c8;--c2:#5aa64a}.hcard.hk[data-st="3"]{--c1:#c9f2ea;--c2:#2fae96}.hcard.hk[data-st="4"]{--c1:#f2f7c0;--c2:#8cc43a}.hcard.hk[data-st="5"]{--c1:#d8fff0;--c2:#3fd1a0}
 .hcard.hk .stg{background:#1f4a3a}.hcard.hk .hp,.hcard.hk .lvb{color:#2a8a5f}.hcard.hk .bk{background:#e6f8ec}.hcard.hk .bk>b{color:#2a8a5f}.hcard.hk .xpb{background:#cfead9}.hcard.hk .xpb>i{background:linear-gradient(90deg,#9ff0be,#3fbf80);box-shadow:0 0 10px #5fd69a}.hcard.hk .xpl{color:#3a6a52}
 .hcard.hk .flipbtn{background:linear-gradient(90deg,#1f4a3a,#2f7a5a);color:#d8ffe8}.hcard.hk .flipbtn:hover,.hcard.hk .flipbtn:focus-visible{background:#2a8a5f;color:#fff}
@@ -572,7 +572,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .ov[hidden]{display:none}
 .ov .box{width:min(100%,520px);background:var(--panel);border-radius:22px;padding:20px 16px;position:relative}
 .ov .cls{position:absolute;top:10px;right:10px}
-@media(min-width:860px){.ov .box{width:min(100%,820px)}.ov .reward{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start;text-align:start}.ov .reward>h2{grid-column:1/-1}}
+@media(min-width:860px){.ov .reward>.petsw{grid-column:1/-1;justify-self:start}.ov .box{width:min(100%,820px)}.ov .reward{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start;text-align:start}.ov .reward>h2{grid-column:1/-1}}
 
 /* 돌발 배틀 */
 .bt{background:radial-gradient(ellipse at 50% 0,#4a1f5e,#0b0c22f2 70%)}
@@ -1963,6 +1963,13 @@ const PASSIVE=[
  {n:'Wing Gust',d:'Critical hit + 1 wind shield'},
  {n:'Starlight Guard',d:'2 flame shots + critical + HP heal on a right answer + 1 shield'},
  {n:'Full Moon Storm',d:'3 full-moon flame shots + critical + heal + 2 shields'}];
+/* 호롱이(불꽃 여우 정령) 특성 설명·몸집: 카드 뒷면 */
+const HFOX=[
+ {size:'Height 20cm · Weight 1kg',d:'Pop! It flicks the spark on its head. On dark paths, that spark becomes a little lantern.'},
+ {size:'Height 40cm · Weight 4kg',d:'Swish! Its quick fox tail throws sparks. Sometimes it lands a super-strong hit (critical).'},
+ {size:'Height 70cm · Weight 9kg',d:'Its wings of light make a wind that blocks one attack. Its pointy fox ears hear even tiny sounds.'},
+ {size:'Height 1.2m · Weight 25kg',d:'Each of its nine tails holds starlight. It shoots 2 flames, and right answers heal its wounds.'},
+ {size:'Height 3m · Weight 80kg',d:'It gathers full-moon power to burst 3 flames, and guards friends with 2 wind shields.'}];
 const PSV=st=>({shots:st>=5?3:st>=4?2:1,crit:st>=2?.3:0,wind:st>=5?2:st>=3?1:0,heal:st>=5?3:st>=4?2:0,hp:4+st*2});
 const MPMAX=st=>3+st*2;
 const SPELL=[
@@ -1985,13 +1992,14 @@ function heroCard(c){
   const h=heroAt(c),nx=HERO.find(x=>x.need>c);
   const pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
   const nm=esc((name||store.get('name','')||'Friend'));
-  const P=PSV(h.st),hp=30+c*10,atk=10+c*3+(P.shots-1)*10,def=5+c*2+P.wind*10,mp=MPMAX(h.st),ns=S.spells||0;
+  const FX=HFOX[h.st-1],P=PSV(h.st),hp=30+c*10,atk=10+c*3+(P.shots-1)*10,def=5+c*2+P.wind*10,mp=MPMAX(h.st),ns=S.spells||0;
   const bar=(lab,v,max,col)=>`<div class="sb"><span>${lab}</span><i><b style="width:${Math.min(100,Math.round(v/max*100))}%;background:${col}"></b></i><em>${v}</em></div>`;
   const back=`<div class="hcard back" data-st="${h.st}" aria-hidden="true"><div class="in">
    <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
    <div class="stats">${bar('HP',hp,450,'#ff6a5a')}${bar('Attack',atk,160,'#ff9a3d')}${bar('Defense',def,120,'#5aa8ff')}${bar('MP',mp,13,'#9a6bff')}</div>
-   <div class="bk"><b>Battle power · ✦ ${PASSIVE[h.st-1].n}</b><p>${PASSIVE[h.st-1].d}</p><div class="pchips"><span title="Flames">🔥×${P.shots}</span>${P.crit?`<span title="Critical hit">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="Wind shield">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="Heal on right answer">💚+${P.heal}</span>`:''}<span title="Battle HP">❤️${P.hp}</span><span title="MP (+1 per right answer)">🔮${mp}</span></div></div>
-   <div class="bk spbk"><b>Magic · ${ns} spellbooks</b>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,22)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em><br><small>${sp.ef(spLv(i))}</small></span></li>`).join('')}</ul>`:'<p>No spellbooks yet.</p>'}<p class="sptip">${ns<SPELL.length?'Win surprise battles to get spellbooks and learn new magic. ':''}Every ${SPUSE} uses, a spell levels up and gets stronger and wider (up to Lv.5).</p></div>
+   <div class="bk"><b>Fox trait · ✦ ${PASSIVE[h.st-1].n}</b><p>${FX.d}</p><div class="pchips"><span title="Flames">🔥×${P.shots}</span>${P.crit?`<span title="Critical hit">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="Wind shield">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="Heal on right answer">💚+${P.heal}</span>`:''}<span title="Battle HP">❤️${P.hp}</span><span title="MP (+1 per right answer)">🔮${mp}</span></div></div>
+   <div class="bk"><b>Moves</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,20)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em></span></li>`).join('')}</ul>`:'<p class="sptip">Win surprise battles to get spellbooks and learn magic.</p>'}</div>
+   <div class="bk"><b>Fox facts</b><p>${FX.size} · A fire-fox spirit that loves warm rice cakes and sweet fruit.</p></div>
    <div class="bk"><b>Records</b><p>${c} growth points · ${S.clears} journeys finished · beat ${S.wins} villains</p></div>
    <button class="flipbtn" type="button">↻ Back to the front</button></div></div>`;
   return `<div class="hflip" role="button" tabindex="0" aria-label="Horongi card (tap to flip)"><div class="flipper"><div class="hcard" data-st="${h.st}" id="hc"><div class="in">
@@ -2076,14 +2084,14 @@ function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addE
     if(evo){nc.querySelector('.hcard').classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
 /* 내 카드 창에 하쿠 카드와 '하쿠에게 먹이기' 버튼 붙이기 */
 const HR_SW='<div class="petsw" role="group" aria-label="My friends"><button type="button" data-pet="hflip">🏮 Horongi</button><button type="button" data-pet="hrc">🦕 Haku</button></div>';
-function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
+function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc')){hf.insertAdjacentHTML('afterend',harongCard());const w=document.createElement('div');w.className='cstack';hf.before(w);w.append(hf,$('hrc'))}
   const h2=o.querySelector('.reward>h2');if(h2&&!o.querySelector('.petsw')){h2.insertAdjacentHTML('afterend',HR_SW);
     o.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.pet==='hrc'?$('hrc'):o.querySelector('.hflip');if(!t)return;
       t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.classList.remove('petpop');void t.offsetWidth;t.classList.add('petpop');tone([660,880],.05)}))}
   o.querySelectorAll('[data-feed]').forEach(b=>{if(!b.nextElementSibling||!b.nextElementSibling.dataset.feedh)b.insertAdjacentHTML('afterend',`<button class="feed feedh" data-feedh="${b.dataset.feed}">${HR_FEED}</button>`)});bindFeedH()}
 
 function openCard(){
-  $('ovc').innerHTML=`<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
+  $('ovc').innerHTML=`<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div class="cdet" style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
   bindCoupon($('ovc'));bindFeed();harongInject();bindBag($('ovc'));bindBud($('ovc'));const wo=$('wbopen');if(wo)wo.onclick=wbOpen;bindWardrobe($('ovc'));$('ov').hidden=false;$('ovx').focus();if(newWear)$('ovc').querySelector('.newwear').scrollIntoView({block:'center'});
   const rb=$('cardreset');rb.addEventListener('click',()=>{
     if(!rb.dataset.ok){rb.dataset.ok=1;rb.textContent='Really reset? Tap once more to start over';$('rsmsg').textContent='Horongi\'s growth and evolution, stickers, items, pocket helpers and records will all start over. (Sticker history and the parent password stay.)';setTimeout(()=>{if(rb.isConnected&&rb.dataset.ok){delete rb.dataset.ok;rb.textContent='Reset my card';$('rsmsg').textContent=''}},6000);return}
