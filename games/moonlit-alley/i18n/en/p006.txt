@@ -591,3 +591,65 @@ Yum! Haku evolved into ${h.kind}!
 Yum! Haku is now level ${S.hr+1}!
 @@ 1053
 <div class="petsw" role="group" aria-label="My friends"><button type="button" data-pet="hflip">🏮 Horongi</button><button type="button" data-pet="hrc">🦕 Haku</button></div>
+@@ 1054
+Height 30cm · Weight 3kg
+@@ 1055
+Squishy Headbutt
+@@ 1056
+Eggshell Hide
+@@ 1057
+Bonk! It headbutts with its round head. When it's scared, it hides inside its eggshell.
+@@ 1058
+Height 80cm · Weight 15kg
+@@ 1059
+Tail Swing
+@@ 1060
+Leaf Whistle
+@@ 1061
+Whoosh! It swings its strong tail. Its leaf whistle calls forest friends together.
+@@ 1062
+Height 1.5m · Weight 60kg
+@@ 1063
+Crystal Plate Shield
+@@ 1064
+River Dash
+@@ 1065
+Crystal Plates
+@@ 1066
+Like a Stegosaurus, the crystal plates on its back block attacks. It runs along the river faster than anyone.
+@@ 1067
+Height 4m · Weight 800kg
+@@ 1068
+Thunder Stomp
+@@ 1069
+Flower Crown Heal
+@@ 1070
+Stomp, stomp! Its huge feet shake the ground and stop bad magic. The scent of its flower crown heals friends.
+@@ 1071
+Height 12m · Weight 5t
+@@ 1072
+World-Tree Roar
+@@ 1073
+Aurora Fins
+@@ 1074
+Now as big as a Brachiosaurus, its mighty roar turns the whole forest green again. Its aurora fins carry it above the clouds.
+@@ 1075
+<span title="Headbutt">🦖</span>${P.tail?'<span title="Tail Swing">🦕</span>':''}${P.plate?`<span title="Crystal shield">💎×${P.plate}</span>`:''}${P.stomp?'<span title="Thunder Stomp">👣</span>':''}${P.heal?`<span title="Flower heal">🌸+${P.heal}</span>`:''}${P.roar?'<span title="World-Tree Roar">🌳</span>':''}
+@@ 1076
+<div class="hcard hk back" data-st="${h.st}" aria-hidden="true"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
+   <div class="stats">${bar('HP',hp,560,'#ff6a5a')}${bar('Attack',atk,170,'#ff9a3d')}${bar('Defense',def,170,'#3fae7a')}${bar('Speed',spd,60,'#5aa8ff')}</div>
+   <div class="bk"><b>Dino trait · ✦ ${h.tr.n}</b><p>${h.tr.d}</p><div class="pchips">${chips}</div></div>
+   <div class="bk"><b>Moves</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul></div>
+   <div class="bk"><b>Dino facts</b><p>${h.size} · A plant-eater that loves leaves and fruit.</p></div>
+   <div class="bk"><b>Record</b><p>Growth ${c} · Grows when you feed it or get a surprise times-table mission right.</p></div>
+   <button class="flipbtn" type="button">↻ Back to the front</button></div></div>
+@@ 1077
+<div class="hflip hkflip" id="hrc" role="button" tabindex="0" aria-label="Haku card (tap to flip)"><div class="flipper"><div class="hcard hk" data-st="${h.st}"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">🦕 ${h.kind}</span><span class="hp">HP ${hp}</span></div>
+   <div class="art big"><img src="${h.img}" alt="${h.kind} picture"></div>
+   <div class="chips"><span title="Level">⭐${c+1}</span><span title="Size">📏 ${h.size.split(' · ')[0]}</span></div>
+   <div class="pchips" title="Dino trait · ${h.tr.n}"><b>✦</b>${chips}</div>
+   <div class="xpb${nx?'':' max'}" role="img" aria-label="${nx?`${pct}% to next evolution`:'Top stage'}"><i style="width:${pct}%"></i><span>${'<u></u>'.repeat(10)}</span><b>${nx?`${pct}%`:'MAX ★'}</b></div>
+   <div class="xpl"><span>${nx?`Next ▶ ${nx.kind}`:'Top stage reached!'}</span><span>${nx?`🌿 ${nx.need-c} to go`:'★★★'}</span></div>
+<button class="flipbtn" type="button">↻ Flip to see traits</button></div></div>${back}</div></div>

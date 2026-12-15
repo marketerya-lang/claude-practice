@@ -6322,5 +6322,149 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "'키 30cm · 몸무게 3kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'말랑 박치기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'알껍질 숨기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'동그란 머리로 콩! 박치기해요. 겁이 나면 알껍질 속에 쏙 숨어요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 80cm · 몸무게 15kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'꼬리 휘두르기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'잎사귀 휘파람'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'튼튼해진 꼬리를 휙! 휘둘러요. 잎사귀 휘파람으로 숲 친구들을 불러 모아요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 1.5m · 몸무게 60kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'수정 등판 방패'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'강물 질주'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'수정 등판'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'스테고사우루스처럼 등에 난 수정판이 공격을 막아 줘요. 강가를 누구보다 빨리 달려요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 4m · 몸무게 800kg'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'쿵쿵 발구르기'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'꽃 왕관 치유'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'커다란 발로 쿵쿵! 땅을 울려 나쁜 기운을 멈춰 세워요. 꽃 왕관 향기로 친구들의 상처를 낫게 해요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'키 12m · 몸무게 5t'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'세계수 포효'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'오로라 지느러미'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'브라키오사우루스만큼 커진 몸으로 크게 포효하면 숲 전체가 다시 푸르러져요. 오로라 지느러미로 구름 위를 날아요.'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<span title=\"박치기\">🦖</span>${P.tail?'<span title=\"꼬리 휘두르기\">🦕</span>':''}${P.plate?`<span title=\"수정 방패\">💎×${P.plate}</span>`:''}${P.stomp?'<span title=\"쿵쿵 발구르기\">👣</span>':''}${P.heal?`<span title=\"꽃 치유\">🌸+${P.heal}</span>`:''}${P.roar?'<span title=\"세계수 포효\">🌳</span>':''}`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"hcard hk back\" data-st=\"${h.st}\" aria-hidden=\"true\"><div class=\"in\">\n   <div class=\"hd\"><span class=\"stg\">${h.lab}</span><span class=\"nm\">${h.kind}</span><span class=\"lvb\">Lv.${c+1}</span></div>\n   <div class=\"stats\">${bar('HP',hp,560,'#ff6a5a')}${bar('공격력',atk,170,'#ff9a3d')}${bar('방어력',def,170,'#3fae7a')}${bar('속도',spd,60,'#5aa8ff')}</div>\n   <div class=\"bk\"><b>공룡 특성 · ✦ ${h.tr.n}</b><p>${h.tr.d}</p><div class=\"pchips\">${chips}</div></div>\n   <div class=\"bk\"><b>기술</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul></div>\n   <div class=\"bk\"><b>공룡 도감</b><p>${h.size} · 초식 공룡이라 잎사귀와 열매를 좋아해요.</p></div>\n   <div class=\"bk\"><b>기록</b><p>성장 ${c}점 · 먹이를 주거나 구구단 돌발 미션을 맞히면 자라요.</p></div>\n   <button class=\"flipbtn\" type=\"button\">↻ 앞면으로 돌아가기</button></div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"hflip hkflip\" id=\"hrc\" role=\"button\" tabindex=\"0\" aria-label=\"하쿠 카드 (눌러서 뒤집기)\"><div class=\"flipper\"><div class=\"hcard hk\" data-st=\"${h.st}\"><div class=\"in\">\n   <div class=\"hd\"><span class=\"stg\">${h.lab}</span><span class=\"nm\">🦕 ${h.kind}</span><span class=\"hp\">HP ${hp}</span></div>\n   <div class=\"art big\"><img src=\"${h.img}\" alt=\"${h.kind} 그림\"></div>\n   <div class=\"chips\"><span title=\"레벨\">⭐${c+1}</span><span title=\"몸집\">📏 ${h.size.split(' · ')[0]}</span></div>\n   <div class=\"pchips\" title=\"공룡 특성 · ${h.tr.n}\"><b>✦</b>${chips}</div>\n   <div class=\"xpb${nx?'':' max'}\" role=\"img\" aria-label=\"${nx?`다음 진화까지 ${pct}%`:'최고 단계'}\"><i style=\"width:${pct}%\"></i><span>${'<u></u>'.repeat(10)}</span><b>${nx?`${pct}%`:'MAX ★'}</b></div>\n   <div class=\"xpl\"><span>${nx?`다음 진화 ▶ ${nx.kind}`:'최고 단계 도달!'}</span><span>${nx?`🌿 ${nx.need-c}점 남음`:'★★★'}</span></div>\n<button class=\"flipbtn\" type=\"button\">↻ 뒤집어서 특성 보기</button></div></div>${back}</div></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]

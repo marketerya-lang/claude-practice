@@ -473,10 +473,9 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 /* 하쿠 카드 */
 .petsw{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}.petsw button{height:42px;padding:0 18px;border-radius:21px;border:2px solid #474a85;background:#ffffff0d;color:var(--ink);font:400 18px Jua,sans-serif;cursor:pointer}.petsw button[data-pet=hrc]{border-color:#7fdcaa;color:#c8ffdf}.petpop{animation:petpop .6s ease}@keyframes petpop{40%{transform:scale(1.03)}}
 .hrcard,.hflip{scroll-margin-top:12px}
-.hrcard{width:min(100%,360px);border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#2f6b55,#1f3d4a);box-shadow:0 10px 24px #0007,0 0 0 3px #7fdcaa;text-align:center}.hrcard[data-st="4"],.hrcard[data-st="5"]{box-shadow:0 10px 24px #0007,0 0 0 3px #b8f5d0,0 0 22px #7fdcaa88}
-.hrimg{position:relative;aspect-ratio:9/7;background:#1f3d4a center/cover no-repeat}.hrimg .stg,.hrimg .lvb{position:absolute;top:8px;padding:3px 10px;border-radius:12px;background:#0009;color:#d8ffe8;font:400 14px Jua,sans-serif}.hrimg .stg{left:8px}.hrimg .lvb{right:8px}
-.hrin{padding:10px 14px 12px}.hrnm{display:block;font:400 22px Jua,sans-serif;color:#c8ffdf}.hrflv{margin:4px 0 8px;font-size:14px;opacity:.9}
-.hrbar{height:10px;border-radius:5px;background:#ffffff22;overflow:hidden}.hrbar i{display:block;height:100%;background:linear-gradient(90deg,#9ff0be,#e8ffb0)}.hrnx{margin:6px 0 2px;font:400 15px Jua,sans-serif;color:#e8ffb0}.hrhow{margin:4px 0 0;font-size:12px;opacity:.75}
+.hcard.hk{--c1:#dcf7e6;--c2:#6cc49a}.hcard.hk[data-st="2"]{--c1:#d6f5c8;--c2:#5aa64a}.hcard.hk[data-st="3"]{--c1:#c9f2ea;--c2:#2fae96}.hcard.hk[data-st="4"]{--c1:#f2f7c0;--c2:#8cc43a}.hcard.hk[data-st="5"]{--c1:#d8fff0;--c2:#3fd1a0}
+.hcard.hk .stg{background:#1f4a3a}.hcard.hk .hp,.hcard.hk .lvb{color:#2a8a5f}.hcard.hk .bk{background:#e6f8ec}.hcard.hk .bk>b{color:#2a8a5f}.hcard.hk .xpb{background:#cfead9}.hcard.hk .xpb>i{background:linear-gradient(90deg,#9ff0be,#3fbf80);box-shadow:0 0 10px #5fd69a}.hcard.hk .xpl{color:#3a6a52}
+.hcard.hk .flipbtn{background:linear-gradient(90deg,#1f4a3a,#2f7a5a);color:#d8ffe8}.hcard.hk .flipbtn:hover,.hcard.hk .flipbtn:focus-visible{background:#2a8a5f;color:#fff}
 .feed.feedh{background:linear-gradient(#5fc08f,#3f8f6a);box-shadow:0 3px 0 #2a6a4a}.hrmis{margin:4px 0;font:400 17px Jua,sans-serif;color:#9ff0be}
 /* 호롱 상점 */
 .shpbox h2{margin:4px 0 6px;text-align:center;font:400 26px Jua,sans-serif;color:var(--gold)}.shppt{text-align:center;margin:0;font:400 20px Jua,sans-serif}.shppt b{color:var(--gold);font-size:28px}.shphow{text-align:center;font-size:14px;opacity:.85;margin:4px 0 10px}
@@ -1999,20 +1998,37 @@ function bindCoupon(root){
    호롱이와 따로 자라요. 성장 점수 S.hr: 아이템 함의 '하쿠에게 먹이기'(먹이 점수만큼), 구구단 돌발 미션 정답(+1).
    진화 기준은 호롱이와 같아요(0·4·12·24·40). 그림: art/haku1~5 */
 const HARONG=[
- {st:1,need:0,lab:'기본',kind:'아기 하쿠',img:'art/haku1.webp',flv:'잎사귀 하나를 머리에 얹은 아기 공룡. 반딧불 숲에서 처음 눈을 떴어요.'},
- {st:2,need:4,lab:'1진화',kind:'꼬마 하쿠',img:'art/haku2.webp',flv:'등불 길을 씩씩하게 걸으며 숫자를 하나씩 세어 봐요.'},
- {st:3,need:12,lab:'2진화',kind:'수정 하쿠',img:'art/haku3.webp',flv:'등의 초록 수정이 빛나면 강가를 신나게 달려요.'},
- {st:4,need:24,lab:'전설',kind:'수호 하쿠',img:'art/haku4.webp',flv:'꽃 왕관을 쓰고 보름달 언덕을 지키는 숲의 수호 공룡.'},
- {st:5,need:40,lab:'궁극',kind:'세계수 대신령 하쿠',img:'art/haku5.webp',flv:'등에 세계수 새싹을 품고 구름 위를 나는 숲의 대신령.'}];
+ {st:1,need:0,lab:'기본',kind:'아기 하쿠',img:'art/haku1.webp',flv:'잎사귀 하나를 머리에 얹은 아기 공룡. 반딧불 숲에서 처음 눈을 떴어요.',size:'키 30cm · 몸무게 3kg',mv:['말랑 박치기','알껍질 숨기'],tr:{n:'말랑 박치기',d:'동그란 머리로 콩! 박치기해요. 겁이 나면 알껍질 속에 쏙 숨어요.'}},
+ {st:2,need:4,lab:'1진화',kind:'꼬마 하쿠',img:'art/haku2.webp',flv:'등불 길을 씩씩하게 걸으며 숫자를 하나씩 세어 봐요.',size:'키 80cm · 몸무게 15kg',mv:['꼬리 휘두르기','잎사귀 휘파람'],tr:{n:'꼬리 휘두르기',d:'튼튼해진 꼬리를 휙! 휘둘러요. 잎사귀 휘파람으로 숲 친구들을 불러 모아요.'}},
+ {st:3,need:12,lab:'2진화',kind:'수정 하쿠',img:'art/haku3.webp',flv:'등의 초록 수정이 빛나면 강가를 신나게 달려요.',size:'키 1.5m · 몸무게 60kg',mv:['수정 등판 방패','강물 질주'],tr:{n:'수정 등판',d:'스테고사우루스처럼 등에 난 수정판이 공격을 막아 줘요. 강가를 누구보다 빨리 달려요.'}},
+ {st:4,need:24,lab:'전설',kind:'수호 하쿠',img:'art/haku4.webp',flv:'꽃 왕관을 쓰고 보름달 언덕을 지키는 숲의 수호 공룡.',size:'키 4m · 몸무게 800kg',mv:['쿵쿵 발구르기','꽃 왕관 치유'],tr:{n:'쿵쿵 발구르기',d:'커다란 발로 쿵쿵! 땅을 울려 나쁜 기운을 멈춰 세워요. 꽃 왕관 향기로 친구들의 상처를 낫게 해요.'}},
+ {st:5,need:40,lab:'궁극',kind:'세계수 대신령 하쿠',img:'art/haku5.webp',flv:'등에 세계수 새싹을 품고 구름 위를 나는 숲의 대신령.',size:'키 12m · 몸무게 5t',mv:['세계수 포효','오로라 지느러미'],tr:{n:'세계수 포효',d:'브라키오사우루스만큼 커진 몸으로 크게 포효하면 숲 전체가 다시 푸르러져요. 오로라 지느러미로 구름 위를 날아요.'}}];
+/* 공룡 능력치: 몸집이 커서 체력·방어가 높고, 단계가 오를수록 꼬리·수정·발구르기가 더해져요 */
+const HKP=st=>({tail:st>=2?1:0,plate:st>=5?3:st>=4?2:st>=3?1:0,stomp:st>=4?1:0,heal:st>=5?3:st>=4?2:0,roar:st>=5?1:0});
 const hrAt=c=>HARONG.filter(h=>c>=h.need).pop();
 function hrGain(n){const b=hrAt(S.hr||0);S.hr=(S.hr||0)+n;return hrAt(S.hr)!==b}
 const HR_FEED='🦕 하쿠에게 먹이기';
 const HR_MIS='<p class="hrmis">🦕 하쿠도 성장 점수 +1!</p>';
 function harongCard(){const c=S.hr||0,h=hrAt(c),nx=HARONG.find(x=>x.need>c),pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
-  return `<div class="hrcard" id="hrc" data-st="${h.st}"><div class="hrimg" role="img" aria-label="${h.kind}" style="background-image:url('${h.img}')"><span class="stg">${h.lab}</span><span class="lvb">Lv.${c+1}</span></div>
-   <div class="hrin"><b class="hrnm">🦕 ${h.kind}</b><p class="hrflv">${h.flv}</p>
-   <div class="hrbar" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="hrnx">${nx?`다음 진화 '${nx.kind}'까지 ${nx.need-c}점`:'최고 단계에 도착했어요!'}</p>
-   <p class="hrhow">아이템 함에서 '하쿠에게 먹이기'를 하거나 구구단 돌발 미션을 맞히면 자라요.</p></div></div>`}
+  const P=HKP(h.st),hp=40+c*12,atk=8+c*3+P.tail*10+P.stomp*10,def=8+c*3+P.plate*12,spd=6+c+(h.st>=3?10:0);
+  const bar=(lab,v,max,col)=>`<div class="sb"><span>${lab}</span><i><b style="width:${Math.min(100,Math.round(v/max*100))}%;background:${col}"></b></i><em>${v}</em></div>`;
+  const chips=`<span title="박치기">🦖</span>${P.tail?'<span title="꼬리 휘두르기">🦕</span>':''}${P.plate?`<span title="수정 방패">💎×${P.plate}</span>`:''}${P.stomp?'<span title="쿵쿵 발구르기">👣</span>':''}${P.heal?`<span title="꽃 치유">🌸+${P.heal}</span>`:''}${P.roar?'<span title="세계수 포효">🌳</span>':''}`;
+  const back=`<div class="hcard hk back" data-st="${h.st}" aria-hidden="true"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
+   <div class="stats">${bar('HP',hp,560,'#ff6a5a')}${bar('공격력',atk,170,'#ff9a3d')}${bar('방어력',def,170,'#3fae7a')}${bar('속도',spd,60,'#5aa8ff')}</div>
+   <div class="bk"><b>공룡 특성 · ✦ ${h.tr.n}</b><p>${h.tr.d}</p><div class="pchips">${chips}</div></div>
+   <div class="bk"><b>기술</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul></div>
+   <div class="bk"><b>공룡 도감</b><p>${h.size} · 초식 공룡이라 잎사귀와 열매를 좋아해요.</p></div>
+   <div class="bk"><b>기록</b><p>성장 ${c}점 · 먹이를 주거나 구구단 돌발 미션을 맞히면 자라요.</p></div>
+   <button class="flipbtn" type="button">↻ 앞면으로 돌아가기</button></div></div>`;
+  return `<div class="hflip hkflip" id="hrc" role="button" tabindex="0" aria-label="하쿠 카드 (눌러서 뒤집기)"><div class="flipper"><div class="hcard hk" data-st="${h.st}"><div class="in">
+   <div class="hd"><span class="stg">${h.lab}</span><span class="nm">🦕 ${h.kind}</span><span class="hp">HP ${hp}</span></div>
+   <div class="art big"><img src="${h.img}" alt="${h.kind} 그림"></div>
+   <div class="chips"><span title="레벨">⭐${c+1}</span><span title="몸집">📏 ${h.size.split(' · ')[0]}</span></div>
+   <div class="pchips" title="공룡 특성 · ${h.tr.n}"><b>✦</b>${chips}</div>
+   <div class="xpb${nx?'':' max'}" role="img" aria-label="${nx?`다음 진화까지 ${pct}%`:'최고 단계'}"><i style="width:${pct}%"></i><span>${'<u></u>'.repeat(10)}</span><b>${nx?`${pct}%`:'MAX ★'}</b></div>
+   <div class="xpl"><span>${nx?`다음 진화 ▶ ${nx.kind}`:'최고 단계 도달!'}</span><span>${nx?`🌿 ${nx.need-c}점 남음`:'★★★'}</span></div>
+<button class="flipbtn" type="button">↻ 뒤집어서 특성 보기</button></div></div>${back}</div></div>`}
 function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
   const f=b.dataset.feedh,fk=f.startsWith('f:')?f.slice(2):null;S.food=S.food||{};
   if(fk?!(S.food[fk]>0):!(S.items.fruit>0))return;
@@ -2020,7 +2036,7 @@ function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addE
   setTimeout(()=>{openCard();const nc=$('hrc');if(!nc)return;nc.scrollIntoView({block:'center'});burst(nc);const h=hrAt(S.hr);
     const m=evo?`냠냠! 하쿠가 ${h.kind}로 진화했어!`:`냠냠! 하쿠 레벨이 ${S.hr+1}로 올랐어!`;
     const t=document.createElement('p');t.className='evo';t.textContent=m;nc.before(t);speak(m,null);
-    if(evo){nc.classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
+    if(evo){nc.querySelector('.hcard').classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
 /* 내 카드 창에 하쿠 카드와 '하쿠에게 먹이기' 버튼 붙이기 */
 const HR_SW='<div class="petsw" role="group" aria-label="키우는 친구"><button type="button" data-pet="hflip">🏮 호롱이</button><button type="button" data-pet="hrc">🦕 하쿠</button></div>';
 function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
