@@ -6228,7 +6228,7 @@
 "line": 0
 },
 {
-"ko": "'아기 하롱이'",
+"ko": "'아기 하쿠'",
 "kind": "js",
 "n": 1,
 "line": 0
@@ -6240,7 +6240,7 @@
 "line": 0
 },
 {
-"ko": "'꼬마 하롱이'",
+"ko": "'꼬마 하쿠'",
 "kind": "js",
 "n": 1,
 "line": 0
@@ -6252,7 +6252,7 @@
 "line": 0
 },
 {
-"ko": "'수정 하롱이'",
+"ko": "'수정 하쿠'",
 "kind": "js",
 "n": 1,
 "line": 0
@@ -6264,7 +6264,7 @@
 "line": 0
 },
 {
-"ko": "'수호 하롱이'",
+"ko": "'수호 하쿠'",
 "kind": "js",
 "n": 1,
 "line": 0
@@ -6276,7 +6276,7 @@
 "line": 0
 },
 {
-"ko": "'세계수 대신령 하롱이'",
+"ko": "'세계수 대신령 하쿠'",
 "kind": "js",
 "n": 1,
 "line": 0
@@ -6288,31 +6288,31 @@
 "line": 0
 },
 {
-"ko": "'🦕 하롱이에게 먹이기'",
+"ko": "'🦕 하쿠에게 먹이기'",
 "kind": "js",
 "n": 1,
 "line": 0
 },
 {
-"ko": "'<p class=\"hrmis\">🦕 하롱이도 성장 점수 +1!</p>'",
+"ko": "'<p class=\"hrmis\">🦕 하쿠도 성장 점수 +1!</p>'",
 "kind": "js",
 "n": 1,
 "line": 0
 },
 {
-"ko": "`<div class=\"hrcard\" id=\"hrc\" data-st=\"${h.st}\"><div class=\"hrimg\" role=\"img\" aria-label=\"${h.kind}\" style=\"background-image:url('${h.img}')\"><span class=\"stg\">${h.lab}</span><span class=\"lvb\">Lv.${c+1}</span></div>\n   <div class=\"hrin\"><b class=\"hrnm\">🦕 ${h.kind}</b><p class=\"hrflv\">${h.flv}</p>\n   <div class=\"hrbar\" aria-hidden=\"true\"><i style=\"width:${pct}%\"></i></div><p class=\"hrnx\">${nx?`다음 진화 '${nx.kind}'까지 ${nx.need-c}점`:'최고 단계에 도착했어요!'}</p>\n   <p class=\"hrhow\">아이템 함에서 '하롱이에게 먹이기'를 하거나 구구단 돌발 미션을 맞히면 자라요.</p></div></div>`",
+"ko": "`<div class=\"hrcard\" id=\"hrc\" data-st=\"${h.st}\"><div class=\"hrimg\" role=\"img\" aria-label=\"${h.kind}\" style=\"background-image:url('${h.img}')\"><span class=\"stg\">${h.lab}</span><span class=\"lvb\">Lv.${c+1}</span></div>\n   <div class=\"hrin\"><b class=\"hrnm\">🦕 ${h.kind}</b><p class=\"hrflv\">${h.flv}</p>\n   <div class=\"hrbar\" aria-hidden=\"true\"><i style=\"width:${pct}%\"></i></div><p class=\"hrnx\">${nx?`다음 진화 '${nx.kind}'까지 ${nx.need-c}점`:'최고 단계에 도착했어요!'}</p>\n   <p class=\"hrhow\">아이템 함에서 '하쿠에게 먹이기'를 하거나 구구단 돌발 미션을 맞히면 자라요.</p></div></div>`",
 "kind": "js",
 "n": 1,
 "line": 0
 },
 {
-"ko": "`냠냠! 하롱이가 ${h.kind}로 진화했어!`",
+"ko": "`냠냠! 하쿠가 ${h.kind}로 진화했어!`",
 "kind": "js",
 "n": 1,
 "line": 0
 },
 {
-"ko": "`냠냠! 하롱이 레벨이 ${S.hr+1}로 올랐어!`",
+"ko": "`냠냠! 하쿠 레벨이 ${S.hr+1}로 올랐어!`",
 "kind": "js",
 "n": 1,
 "line": 0

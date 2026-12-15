@@ -470,7 +470,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .pgate{display:grid;gap:10px;justify-items:center;text-align:center;padding:8px 0}
 .pgate .gq{font:400 34px Jua,sans-serif;color:var(--gold)}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
-/* 하롱이 카드 */
+/* 하쿠 카드 */
 .hrcard{width:min(100%,360px);border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#2f6b55,#1f3d4a);box-shadow:0 10px 24px #0007,0 0 0 3px #7fdcaa;text-align:center}.hrcard[data-st="4"],.hrcard[data-st="5"]{box-shadow:0 10px 24px #0007,0 0 0 3px #b8f5d0,0 0 22px #7fdcaa88}
 .hrimg{position:relative;aspect-ratio:9/7;background:#1f3d4a center/cover no-repeat}.hrimg .stg,.hrimg .lvb{position:absolute;top:8px;padding:3px 10px;border-radius:12px;background:#0009;color:#d8ffe8;font:400 14px Jua,sans-serif}.hrimg .stg{left:8px}.hrimg .lvb{right:8px}
 .hrin{padding:10px 14px 12px}.hrnm{display:block;font:400 22px Jua,sans-serif;color:#c8ffdf}.hrflv{margin:4px 0 8px;font-size:14px;opacity:.9}
@@ -1993,33 +1993,33 @@ function bindCoupon(root){
     const tt=root.querySelector('#tot');if(tt)tt.remove();const bd=root.querySelector('.board');if(bd){bd.nextElementSibling.remove();bd.outerHTML=board()}
   });
 }
-/* ---------- 하롱이 (아기 공룡 · 두 번째로 키우는 친구) ----------
-   호롱이와 따로 자라요. 성장 점수 S.hr: 아이템 함의 '하롱이에게 먹이기'(먹이 점수만큼), 구구단 돌발 미션 정답(+1).
-   진화 기준은 호롱이와 같아요(0·4·12·24·40). 그림: art/harong1~5 */
+/* ---------- 하쿠 (아기 공룡 · 두 번째로 키우는 친구) ----------
+   호롱이와 따로 자라요. 성장 점수 S.hr: 아이템 함의 '하쿠에게 먹이기'(먹이 점수만큼), 구구단 돌발 미션 정답(+1).
+   진화 기준은 호롱이와 같아요(0·4·12·24·40). 그림: art/haku1~5 */
 const HARONG=[
- {st:1,need:0,lab:'기본',kind:'아기 하롱이',img:'art/harong1.webp',flv:'잎사귀 하나를 머리에 얹은 아기 공룡. 반딧불 숲에서 처음 눈을 떴어요.'},
- {st:2,need:4,lab:'1진화',kind:'꼬마 하롱이',img:'art/harong2.webp',flv:'등불 길을 씩씩하게 걸으며 숫자를 하나씩 세어 봐요.'},
- {st:3,need:12,lab:'2진화',kind:'수정 하롱이',img:'art/harong3.webp',flv:'등의 초록 수정이 빛나면 강가를 신나게 달려요.'},
- {st:4,need:24,lab:'전설',kind:'수호 하롱이',img:'art/harong4.webp',flv:'꽃 왕관을 쓰고 보름달 언덕을 지키는 숲의 수호 공룡.'},
- {st:5,need:40,lab:'궁극',kind:'세계수 대신령 하롱이',img:'art/harong5.webp',flv:'등에 세계수 새싹을 품고 구름 위를 나는 숲의 대신령.'}];
+ {st:1,need:0,lab:'기본',kind:'아기 하쿠',img:'art/haku1.webp',flv:'잎사귀 하나를 머리에 얹은 아기 공룡. 반딧불 숲에서 처음 눈을 떴어요.'},
+ {st:2,need:4,lab:'1진화',kind:'꼬마 하쿠',img:'art/haku2.webp',flv:'등불 길을 씩씩하게 걸으며 숫자를 하나씩 세어 봐요.'},
+ {st:3,need:12,lab:'2진화',kind:'수정 하쿠',img:'art/haku3.webp',flv:'등의 초록 수정이 빛나면 강가를 신나게 달려요.'},
+ {st:4,need:24,lab:'전설',kind:'수호 하쿠',img:'art/haku4.webp',flv:'꽃 왕관을 쓰고 보름달 언덕을 지키는 숲의 수호 공룡.'},
+ {st:5,need:40,lab:'궁극',kind:'세계수 대신령 하쿠',img:'art/haku5.webp',flv:'등에 세계수 새싹을 품고 구름 위를 나는 숲의 대신령.'}];
 const hrAt=c=>HARONG.filter(h=>c>=h.need).pop();
 function hrGain(n){const b=hrAt(S.hr||0);S.hr=(S.hr||0)+n;return hrAt(S.hr)!==b}
-const HR_FEED='🦕 하롱이에게 먹이기';
-const HR_MIS='<p class="hrmis">🦕 하롱이도 성장 점수 +1!</p>';
+const HR_FEED='🦕 하쿠에게 먹이기';
+const HR_MIS='<p class="hrmis">🦕 하쿠도 성장 점수 +1!</p>';
 function harongCard(){const c=S.hr||0,h=hrAt(c),nx=HARONG.find(x=>x.need>c),pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
   return `<div class="hrcard" id="hrc" data-st="${h.st}"><div class="hrimg" role="img" aria-label="${h.kind}" style="background-image:url('${h.img}')"><span class="stg">${h.lab}</span><span class="lvb">Lv.${c+1}</span></div>
    <div class="hrin"><b class="hrnm">🦕 ${h.kind}</b><p class="hrflv">${h.flv}</p>
    <div class="hrbar" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="hrnx">${nx?`다음 진화 '${nx.kind}'까지 ${nx.need-c}점`:'최고 단계에 도착했어요!'}</p>
-   <p class="hrhow">아이템 함에서 '하롱이에게 먹이기'를 하거나 구구단 돌발 미션을 맞히면 자라요.</p></div></div>`}
+   <p class="hrhow">아이템 함에서 '하쿠에게 먹이기'를 하거나 구구단 돌발 미션을 맞히면 자라요.</p></div></div>`}
 function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
   const f=b.dataset.feedh,fk=f.startsWith('f:')?f.slice(2):null;S.food=S.food||{};
   if(fk?!(S.food[fk]>0):!(S.items.fruit>0))return;
   if(fk)S.food[fk]--;else S.items.fruit--;const evo=hrGain(fk?FOOD[fk].p:1);ledger(fk||'fruit',-1,'feedh');save();tone([523,659,784,1047],.08);
   setTimeout(()=>{openCard();const nc=$('hrc');if(!nc)return;nc.scrollIntoView({block:'center'});burst(nc);const h=hrAt(S.hr);
-    const m=evo?`냠냠! 하롱이가 ${h.kind}로 진화했어!`:`냠냠! 하롱이 레벨이 ${S.hr+1}로 올랐어!`;
+    const m=evo?`냠냠! 하쿠가 ${h.kind}로 진화했어!`:`냠냠! 하쿠 레벨이 ${S.hr+1}로 올랐어!`;
     const t=document.createElement('p');t.className='evo';t.textContent=m;nc.before(t);speak(m,null);
     if(evo){nc.classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
-/* 내 카드 창에 하롱이 카드와 '하롱이에게 먹이기' 버튼 붙이기 */
+/* 내 카드 창에 하쿠 카드와 '하쿠에게 먹이기' 버튼 붙이기 */
 function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
   o.querySelectorAll('[data-feed]').forEach(b=>{if(!b.nextElementSibling||!b.nextElementSibling.dataset.feedh)b.insertAdjacentHTML('afterend',`<button class="feed feedh" data-feedh="${b.dataset.feed}">${HR_FEED}</button>`)});bindFeedH()}
 
