@@ -1303,7 +1303,7 @@ function wbOpen(){
 }
 function wbClose(){$('rv').hidden=true;if(!$('ov').hidden)openCard();const w=$('wbgo');if(w){const n=wbList().length;if(n)w.textContent=`📒 복습할 문제 ${n}개`;else w.remove()}}
 function wbRun(L,k,fixed){
-  if(k>=L.length){if((S.slotQ||[]).length)setTimeout(()=>slotCheck(),1500);const left=wbList().length;let rw='';if(fixed>=3){S.bonus=(S.bonus||0)+1;save();rw='<p class="evo">복습 상: 호롱이 성장 점수 +1 🌱</p>'}
+  if(k>=L.length){if((S.slotQ||[]).length)setTimeout(()=>slotCheck(),1500);const left=wbList().length;let rw='';if(fixed>=3){S.bonus=(S.bonus||0)+1;hrGain(1);save();rw='<p class="evo">복습 상: 호롱이·하쿠 성장 점수 +1 🌱</p>'}
     $('rvc').innerHTML=`<button class="drwx" id="rvx" aria-label="닫기">✕</button><h2>복습 끝! 🎉</h2><p class="sub">${fixed}문제를 한 번에 맞혀서 모음집에서 지웠어요.${left?`<br>아직 ${left}문제가 남아 있어요.`:'<br>모음집이 깨끗해졌어요!'}</p>${rw}
      <div class="drwbtns">${left?'<button class="next" id="rvmore">한 번 더 복습</button>':''}<button class="ghost" id="rvend">닫기</button></div>`;
     $('rvx').onclick=wbClose;$('rvend').onclick=wbClose;const mo=$('rvmore');if(mo)mo.onclick=()=>wbRun(wbList().slice(-10),0,0);
@@ -1455,8 +1455,8 @@ function spotGame(i,done){
     $('spA').prepend(G.A);$('spB').prepend(G.B);
     speak(`보너스 코너! 두 그림에서 다른 곳 ${native(N)} 군데를 찾아봐!`,null);tone([523,659,784],.1);
     const mark=(card,d,cls)=>{const e=document.createElement('i');e.className=cls;e.style.left=d.x/G.W*100+'%';e.style.top=d.y/G.H*100+'%';e.style.width=e.style.height=d.r*2.3/G.W*100+'%';card.appendChild(e);return e};
-    const win=()=>{S.bonus=(S.bonus||0)+1;S.spotN=(S.spotN||0)+1;save();
-      $('spmsg').innerHTML=`<b>다 찾았어요! 🎉</b> 눈이 정말 좋구나!<br>보너스: 호롱이 성장 점수 +1 🌱`;$('sphint').remove();$('spskip').textContent='여행 계속하기 ▶';$('spskip').classList.add('next');$('spskip').classList.remove('ghost');
+    const win=()=>{S.bonus=(S.bonus||0)+1;hrGain(1);S.spotN=(S.spotN||0)+1;save();
+      $('spmsg').innerHTML=`<b>다 찾았어요! 🎉</b> 눈이 정말 좋구나!<br>보너스: 호롱이·하쿠 성장 점수 +1 🌱`;$('sphint').remove();$('spskip').textContent='여행 계속하기 ▶';$('spskip').classList.add('next');$('spskip').classList.remove('ghost');
       speak('다 찾았어! 눈이 정말 좋구나! 호롱이 성장 점수를 하나 줄게!',null);tone([523,659,784,1047,1319],.1);burst($('spB'))};
     const tap=(card,e)=>{if(found>=N)return;const cv=card.querySelector('canvas'),b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*G.W,y=(e.clientY-b.top)/b.height*G.H;
       const d=ds.find(d=>!d.f&&Math.hypot(d.x-x,d.y-y)<d.r*1.35);
@@ -1829,6 +1829,8 @@ function norm(S){
 S={stk:0,clears:0,boards:0,add:0,sub:0,best:0,wins:0,...S};S.items={...(S.items||{})};S.spells=Math.min(5,S.spells||0);S.mw=S.mw&&typeof S.mw==='object'?S.mw:{};S.spx=Array.from({length:5},(_,i)=>(S.spx||[])[i]||0);S.bonus=S.bonus||0;S.hist=Array.isArray(S.hist)?S.hist:[];S.minions=(Array.isArray(S.minions)?S.minions:[]).map(m=>String(m).includes('-')?m:`${m}-1`);if(!S.vk){S.vk={};for(let k=0;k<(S.wins||0);k++)S.vk[k%3]=(S.vk[k%3]||0)+1}S.vk=Object.fromEntries(Object.entries(S.vk).map(([k,v])=>[k.includes('-')?k:`${k}-1`,v]));if(S.xp==null){const g=S.clears+S.bonus,o=[0,2,5,9],n=[0,3,8,15];let k=0;o.forEach((v,i)=>{if(g>=v)k=i});S.xp=Math.max(S.clears,n[k]-S.bonus)}
 if(!(S.gv>=2)){const g=S.xp+S.bonus,o=[0,3,8,15,25],n=[0,4,12,24,40];let k=0;o.forEach((v,i)=>{if(g>=v)k=i});S.xp=Math.max(S.xp,n[k]-S.bonus);S.gv=2}
 if(S.gv<3){S.best=S.best===3?5:S.best===4?6:S.best;S.gv=3}
+/* 하쿠 성장 균형(2026-12-15): 예전 저장은 한 번만 하쿠를 호롱이의 게임 점수(S.xp)까지 따라잡게 */
+if(!S.hrv){S.hr=Math.max(S.hr||0,S.xp||0);S.hrv=1}
 return S}
 S=norm(S);store.set('save',JSON.stringify(S));const grow=()=>S.xp+S.bonus;
 /* 깬 난이도 바로 다음 단계까지만 보이기 */
@@ -2051,7 +2053,9 @@ const HKP=st=>({tail:st>=2?1:0,plate:st>=5?3:st>=4?2:st>=3?1:0,stomp:st>=4?1:0,h
 const hrAt=c=>HARONG.filter(h=>c>=h.need).pop();
 function hrGain(n){const b=hrAt(S.hr||0);S.hr=(S.hr||0)+n;return hrAt(S.hr)!==b}
 const HR_FEED='🦕 하쿠에게 먹이기';
-const HR_MIS='<p class="hrmis">🦕 하쿠도 성장 점수 +1!</p>';
+const HR_MIS=g=>`<p class="hrmis">🦕 하쿠도 성장 점수 +${g}!</p>`;
+/* 성장 균형: 게임에서 얻는 점수(완주·돌발 미션·따라 말하기·다른 그림 찾기·복습 상)는 호롱이와 하쿠가 똑같이 받아요.
+   먹이(열매·보물상자 먹이)만 누구에게 줄지 골라요. 예전 저장은 한 번만 하쿠를 호롱이의 게임 점수(S.xp)까지 따라잡게 해요. */
 function harongCard(){const c=S.hr||0,h=hrAt(c),nx=HARONG.find(x=>x.need>c),pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
   const P=HKP(h.st),hp=40+c*12,atk=8+c*3+P.tail*10+P.stomp*10,def=8+c*3+P.plate*12,spd=6+c+(h.st>=3?10:0);
   const bar=(lab,v,max,col)=>`<div class="sb"><span>${lab}</span><i><b style="width:${Math.min(100,Math.round(v/max*100))}%;background:${col}"></b></i><em>${v}</em></div>`;
@@ -2996,7 +3000,7 @@ function flHTML(lv,F){const r=F.r,f=S.flu||{};let h='';
   return h}
 function ending(){
   const before=grow(),pts=LVPTS[+$('lvl').value]||1;
-  S.clears++;S.xp+=pts;if(S.stk<GOAL)S.stk++;const pb=S.best||0;S.best=Math.max(S.best,+$('lvl').value);slotLv(pb);
+  S.clears++;S.xp+=pts;const hrB=hrAt(S.hr||0),hrEvo=hrGain(pts);if(S.stk<GOAL)S.stk++;const pb=S.best||0;S.best=Math.max(S.best,+$('lvl').value);slotLv(pb);
   const FL=flCheck(+$('lvl').value);save();
   const newIdx=S.stk-1,hb=heroAt(before),ha=heroAt(grow()),evolved=hb!==ha;
   const lv=+$('lvl').value,nl=Math.min(lv+1,6);
@@ -3009,7 +3013,7 @@ function ending(){
       <div class="evo" id="evo" aria-live="polite"></div>
       <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
       <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`다음 난이도로 출발 · ${LVN[nl]}`:`🔒 피드백 보내고 ${LVN[nl]} 열기`}</button>`:`<button class="next" id="lvup">도전 단계 한 번 더!</button>`}<button class="ghost" id="same">같은 난이도 다시</button><button class="ghost" id="drwopen">🎨 따라 그리기</button><button class="ghost" id="tosel">🏠 난이도 고르기</button></div></div>`;
-    {const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',flHTML(lv,FL))}
+    {const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',flHTML(lv,FL)+`<p class="hrmis">🦕 하쿠도 함께 여행해서 성장 점수 +${pts}${hrEvo?` · ${hrB.kind} → ${hrAt(S.hr).kind} 진화!`:''}</p>`)}
     if(shop().on){const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',SHOP_KID(shop()))}
     bindCoupon($('panel'));bindFb(lv,()=>{const u=$('lvup');if(u&&lv<6&&lvOpen()>=nl){u.textContent=`다음 난이도로 출발 · ${LVN[nl]}`;u.classList.add('flash')}});
     tone([523,659,784,1047,1319],.16);burst($('panel').querySelector('.slot.new')||$('panel'));
@@ -3433,7 +3437,7 @@ function mission(done){
     if(lock)return;lock=true;
     const ok=+c.dataset.v===ans,before=heroAt(grow()),x0=S.xp;
     $('mblank').textContent=ans;
-    lsM(a,ok);if(ok)hrGain(1);
+    lsM(a,ok);if(ok)hrGain(gain);else{const hb=hrAt(S.hr||0);S.hr=Math.max(hb.need,(S.hr||0)-pen)}
     if(ok){c.classList.add('yes');burst(c);S.xp+=gain;tone([659,784,1047,1319],.08)}
     else{c.classList.add('no');$('mmc').querySelector(`.card[data-v="${ans}"]`).classList.add('yes');tone([330,262,220],.12);S.mw={...(S.mw||{})};S.mw[a]=(S.mw[a]||0)+1;
       const floor=Math.max(0,before.need-S.bonus);S.xp=Math.max(floor,S.xp-pen)}
@@ -3443,7 +3447,7 @@ function mission(done){
     $('mres').innerHTML=`<p class="evo ${ok?'':'bad'}">${ok?`정답! 성장 점수 ${diff} 두 배 획득!`:`아쉬워! 정답은 ${ans}. 성장 점수 ${diff}`}</p>
       ${ok?'':`<p class="sub">별사탕 ${a}개를 ${b}번 더하면 ${Array(b).fill(a).join(' + ')} = ${ans}개예요.</p><button class="ghost later" id="mexpb">🔍 그림으로 알아보기</button>`}
       <div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">여행 계속하기</button>`;
-    if(ok){const ev=$('mres').querySelector('.evo');if(ev)ev.insertAdjacentHTML('afterend',HR_MIS)}
+    if(ok){const ev=$('mres').querySelector('.evo');if(ev)ev.insertAdjacentHTML('afterend',HR_MIS(gain))}
     if(evo){$('hc').classList.add('flash');burst($('hc'));tone([392,523,659,784,1047,1319,1568],.1);speak(`냠냠! 호롱이가 ${after.kind}로 진화했어!`,[`feedevo${after.st-1}`])}
     else speak(ok?'정답! 성장 점수 두 배!':'아쉽다! 성장 점수가 조금 깎였어. 다음엔 맞힐 수 있을 거야!',[ok?'mulok':'mulng']);
     $('mback').addEventListener('click',()=>{$('mm').hidden=true;done()});$('mback').focus();
@@ -3499,8 +3503,8 @@ function recite(dan,done){
     final:text=>{if(!listening)return;txt+=' '+text;if($('rctxt'))$('rctxt').textContent='들린 말: '+txt.trim();if(heard(txt,dan*rows[i]))DICT.stop().catch(()=>{})},
     state:st=>{if(st==='idle'&&listening){listening=false;clearTimeout(recite.to);check()}}};bindDict();
   const finish=()=>{
-    const before=heroAt(grow());S.xp+=gain;S.mw={...(S.mw||{})};delete S.mw[dan];save();const after=heroAt(grow());
-    $('mmc').querySelector('.q2').insertAdjacentHTML('beforeend',`<p class="evo">${dan}단 따라 말하기 완료! 성장 점수 +${gain}</p><div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">여행 계속하기</button>`);
+    const before=heroAt(grow());S.xp+=gain;hrGain(gain);S.mw={...(S.mw||{})};delete S.mw[dan];save();const after=heroAt(grow());
+    $('mmc').querySelector('.q2').insertAdjacentHTML('beforeend',`<p class="evo">${dan}단 따라 말하기 완료! 성장 점수 +${gain}</p>${HR_MIS(gain)}<div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">여행 계속하기</button>`);
     burst($('mmc').querySelector('.evo'));tone([523,659,784,1047,1319],.09);
     if(after!==before){$('hc').classList.add('flash');speak(`냠냠! 호롱이가 ${after.kind}로 진화했어!`,[`feedevo${after.st-1}`])}else ttsSay(`${dan}단 완료! 정말 잘했어!`);
     RCS=null;$('mback').onclick=()=>{$('mm').hidden=true;done()};$('mback').focus();

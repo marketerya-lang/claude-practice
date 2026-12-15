@@ -6694,5 +6694,35 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "'<p class=\"evo\">복습 상: 호롱이·하쿠 성장 점수 +1 🌱</p>'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<b>다 찾았어요! 🎉</b> 눈이 정말 좋구나!<br>보너스: 호롱이·하쿠 성장 점수 +1 🌱`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"hrmis\">🦕 하쿠도 성장 점수 +${g}!</p>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"hrmis\">🦕 하쿠도 함께 여행해서 성장 점수 +${pts}${hrEvo?` · ${hrB.kind} → ${hrAt(S.hr).kind} 진화!`:''}</p>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<p class=\"evo\">${dan}단 따라 말하기 완료! 성장 점수 +${gain}</p>${HR_MIS(gain)}<div id=\"mwrap\" style=\"display:grid;justify-items:center\">${heroCard(grow())}</div><button class=\"next\" id=\"mback\">여행 계속하기</button>`",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]

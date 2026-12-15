@@ -757,3 +757,13 @@ It gathers full-moon power to burst 3 flames, and guards friends with 2 wind shi
    <button class="flipbtn" type="button">↻ Back to the front</button></div></div>
 @@ 1115
 <div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div class="cdet" style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>
+@@ 1116
+<p class="evo">Review prize: Horongi & Haku growth +1 🌱</p>
+@@ 1117
+<b>You found them all! 🎉</b> What sharp eyes!<br>Bonus: Horongi & Haku growth +1 🌱
+@@ 1118
+<p class="hrmis">🦕 Haku grows too: +${g}!</p>
+@@ 1119
+<p class="hrmis">🦕 Haku traveled with you too: growth +${pts}${hrEvo?` · ${hrB.kind} → ${hrAt(S.hr).kind} evolved!`:''}</p>
+@@ 1120
+<p class="evo">×${dan} table done! Growth +${gain}</p>${HR_MIS(gain)}<div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>
