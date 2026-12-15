@@ -1,0 +1,15 @@
+{
+  "name": "토리의 따라 말하기 그림책",
+  "short_name": "토리 그림책",
+  "description": "아이와 동화를 만들고, 따라 말하기·받아쓰기로 국어를 연습해요.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8ef",
+  "theme_color": "#2f6b4f",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

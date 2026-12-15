@@ -489,6 +489,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closePlayer();
 });
 
+// 크롬 "앱 설치"용 서비스 워커
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
 checkComfy();
 setInterval(checkComfy, 15000);
 show("home");
