@@ -471,6 +471,8 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .pgate .gq{font:400 34px Jua,sans-serif;color:var(--gold)}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
 /* 하쿠 카드 */
+.petsw{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}.petsw button{height:42px;padding:0 18px;border-radius:21px;border:2px solid #474a85;background:#ffffff0d;color:var(--ink);font:400 18px Jua,sans-serif;cursor:pointer}.petsw button[data-pet=hrc]{border-color:#7fdcaa;color:#c8ffdf}.petpop{animation:petpop .6s ease}@keyframes petpop{40%{transform:scale(1.03)}}
+.hrcard,.hflip{scroll-margin-top:12px}
 .hrcard{width:min(100%,360px);border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#2f6b55,#1f3d4a);box-shadow:0 10px 24px #0007,0 0 0 3px #7fdcaa;text-align:center}.hrcard[data-st="4"],.hrcard[data-st="5"]{box-shadow:0 10px 24px #0007,0 0 0 3px #b8f5d0,0 0 22px #7fdcaa88}
 .hrimg{position:relative;aspect-ratio:9/7;background:#1f3d4a center/cover no-repeat}.hrimg .stg,.hrimg .lvb{position:absolute;top:8px;padding:3px 10px;border-radius:12px;background:#0009;color:#d8ffe8;font:400 14px Jua,sans-serif}.hrimg .stg{left:8px}.hrimg .lvb{right:8px}
 .hrin{padding:10px 14px 12px}.hrnm{display:block;font:400 22px Jua,sans-serif;color:#c8ffdf}.hrflv{margin:4px 0 8px;font-size:14px;opacity:.9}
@@ -2022,7 +2024,11 @@ function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addE
     const t=document.createElement('p');t.className='evo';t.textContent=m;nc.before(t);speak(m,null);
     if(evo){nc.classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
 /* 내 카드 창에 하쿠 카드와 '하쿠에게 먹이기' 버튼 붙이기 */
+const HR_SW='<div class="petsw" role="group" aria-label="My friends"><button type="button" data-pet="hflip">🏮 Horongi</button><button type="button" data-pet="hrc">🦕 Haku</button></div>';
 function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
+  const h2=o.querySelector('.reward>h2');if(h2&&!o.querySelector('.petsw')){h2.insertAdjacentHTML('afterend',HR_SW);
+    o.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.pet==='hrc'?$('hrc'):o.querySelector('.hflip');if(!t)return;
+      t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.classList.remove('petpop');void t.offsetWidth;t.classList.add('petpop');tone([660,880],.05)}))}
   o.querySelectorAll('[data-feed]').forEach(b=>{if(!b.nextElementSibling||!b.nextElementSibling.dataset.feedh)b.insertAdjacentHTML('afterend',`<button class="feed feedh" data-feedh="${b.dataset.feed}">${HR_FEED}</button>`)});bindFeedH()}
 
 function openCard(){

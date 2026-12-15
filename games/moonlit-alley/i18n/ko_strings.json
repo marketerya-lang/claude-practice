@@ -6316,5 +6316,11 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "'<div class=\"petsw\" role=\"group\" aria-label=\"키우는 친구\"><button type=\"button\" data-pet=\"hflip\">🏮 호롱이</button><button type=\"button\" data-pet=\"hrc\">🦕 하쿠</button></div>'",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]

@@ -589,3 +589,5 @@ The forest's great spirit, carrying a world-tree sprout on its back as it flies 
 Yum! Haku evolved into ${h.kind}!
 @@ 1052
 Yum! Haku is now level ${S.hr+1}!
+@@ 1053
+<div class="petsw" role="group" aria-label="My friends"><button type="button" data-pet="hflip">🏮 Horongi</button><button type="button" data-pet="hrc">🦕 Haku</button></div>
