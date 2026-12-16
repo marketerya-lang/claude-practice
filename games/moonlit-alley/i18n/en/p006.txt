@@ -930,7 +930,7 @@ Haku
 @@ 1184
 Horongi
 @@ 1185
-<h2 class="fr-h">① Pick your travel buddy</h2><p class="bphint">Tap a card to flip it and see its traits<span class="sw"> · Swipe to see ${hk?'Horongi':'Haku'} too 👉</span></p><div class="bpick" role="radiogroup" aria-label="Travel buddy">
+<h2 class="fr-h">① Pick your travel buddy</h2><p class="bphint">Tap a card to pick your buddy<span class="sw"> · Swipe to see the other buddy 👉</span></p><div class="bpick" role="radiogroup" aria-label="Travel buddy">
    <div class="bpk${hk?'':' on'}" data-bk="fox">${heroCard(grow()).replace(' id="hc"','')}<button type="button" class="bpgo" data-bud="fox" role="radio" aria-checked="${!hk}">${hk?'':'✔ '}🏮 Travel with Horongi</button></div>
    <div class="bpk hk${hk?' on':''}" data-bk="haku">${harongCard().replace(' id="hrc"','')}<button type="button" class="bpgo" data-bud="haku" role="radio" aria-checked="${hk}">${hk?'✔ ':''}🦕 Travel with Haku</button></div></div>
 @@ 1186

@@ -7110,7 +7110,7 @@
 "line": 0
 },
 {
-"ko": "`<h2 class=\"fr-h\">① 함께 여행할 친구</h2><p class=\"bphint\">카드를 누르면 뒤집혀서 특성을 볼 수 있어요<span class=\"sw\"> · 옆으로 밀면 ${hk?'호롱이':'하쿠'}도 있어요 👉</span></p><div class=\"bpick\" role=\"radiogroup\" aria-label=\"함께 여행할 친구\">\n   <div class=\"bpk${hk?'':' on'}\" data-bk=\"fox\">${heroCard(grow()).replace(' id=\"hc\"','')}<button type=\"button\" class=\"bpgo\" data-bud=\"fox\" role=\"radio\" aria-checked=\"${!hk}\">${hk?'':'✔ '}🏮 호롱이와 여행하기</button></div>\n   <div class=\"bpk hk${hk?' on':''}\" data-bk=\"haku\">${harongCard().replace(' id=\"hrc\"','')}<button type=\"button\" class=\"bpgo\" data-bud=\"haku\" role=\"radio\" aria-checked=\"${hk}\">${hk?'✔ ':''}🦕 하쿠와 여행하기</button></div></div>`",
+"ko": "`<h2 class=\"fr-h\">① 함께 여행할 친구</h2><p class=\"bphint\">카드를 눌러 함께 갈 친구를 골라요<span class=\"sw\"> · 옆으로 밀면 다른 친구도 있어요 👉</span></p><div class=\"bpick\" role=\"radiogroup\" aria-label=\"함께 여행할 친구\">\n   <div class=\"bpk${hk?'':' on'}\" data-bk=\"fox\">${heroCard(grow()).replace(' id=\"hc\"','')}<button type=\"button\" class=\"bpgo\" data-bud=\"fox\" role=\"radio\" aria-checked=\"${!hk}\">${hk?'':'✔ '}🏮 호롱이와 여행하기</button></div>\n   <div class=\"bpk hk${hk?' on':''}\" data-bk=\"haku\">${harongCard().replace(' id=\"hrc\"','')}<button type=\"button\" class=\"bpgo\" data-bud=\"haku\" role=\"radio\" aria-checked=\"${hk}\">${hk?'✔ ':''}🦕 하쿠와 여행하기</button></div></div>`",
 "kind": "js",
 "n": 1,
 "line": 0

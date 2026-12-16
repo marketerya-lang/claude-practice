@@ -490,7 +490,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .bpick{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,316px);gap:14px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 18px 24px;scroll-padding:0 18px;justify-content:center;box-sizing:border-box}
 @media(max-width:700px){.bpick{justify-content:start}}
 .bpk{scroll-snap-align:center;display:grid;gap:10px;justify-items:center;align-content:start;padding:8px;border-radius:22px;border:3px solid #ffffff1f;background:#ffffff08;transition:box-shadow .3s,border-color .3s,transform .3s}
-.bpk .hflip{width:100%}
+.bpk .hflip{width:100%}.bpk{cursor:pointer}.bpk:not(.on){opacity:.72;filter:saturate(.75)}.bpk:not(.on):hover{opacity:.9}
 .bpk.on{--gl:#ffd166;border-color:var(--gl);box-shadow:0 0 0 3px color-mix(in srgb,var(--gl) 40%,transparent),0 0 26px 6px color-mix(in srgb,var(--gl) 70%,transparent);animation:bglow 1.8s ease-in-out infinite}
 .bpk.hk.on{--gl:#7fdcaa}
 .bpk.pop{animation:bpop .55s ease,bglow 1.8s ease-in-out .55s infinite}
@@ -2156,10 +2156,12 @@ function cry(k){if(!sound)return;try{ac=ac||new (window.AudioContext||window.web
   const ns=ac.createBufferSource(),ng=ac.createGain();ns.buffer=nb;ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.18,t+.1);ng.gain.exponentialRampToValueAtTime(.0001,t+dur);ns.connect(ng).connect(f);
   o.connect(f);o2.connect(f);f.connect(g).connect(out);[o,o2,lfo,ns].forEach(x=>{x.start(t);x.stop(t+dur+.05)})}catch(e){}}
 function bPick(){const hk=isHk();
-  return `<h2 class="fr-h">① 함께 여행할 친구</h2><p class="bphint">카드를 누르면 뒤집혀서 특성을 볼 수 있어요<span class="sw"> · 옆으로 밀면 ${hk?'호롱이':'하쿠'}도 있어요 👉</span></p><div class="bpick" role="radiogroup" aria-label="함께 여행할 친구">
+  return `<h2 class="fr-h">① 함께 여행할 친구</h2><p class="bphint">카드를 눌러 함께 갈 친구를 골라요<span class="sw"> · 옆으로 밀면 다른 친구도 있어요 👉</span></p><div class="bpick" role="radiogroup" aria-label="함께 여행할 친구">
    <div class="bpk${hk?'':' on'}" data-bk="fox">${heroCard(grow()).replace(' id="hc"','')}<button type="button" class="bpgo" data-bud="fox" role="radio" aria-checked="${!hk}">${hk?'':'✔ '}🏮 호롱이와 여행하기</button></div>
    <div class="bpk hk${hk?' on':''}" data-bk="haku">${harongCard().replace(' id="hrc"','')}<button type="button" class="bpgo" data-bud="haku" role="radio" aria-checked="${hk}">${hk?'✔ ':''}🦕 하쿠와 여행하기</button></div></div>`}
-function bPickBind(){const r=$('front');r.querySelectorAll('[data-bud]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.bud;S.buddy=k;save();
+function bPickBind(){const r=$('front');
+  r.querySelectorAll('.bpk').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('.flipbtn,[data-bud]'))return;r.querySelector(`[data-bud="${c.dataset.bk}"]`).click()}));
+  r.querySelectorAll('[data-bud]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.bud;S.buddy=k;save();
   r.querySelectorAll('.bpk').forEach(x=>{const on=x.dataset.bk===k;x.classList.toggle('on',on);x.classList.remove('pop');const g=x.querySelector('.bpgo');g.setAttribute('aria-checked',on);g.textContent=(on?'✔ ':'')+(x.dataset.bk==='haku'?'🦕 하쿠와 여행하기':'🏮 호롱이와 여행하기')});
   const c=b.closest('.bpk');void c.offsetWidth;c.classList.add('pop');c.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});burst(c);cry(k);
   const w=r.querySelector('.fr-who small');if(w)w.textContent=`${bAt().kind} · 성장 ${bPts()}점`;
@@ -3915,7 +3917,7 @@ $('fs').addEventListener('click',()=>{fsEl()?exitFull():goFull()});
 $('savebtn').addEventListener('click',openSave);
 $('attbtn').addEventListener('click',()=>showAtt(null,null));
 const flipCard=f=>{f.classList.toggle('flipped');const b=f.classList.contains('flipped');f.querySelector('.hcard.back').setAttribute('aria-hidden',!b);f.querySelector('#hc')?.setAttribute('aria-hidden',b);tone(b?[523,784]:[784,523],.05)};
-document.addEventListener('click',e=>{const f=e.target.closest('.hflip');if(!f)return;if(e.target.closest('.flipbtn')){flipCard(f);return}if(e.target.closest('button,a,input'))return;flipCard(f)});
+document.addEventListener('click',e=>{const f=e.target.closest('.hflip');if(!f)return;if(e.target.closest('.flipbtn')){flipCard(f);return}if(e.target.closest('button,a,input')||f.closest('.bpk'))return;flipCard(f)});
 document.addEventListener('keydown',e=>{const f=e.target.closest&&e.target.closest('.hflip');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flipCard(f)}});
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 fsSync();
