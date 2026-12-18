@@ -28,7 +28,7 @@
     const UNIT = 100;
     const perHead = (amount, n) => (n > 0 ? Math.ceil(amount / n / UNIT) * UNIT : 0);
 
-    // 술값 = 술 마신 사람끼리, 나머지(안주·식사) = 참석자 전원이 나눈다.
+    // 술값 = 술 마신 사람끼리, 나머지(안주·식사) = 음식 먹은 사람끼리 나눈다.
     // 술값 칸을 비우면 총액 전체를 술값으로 본다 → '자리만' 참석자는 0원.
     // (전원이 자리만이면 참석자 전원이 나눈다)
     function alcoholOf(round) {
@@ -41,13 +41,16 @@
       const seat = round.seatOnly || [];
       const amount = Number(round.amount) || 0;
       if (att.length === 0 || amount <= 0) return {};
+      const noFood = round.noFood || [];
       const drinkers = att.filter((id) => !seat.includes(id));
+      const eaters = att.filter((id) => !noFood.includes(id));
+      const foodPool = eaters.length ? eaters : att;
       const alc = alcoholOf(round), food = amount - alc;
       const alcPool = drinkers.length ? drinkers : att;
       const shares = {};
       att.forEach((id) => (shares[id] = 0));
       if (alc > 0) alcPool.forEach((id) => (shares[id] += perHead(alc, alcPool.length)));
-      if (food > 0) att.forEach((id) => (shares[id] += perHead(food, att.length)));
+      if (food > 0) foodPool.forEach((id) => (shares[id] += perHead(food, foodPool.length)));
       if (att.includes(round.payer)) {
         const others = att.reduce((sum, id) => sum + (id === round.payer ? 0 : shares[id]), 0);
         shares[round.payer] = Math.max(0, amount - others);
@@ -171,9 +174,11 @@
     function RoundCard({ round, index, people, onChange, onRemove, shares }) {
       const toggle = (id) => {
         const has = round.attendees.includes(id);
-        onChange({ ...round, seatOnly: seat.filter((a) => a !== id), attendees: has ? round.attendees.filter((a) => a !== id) : [...round.attendees, id] });
+        onChange({ ...round, seatOnly: seat.filter((a) => a !== id), noFood: noFood.filter((a) => a !== id), attendees: has ? round.attendees.filter((a) => a !== id) : [...round.attendees, id] });
       };
       const seat = round.seatOnly || [];
+      const noFood = round.noFood || [];
+      const toggleFood = (id) => onChange({ ...round, noFood: noFood.includes(id) ? noFood.filter((a) => a !== id) : [...noFood, id] });
       const toggleSeat = (id) => onChange({ ...round, seatOnly: seat.includes(id) ? seat.filter((a) => a !== id) : [...seat, id] });
       const allIn = people.length > 0 && round.attendees.length === people.length;
       const amount = Number(round.amount) || 0;
@@ -200,7 +205,7 @@
             </label>
           </div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-slate-600">누가 갔나요? 체크 = 참석 · 🍺 = 술 마심 · 🙅 = 자리만</span>
+            <span className="text-sm font-medium text-slate-600">불참·술 안 마심·음식 안 먹음을 체크하세요 (기본: 전원 참석, 술·음식 모두 함)</span>
             <button className="text-sm text-indigo-600 font-semibold"
               onClick={() => onChange({ ...round, attendees: allIn ? [] : people.map((p) => p.id) })}>
               {allIn ? '전체 해제' : '전체 선택'}
@@ -209,29 +214,35 @@
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {people.map((p) => {
               const on = round.attendees.includes(p.id);
-              const seatOnly = on && seat.includes(p.id);
+              const sub = 'flex items-center gap-1.5 text-xs cursor-pointer';
               return (
-                <div key={p.id} className={`rounded-lg border px-3 py-2 text-sm ${on ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-50 border-slate-200 text-slate-400'}`}>
-                  <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span className="flex items-center gap-2">
-                      <input type="checkbox" checked={on} onChange={() => toggle(p.id)} className="accent-indigo-600" />
-                      {p.name}
-                    </span>
-                    <span className="font-semibold">{on ? won(shares[p.id] || 0) : '불참'}</span>
-                  </label>
-                  {on && (
-                    <button type="button" aria-pressed={seatOnly} onClick={() => toggleSeat(p.id)}
-                      className={`mt-1 w-full rounded-md py-0.5 text-xs font-semibold ${seatOnly ? 'bg-amber-200 text-amber-900' : 'bg-white text-slate-600 border border-slate-200'}`}>
-                      {seatOnly ? '🙅 자리만 (술 안 마심)' : '🍺 술 마심'}
-                    </button>
-                  )}
+                <div key={p.id} className={`rounded-lg border px-3 py-2 text-sm ${on ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-100 border-slate-200 text-slate-400'}`}>
+                  <div className="flex items-center justify-between gap-2 font-semibold">
+                    <span>{p.name}</span>
+                    <span>{on ? won(shares[p.id] || 0) : '불참'}</span>
+                  </div>
+                  <div className="mt-1 space-y-0.5">
+                    <label className={sub}>
+                      <input type="checkbox" checked={!on} onChange={() => toggle(p.id)} className="accent-slate-600" /> 불참
+                    </label>
+                    {on && (
+                      <>
+                        <label className={sub}>
+                          <input type="checkbox" checked={seat.includes(p.id)} onChange={() => toggleSeat(p.id)} className="accent-amber-600" /> 🍺 술 안 마심
+                        </label>
+                        <label className={sub}>
+                          <input type="checkbox" checked={noFood.includes(p.id)} onChange={() => toggleFood(p.id)} className="accent-amber-600" /> 🍽 음식 안 먹음
+                        </label>
+                      </>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
           <p className="text-sm text-slate-500 mt-3">
             {amount > 0 && n > 0
-              ? `참석 ${n}명 (술 ${n - seat.filter((x) => round.attendees.includes(x)).length}명 · 자리만 ${seat.filter((x) => round.attendees.includes(x)).length}명) · 100원 단위 올림${round.payer && round.attendees.includes(round.payer) ? ', 남는 돈은 결제자 몫' : ''}`
+              ? `참석 ${n}명 (술 ${n - seat.filter((x) => round.attendees.includes(x)).length}명 · 음식 ${n - noFood.filter((x) => round.attendees.includes(x)).length}명) · 100원 단위 올림${round.payer && round.attendees.includes(round.payer) ? ', 남는 돈은 결제자 몫' : ''}`
               : amount > 0 ? '⚠️ 참석자를 1명 이상 체크하세요.' : '금액을 입력하면 1인당 금액이 계산돼요.'}
             {amount > 0 && n > 0 && !round.payer && <span className="text-rose-500"> · 결제한 사람을 골라주세요.</span>}
           </p>
@@ -252,8 +263,11 @@
           if (amt <= 0) return;
                     lines.push(`▪ ${r.name} ${won(amt)} (${r.payer ? nameOf(r.payer) + ' 결제' : '결제자 미정'})`);
           const so = (r.seatOnly || []).filter((x) => r.attendees.includes(x));
-          lines.push(`   참석 ${r.attendees.length}명: ${r.attendees.map((id) => nameOf(id) + (so.includes(id) ? '(자리만)' : '')).join(', ') || '-'}`);
+          const nf = (r.noFood || []).filter((x) => r.attendees.includes(x));
+          const tag = (id) => { const t = [so.includes(id) && '술X', nf.includes(id) && '음식X'].filter(Boolean); return t.length ? `(${t.join('·')})` : ''; };
+          lines.push(`   참석 ${r.attendees.length}명: ${r.attendees.map((id) => nameOf(id) + tag(id)).join(', ') || '-'}`);
           if (so.length) lines.push(`   술값 ${won(alcoholOf(r))}은 술 마신 사람만 부담`);
+          if (nf.length) lines.push(`   음식값은 음식 먹은 사람만 부담`);
         });
         lines.push('', `합계 ${won(total)}`, '(1인 금액은 100원 단위 올림, 남는 돈은 결제한 사람 몫)', '');
         if (result.transfers.length === 0) lines.push('✅ 주고받을 돈이 없어요!');
@@ -362,7 +376,7 @@
 
       const addRound = () => {
         const n = rounds.length + 1;
-        setRounds([...rounds, { id: 'r' + Date.now(), name: `${n}차`, amount: '', alcohol: '', seatOnly: [], payer: '', attendees: people.map((p) => p.id) }]);
+        setRounds([...rounds, { id: 'r' + Date.now(), name: `${n}차`, amount: '', alcohol: '', seatOnly: [], noFood: [], payer: '', attendees: people.map((p) => p.id) }]);
       };
       const [askReset, setAskReset] = useState(false);
       const reset = () => { if (!askReset) { setAskReset(true); setTimeout(() => setAskReset(false), 3000); return; } setAskReset(false); setState({ people: [], rounds: [{ id: 'r' + Date.now(), name: '1차', amount: '', payer: '', attendees: [] }] }); };
