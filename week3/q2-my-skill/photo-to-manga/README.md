@@ -13,9 +13,9 @@
 
 ## 2. 설치하는 법
 
-**Claude 앱**: `실사만화만들기.zip`을 설정 → 스킬(Capabilities/Skills)에서 업로드합니다. zip 안에 `실사만화만들기/SKILL.md`가 있고 폴더명과 스킬 이름이 같아서 바로 올라갑니다.
+**Claude 앱**: `실사만화만들기.zip`을 설정 → 스킬(Capabilities/Skills)에서 업로드합니다. zip 안에 `photo-to-manga/SKILL.md`가 있고 폴더명과 스킬 이름(`photo-to-manga`)이 같아서 바로 올라갑니다. (스킬 이름은 영어 소문자·숫자·하이픈만 쓸 수 있어 영어로 지었어요.)
 
-**Claude Code**: `실사만화만들기/` 폴더를 `.claude/skills/`(프로젝트) 또는 `~/.claude/skills/`에 넣습니다.
+**Claude Code**: `photo-to-manga/` 폴더를 `.claude/skills/`(프로젝트) 또는 `~/.claude/skills/`에 넣습니다.
 
 **준비물**
 1. 파이썬 패키지: `pip install pillow pillow-heif` (`pillow-heif`는 `.heic` 사진용)
