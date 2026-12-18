@@ -1,0 +1,16 @@
+{
+  "name": "clay-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "사진을 클레이 3D 스타일로 바꾸는 앱 (Express 단일 서버 + fal.ai)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "q4-my-chatgpt",
+  "version": "1.0.0",
+  "description": "나만의 ChatGPT - 러닝 고수 페이서 형님",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^5.1.0" }
+}

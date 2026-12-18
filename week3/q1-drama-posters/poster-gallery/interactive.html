@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>다시 태어난 아빠 — 인터랙티브 포스터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root{--red:#e50914;--gold:#d9a35b;--p:0;
+    --font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    --serif:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo",serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#050608;color:#fff;font-family:var(--font);word-break:keep-all;overflow:hidden}
+  body{display:grid;place-items:center;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+
+  .poster{position:relative;width:min(94vw,94vh*2/3);aspect-ratio:2/3;overflow:hidden;border-radius:6px;
+    container-type:inline-size;box-shadow:0 40px 120px rgba(0,0,0,.9)}
+  body.embed .poster{width:min(100vw,100vh*2/3);border-radius:0;box-shadow:none}
+
+  /* 장면 다섯 장: 1km마다 다음 장소로 바뀌며 점점 밝아진다(투명도는 JS가 정한다) */
+  .layer{position:absolute;inset:-3%;background-size:cover;background-position:center;
+    transform:translate(var(--mx,0px),var(--my,0px)) scale(calc(1.04 + var(--p) * .08));transition:transform .25s ease-out}
+  .s0{background-image:url(images/run_night_flux31.jpg)}
+  .s1{background-image:url(images/run_km1_flux31.jpg);opacity:0}
+  .s2{background-image:url(images/run_km2_flux31.jpg);opacity:0}
+  .s3{background-image:url(images/run_km3_flux31.jpg);opacity:0}
+  .s4{background-image:url(images/run_dawn_flux31.jpg);opacity:0}
+  /* 완주 뒤: 1년 뒤 살이 빠진 아빠가 같은 길 위로 스며든다 */
+  .slim{background-image:url(images/run_finish_slim_flux31.jpg);opacity:0;transition:opacity 2.2s ease .2s,transform .25s ease-out}
+  .poster.reborn .slim{opacity:1}
+  .poster.running .layer{animation:bob .42s ease-in-out infinite}
+  @keyframes bob{50%{translate:0 -.35%}}
+  .sun{position:absolute;left:47%;top:41%;width:90%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,214,150,.75) 0%,rgba(255,170,90,.25) 30%,rgba(255,150,80,0) 62%);
+    opacity:clamp(0, (var(--p) - .74) * 3.4, .9);mix-blend-mode:screen;transform:scale(calc(.6 + var(--p) * .5))}
+  .flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .shade{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(14,10,12,.55) 0%,rgba(14,10,12,.3) 18%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 58%,rgba(8,6,6,.92) 86%,#080606 100%)}
+
+  /* 위쪽 카피: 밤·새벽 모두 흰 글씨, 위 그늘이 받친다 */
+  .top{position:absolute;left:0;right:0;top:5.5cqw;text-align:center;
+    color:#fff}
+  .kicker{font-size:2.1cqw;font-weight:700;letter-spacing:.5em;opacity:.85}
+  .copy{font-family:var(--serif);font-weight:600;font-size:5.6cqw;line-height:1.45;margin-top:3cqw;letter-spacing:-.01em;
+    text-shadow:0 .3cqw 2.4cqw rgba(0,0,0,.45)}
+  .stats{display:flex;justify-content:center;gap:4cqw;margin-top:4cqw;font-variant-numeric:tabular-nums}
+  .stat{display:flex;flex-direction:column;align-items:center}
+  .stat b{font-size:6.4cqw;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stat small{font-size:1.9cqw;letter-spacing:.3em;margin-top:1.2cqw;opacity:.75;font-weight:700}
+
+  .place{position:absolute;left:7%;bottom:31.5%;display:flex;align-items:center;gap:1.2cqw;font-size:2.3cqw;font-weight:700;color:#fff;
+    background:rgba(10,8,8,.55);backdrop-filter:blur(4px);padding:1cqw 2cqw;border-radius:5cqw;border:1px solid rgba(255,255,255,.18);
+    transition:opacity .4s,translate .4s}
+  .place b{color:var(--gold);font-weight:900;letter-spacing:.04em}
+  .place.swap{opacity:0;translate:0 1cqw}
+  .poster.done .place{opacity:0}
+  .toast{position:absolute;left:8%;right:8%;top:40%;text-align:center;font-size:3.6cqw;font-weight:700;line-height:1.5;
+    color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.75);opacity:0;translate:0 2cqw;transition:opacity .6s,translate .6s}
+  .toast.on{opacity:1;translate:0 0}
+
+  /* 진행 막대: 0 → 5km */
+  .track{position:absolute;left:7%;right:7%;bottom:27.5%;height:.7cqw;border-radius:1cqw;background:rgba(255,255,255,.22)}
+  .track i{position:absolute;inset:0 auto 0 0;width:calc(var(--p) * 100%);border-radius:inherit;background:linear-gradient(90deg,var(--red),var(--gold))}
+  .track .mark{position:absolute;top:50%;translate:-50% -50%;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#fff;opacity:.85}
+  .track .mark span{position:absolute;bottom:2.4cqw;left:50%;translate:-50% 0;font-size:1.8cqw;white-space:nowrap;font-weight:700;color:#fff;text-shadow:0 1px 6px #000}
+
+  /* 스톱워치 버튼 */
+  .watch{position:absolute;right:7%;bottom:30.5%;width:17cqw;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+    touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+    background:radial-gradient(circle at 35% 30%,#fff 0%,#e9e4dc 45%,#b9b2a6 100%);color:#1a1210;
+    box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.55),inset 0 0 0 .9cqw #2a1f1a,inset 0 0 0 1.3cqw #d9a35b;
+    display:grid;place-items:center;font-family:var(--font);transition:transform .12s}
+  .watch::before{content:"";position:absolute;top:-2.6cqw;left:50%;translate:-50% 0;width:4cqw;height:3cqw;border-radius:.8cqw .8cqw 0 0;background:#2a1f1a}
+  .watch .hand{position:absolute;left:50%;top:50%;width:.6cqw;height:5.4cqw;margin-left:-.3cqw;margin-top:-5.4cqw;background:var(--red);border-radius:1cqw;
+    transform-origin:50% 100%;rotate:calc(var(--sec, 0) * 6deg)}
+  .watch .lbl{position:relative;z-index:1;font-size:2.1cqw;font-weight:800;line-height:1.2;text-align:center;margin-top:7cqw;background:rgba(255,255,255,.9);padding:.5cqw 1.1cqw;border-radius:1cqw}
+  .watch:active,.poster.running .watch{transform:scale(.93)}
+  .watch:focus-visible{outline:.5cqw solid var(--gold);outline-offset:.8cqw}
+  .hint{position:absolute;right:3%;bottom:43.5%;width:28%;text-align:center;font-size:1.9cqw;color:rgba(255,255,255,.85);font-weight:600;
+    text-shadow:0 1px 6px #000;transition:opacity .4s}
+  .poster.started .hint{opacity:0}
+
+  .bottom{position:absolute;left:0;right:0;bottom:4.5cqw;text-align:center}
+  .genre{font-size:2.4cqw;font-weight:700;letter-spacing:.3em;color:var(--gold)}
+  .title{font-size:12.4cqw;font-weight:900;letter-spacing:-.06em;line-height:1;margin-top:2cqw;text-shadow:0 1cqw 4cqw rgba(0,0,0,.7)}
+  .title::after{content:"";display:block;width:4cqw;height:.45cqw;background:var(--red);margin:2.6cqw auto 0}
+  .onair{font-size:2.8cqw;font-weight:900;letter-spacing:.15em;margin-top:2.4cqw}
+
+  /* 완주 */
+  .finish{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity 1.2s}
+  .poster.done .finish{opacity:1;pointer-events:auto}
+  .finish .box{margin-top:-30%;text-align:center;color:#2b1d14;text-shadow:0 0 2cqw rgba(255,240,220,.7)}
+  .finish .big{font-size:9cqw;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .finish p{font-size:3cqw;font-weight:700;margin-top:1cqw}
+  .finish .later{margin-top:2.6cqw;font-size:3.4cqw;font-weight:800;color:#2b1d14;opacity:0;translate:0 1.5cqw;transition:opacity 1.2s ease 1.4s,translate 1.2s ease 1.4s}
+  .finish .later b{color:var(--red)}
+  .poster.reborn .finish .later{opacity:1;translate:0 0}
+  .again{margin-top:3cqw;font:700 2.4cqw/1 var(--font);padding:1.6cqw 3.4cqw;border-radius:5cqw;border:0;background:#1a1210;color:#fff;cursor:pointer}
+  .poster.done .stats,.poster.done .toast{opacity:0}
+  .poster.done .watch,.poster.done .hint{opacity:0;pointer-events:none}
+
+  @media (prefers-reduced-motion:reduce){.poster.running .layer{animation:none}.layer{transition:none}}
+</style>
+</head>
+<body>
+<main class="poster" id="poster" aria-label="다시 태어난 아빠 인터랙티브 포스터">
+  <div class="layer s0" aria-hidden="true"></div>
+  <div class="layer s1" aria-hidden="true"></div>
+  <div class="layer s2" aria-hidden="true"></div>
+  <div class="layer s3" aria-hidden="true"></div>
+  <div class="layer s4" aria-hidden="true"></div>
+  <div class="layer slim" aria-hidden="true"></div>
+  <div class="sun" aria-hidden="true"></div>
+  <canvas class="flow" id="flow" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header class="top">
+    <p class="kicker">A NEW BEGINNING</p>
+    <h2 class="copy">해 뜨기 전이 가장 어둡다.<br>그래도 아빠는 달린다.</h2>
+    <div class="stats" aria-live="off">
+      <div class="stat"><b id="time">00′00″</b><small>TIME</small></div>
+      <div class="stat"><b id="dist">0.00</b><small>KM</small></div>
+    </div>
+  </header>
+
+  <p class="toast" id="toast" role="status"></p>
+  <p class="place" id="place"><b>0 KM</b><span>강변 출발점 · 새벽 5시</span></p>
+
+  <div class="track" aria-hidden="true">
+    <i></i>
+    <span class="mark" style="left:6%"><span>300m</span></span>
+    <span class="mark" style="left:80%"><span>4km</span></span>
+    <span class="mark" style="left:100%"><span>5km</span></span>
+  </div>
+
+  <button class="watch" id="watch" type="button" aria-label="꾹 누르고 있는 동안 달리기 (스페이스바를 누르고 있어도 됩니다)">
+    <span class="hand" aria-hidden="true"></span>
+    <span class="lbl" id="lbl">달리기<br>시작</span>
+  </button>
+  <p class="hint">스톱워치를 꾹 누르고 있으면<br>아빠가 달리고, 하늘이 밝아져요</p>
+
+  <footer class="bottom">
+    <p class="genre">휴먼 · 가족 미니시리즈 4부작</p>
+    <h1 class="title">다시 태어난 아빠</h1>
+    <p class="onair">2026 &nbsp;토 · 일 밤 9시</p>
+  </footer>
+
+  <div class="finish" aria-hidden="true" id="finish">
+    <div class="box">
+      <div class="big">32′14″</div>
+      <p>첫 5km 완주. 오늘, 아빠는 다시 태어났다.</p>
+      <p class="later">그리고 <b>1년 뒤</b>, 가벼워진 아빠</p>
+      <button class="again" id="again" type="button">다시 달리기</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+
+  const poster = document.getElementById('poster');
+  const watch = document.getElementById('watch');
+  const timeEl = document.getElementById('time');
+  const distEl = document.getElementById('dist');
+  const toast = document.getElementById('toast');
+  const finish = document.getElementById('finish');
+
+  const HOLD_SECONDS = 12;            // 이만큼 누르고 있으면 완주
+  const FINAL = 32 * 60 + 14;         // 드라마 속 첫 5km 기록 32′14″
+  const MILESTONES = [
+    [0.02, '출발. 새벽 다섯 시, 아무도 없는 강변.'],
+    [0.06, '300미터. 처음엔 여기서 벤치를 붙잡았다.'],
+    [0.30, '"그럼 내일은 3분이야. 약속." — 호경'],
+    [0.55, '"시간 없는 사람일수록 천천히 가야 오래 가."'],
+    [0.80, '4킬로. 석 달째 멈췄던 바로 그 자리.'],
+    [0.93, '하늘이 밝아 온다. 조금만 더.'],
+  ];
+
+  let rebornTimer;
+  let p = 0, holding = false, last = 0, shown = -1, done = false, toastTimer;
+
+  const lbl = document.getElementById('lbl');
+  const setLabel = html => { lbl.innerHTML = html; };
+
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}′${String(Math.floor(s % 60)).padStart(2, '0')}″`;
+
+  // 1km마다 바뀌는 장소. 거리표가 지나갈 즈음 다음 장면이 스며든다
+  const SCENES = ['강변 출발점 · 새벽 5시', '한강 다리 밑', '가로수 공원길', '해 뜨기 직전, 갈대 강변', '해가 뜬다'];
+  const layers = [...document.querySelectorAll('.layer:not(.slim)')];   // 1km마다 바뀌는 다섯 장면
+  const placeEl = document.getElementById('place');
+  let sceneNow = 0;
+  function showScenes(km) {
+    for (let k = 1; k < layers.length; k++) {
+      const o = Math.min(1, Math.max(0, (km - (k - 0.12)) / 0.17));
+      layers[k].style.opacity = o.toFixed(3);
+    }
+    const idx = Math.min(4, Math.floor(km + 0.02));
+    if (idx !== sceneNow) {
+      sceneNow = idx;
+      placeEl.classList.add('swap');
+      setTimeout(() => {
+        placeEl.innerHTML = `<b>${idx} KM</b><span>${SCENES[idx]}</span>`;
+        placeEl.classList.remove('swap');
+      }, 300);
+    }
+  }
+
+  function render() {
+    poster.style.setProperty('--p', p.toFixed(4));
+    showScenes(p * 5);
+    const s = p * FINAL;
+    timeEl.textContent = fmt(s);
+    distEl.textContent = (p * 5).toFixed(2);
+    watch.style.setProperty('--sec', (s % 60).toFixed(1));
+  }
+
+  function say(text) {
+    toast.textContent = text;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 2600);
+  }
+
+  /* ── 지나가는 풍경: 길 끝(소실점)에서 나와 화면 밖으로 스쳐 가는 빛줄기와 거리표 ── */
+  const cv = document.getElementById('flow');
+  const cx = cv.getContext('2d');
+  let CW = 0, CH = 0, DPR = 1;
+  new ResizeObserver(() => {
+    DPR = Math.min(2, devicePixelRatio || 1);
+    CW = poster.clientWidth; CH = poster.clientHeight;
+    cv.width = CW * DPR; cv.height = CH * DPR;
+  }).observe(poster);
+  const VP = { x: 0.49, y: 0.47 };                  // 사진 속 길이 사라지는 곳
+  const streaks = [];
+  const signs = [];
+  let speed = 0, nextKm = 1;
+
+  function spawnStreak() {
+    // 길 양쪽 가장자리·가로등 쪽으로 퍼지도록 아래·옆 방향 위주
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const a = side < 0 ? Math.PI - (0.32 + Math.random() * 0.55) : 0.32 + Math.random() * 0.55;   // 길 양쪽 바닥 쪽으로
+    const lamp = Math.random() < 0.12;               // 가끔은 위로 스치는 가로등 불빛
+    streaks.push({ a: lamp ? (side < 0 ? Math.PI + 0.35 + Math.random() * .3 : -0.35 - Math.random() * .3) : a,
+                   r: 4 + Math.random() * 10, lamp, w: 0.6 + Math.random() * 1.2 });
+  }
+
+  function drawFlow(dt) {
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx.clearRect(0, 0, CW, CH);
+    if (speed < 0.01 && !streaks.length && !signs.length) return;
+    const vx = VP.x * CW, vy = VP.y * CH, diag = Math.hypot(CW, CH);
+    // 새벽빛이 밝아질수록 빛줄기는 따뜻한 금색에서 흰빛으로
+    const warm = `255,${Math.round(196 + 40 * p)},${Math.round(140 + 90 * p)}`;
+    if (speed > 0.05 && Math.random() < speed * 0.55) spawnStreak();   // 한 프레임에 많아야 하나
+    for (let k = streaks.length - 1; k >= 0; k--) {
+      const s = streaks[k];
+      const r0 = s.r;
+      s.r *= 1 + (1.6 + speed * 2.6) * dt;            // 가까워질수록 빨라진다(원근)
+      const t = s.r / diag;
+      if (t > 0.75) { streaks.splice(k, 1); continue; }
+      const c = Math.cos(s.a), n = Math.sin(s.a);
+      cx.strokeStyle = `rgba(${s.lamp ? '255,200,130' : warm},${Math.min(.38, t * 1.2) * Math.max(speed, .2)})`;
+      cx.lineWidth = s.w + t * (s.lamp ? 6 : 3.5);
+      cx.lineCap = 'round';
+      const tail = Math.min(r0, s.r * (1 - 0.3 * speed));   // 빠를수록 꼬리가 길다
+      cx.beginPath();
+      cx.moveTo(vx + c * tail, vy + n * tail);
+      cx.lineTo(vx + c * s.r, vy + n * s.r);
+      cx.stroke();
+    }
+    // 1km마다 길가 거리표가 다가와 지나간다
+    for (let k = signs.length - 1; k >= 0; k--) {
+      const g = signs[k];
+      g.r *= 1 + (1.1 + speed * 1.4) * dt;
+      const t = g.r / diag;
+      if (t > 0.62) { signs.splice(k, 1); continue; }
+      const x = vx + 40 + g.r * 0.92, y = vy + g.r * 0.40, size = 6 + t * 150;   // 길 오른쪽 가장자리를 따라
+      const alpha = Math.min(1, t * 6) * (t > 0.48 ? 1 - (t - 0.48) / 0.14 : 1);
+      cx.save();
+      cx.globalAlpha = alpha;
+      cx.globalCompositeOperation = 'source-over';
+      cx.fillStyle = 'rgba(20,14,12,.8)';
+      cx.strokeStyle = '#d9a35b';
+      cx.lineWidth = Math.max(1, size * 0.06);
+      const w = size * 2.4, h = size * 1.15;
+      cx.fillRect(x - w / 2, y - h, w, h);
+      cx.strokeRect(x - w / 2, y - h, w, h);
+      cx.fillRect(x - size * .06, y, size * .12, size * 1.2);   // 기둥
+      cx.fillStyle = '#fff';
+      cx.font = `800 ${size * 0.62}px Pretendard Variable, Pretendard, sans-serif`;
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(g.label, x, y - h / 2);
+      cx.restore();
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.25, (now - last) / 1000);   // 탭이 느려도 누른 시간만큼 진행
+    last = now;
+    speed += ((holding && !done ? 1 : 0) - speed) * Math.min(1, dt * (holding ? 3 : 2.2));
+    if (holding && !done) {
+      p = Math.min(1, p + dt / HOLD_SECONDS);
+      for (let i = shown + 1; i < MILESTONES.length; i++) {
+        if (p >= MILESTONES[i][0]) { shown = i; say(MILESTONES[i][1]); }
+      }
+      // 거리표는 실제로 그 지점에 닿기 조금 전에 길 끝에서 나타난다
+      if (nextKm <= 5 && p * 5 >= nextKm - 0.22) { signs.push({ r: 10, label: nextKm + ' KM' }); nextKm++; }
+      render();
+      if (p >= 1) complete();
+    }
+    drawFlow(dt);
+    requestAnimationFrame(tick);
+  }
+
+  function start(e) {
+    if (e) e.preventDefault();
+    if (done || holding) return;
+    holding = true;
+    poster.classList.add('running', 'started');
+    setLabel('달리는<br>중');
+  }
+  function stop() {
+    if (!holding) return;
+    holding = false;
+    poster.classList.remove('running');
+    if (!done) setLabel('계속<br>달리기');
+  }
+  function complete() {
+    done = true; stop();
+    toast.classList.remove('on');
+    poster.classList.add('done');
+    rebornTimer = setTimeout(() => poster.classList.add('reborn'), 1400);   // 완주 기록을 잠깐 보여 준 뒤 1년 뒤 모습으로
+    finish.setAttribute('aria-hidden', 'false');
+  }
+  function reset() {
+    done = false; p = 0; shown = -1; nextKm = 1;
+    setLabel('달리기<br>시작');
+    clearTimeout(rebornTimer);
+    poster.classList.remove('done', 'started', 'reborn');
+    finish.setAttribute('aria-hidden', 'true');
+    render();
+    watch.focus();
+  }
+
+  // 누르고 있는 동안만 달린다(마우스·터치·스페이스바/엔터)
+  watch.addEventListener('pointerdown', e => { try { watch.setPointerCapture(e.pointerId); } catch {} start(e); });
+  watch.addEventListener('pointerup', stop);
+  watch.addEventListener('pointercancel', stop);
+  watch.addEventListener('lostpointercapture', stop);
+  watch.addEventListener('contextmenu', e => e.preventDefault());   // 휴대폰 길게 누르기 메뉴 막기
+  watch.addEventListener('click', e => e.preventDefault());
+  addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'Enter') && e.target.id !== 'again') { e.preventDefault(); if (!e.repeat) start(); } });
+  addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') stop(); });
+  addEventListener('blur', stop);            // 다른 곳(갤러리 넘기기 등)으로 가면 멈춤
+  document.getElementById('again').addEventListener('click', reset);
+
+  // 마우스를 따라 사진이 살짝 움직인다(깊이감)
+  poster.addEventListener('pointermove', e => {
+    const r = poster.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    poster.style.setProperty('--mx', `${(-x * 14).toFixed(1)}px`);
+    poster.style.setProperty('--my', `${(-y * 10).toFixed(1)}px`);
+  });
+  poster.addEventListener('pointerleave', () => { poster.style.setProperty('--mx', '0px'); poster.style.setProperty('--my', '0px'); });
+
+  // 갤러리 안에 걸려 있을 때: 포스터 위에서 위아래로 끈 것·굴린 것을 갤러리에 넘긴다
+  if (document.body.classList.contains('embed') && parent !== window) {
+    const send = m => parent.postMessage({ from: 'poster', ...m }, location.origin);
+    let gy = 0, gx = 0, gt = 0, gid = null, gdrag = false, gd = 0;
+    poster.style.touchAction = 'none';
+    poster.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('#watch, #again')) return;
+      gid = e.pointerId; gy = e.clientY; gx = e.clientX; gt = performance.now(); gdrag = false; gd = 0;
+    });
+    poster.addEventListener('pointermove', e => {
+      if (e.pointerId !== gid) return;
+      gd = e.clientY - gy;
+      if (!gdrag && (Math.abs(gd) < 8 || Math.abs(gd) < Math.abs(e.clientX - gx))) return;
+      if (!gdrag) { gdrag = true; try { poster.setPointerCapture(gid); } catch {} }
+      send({ type: 'drag', dy: gd });
+    });
+    const gend = e => {
+      if (e.pointerId !== gid) return;
+      gid = null;
+      if (gdrag) send({ type: 'dragend', dy: gd, ms: performance.now() - gt });
+      gdrag = false;
+    };
+    poster.addEventListener('pointerup', gend);
+    poster.addEventListener('pointercancel', gend);
+    addEventListener('wheel', e => { e.preventDefault(); send({ type: 'wheel', dy: e.deltaY }); }, { passive: false });
+  }
+
+  render();
+  last = performance.now();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
