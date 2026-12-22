@@ -1016,12 +1016,13 @@ Careful! One more hit and ${bNm()} will faint. This question will come back late
 @@ 1210
 <div class="jgate">🎓 Graduation gate · collect two stars to open it<span>${f[2]?'✅':'⬜'} Up to 20 ⭐　${f[5]?'✅':'⬜'} Groups ⭐</span></div>
 @@ 1211
-<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
-   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
-   ${bPick()}<h2 class="fr-h">② Journey map</h2><p class="frgrad">Tap where you want to go, then ▶ Go!</p>${jmap(cur)}
-   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
-   <h2 class="fr-h">③ Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
-   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>
+<div class="fr fr-sel wz${wzStep}"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="wzs">${[1,2,3].map(n=>`${n>1?'<i></i>':''}<button type="button" data-wzs="${n}"${n===wzStep?' aria-current="step"':''}>${n}</button>`).join('')}</div>
+   <section class="wzp" data-wz="1">${bPick()}<div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div></section>
+   <section class="wzp" data-wz="2"><h2 class="fr-h">② Journey map</h2><p class="frgrad">Tap where you want to go, then ▶ Go!</p>${jmap(cur)}</section>
+   <section class="wzp" data-wz="3"><h2 class="fr-h">③ Game mode</h2><div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></section></div>
 @@ 1212
 Opens after the graduation gate
 @@ 1213

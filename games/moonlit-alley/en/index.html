@@ -1007,6 +1007,20 @@ body:not(.pre) .langsw{display:none}
 .bt.danger::after{background:radial-gradient(ellipse at 50% 45%,#0b0c2200 40%,#ff1d3d77 100%),radial-gradient(ellipse at 50% 18%,#6a2f9a66,#0b0c22cc 78%);animation:dng .9s ease-in-out infinite alternate}
 @keyframes dng{from{opacity:.55}to{opacity:1}}
 .bt.danger #hhp i:not(.off){background:#ff5d5d;animation:dng .45s ease-in-out infinite alternate}
+/* 시작 화면 3단계(2026-12-22): 한 번에 한 단계만 */
+.wzp{display:none}.wz1 .wzp[data-wz="1"],.wz2 .wzp[data-wz="2"],.wz3 .wzp[data-wz="3"]{display:grid;gap:12px;animation:wzin .3s ease-out}
+@keyframes wzin{from{opacity:0;transform:translateX(16px)}}
+.wzs{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0}
+.wzs button{width:52px;height:52px;border-radius:50%;border:3px solid #474a85;background:#2a2d63;color:#cfd2ff;font:400 26px Jua,sans-serif;cursor:pointer}
+.wzs button[aria-current]{width:64px;height:64px;font-size:34px;border-color:#fff;background:var(--gold);color:#3a2a08;box-shadow:0 0 18px #ffd166aa}
+.wzs i{width:28px;height:4px;border-radius:2px;background:#474a85}
+.wzp .fr-h{text-align:center;font-size:26px;margin:0}
+.wzp .fr-tools{margin-top:4px}
+.wzp .gmodes{display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,460px)}
+.wzp .gm{grid-template-columns:54px 1fr;grid-template-rows:auto auto;justify-items:start;align-items:center;column-gap:10px;min-height:76px;padding:10px 16px;border-width:3px;border-radius:18px;text-align:start}
+.wzp .gm span{grid-row:1/3;font-size:38px;justify-self:center}.wzp .gm b{font:400 22px Jua,sans-serif;align-self:end}.wzp .gm small{font-size:14px;align-self:start}
+.wzp .rqt{width:min(100%,460px);max-width:none;min-height:64px;border-width:3px;border-radius:18px}
+.wzp .fr-body2 .next{width:min(100%,460px);min-height:68px;font-size:26px}
 .tmenu{display:none!important}
 /* 세로 휴대폰: 버튼 줄이 그림을 가리지 않게 ☰ 하나로 접어요(누르면 펼쳐짐) */
 @media(max-width:600px) and (orientation:portrait){
@@ -1396,26 +1410,35 @@ function jmap(cur){const mx=lvOpen(),lk=lvLocked(),w2=w2Max(),f=S.flu||{},P=96,T
 function selectStep(){
   applySet();const cur=$('lvl').value;
   const tl=[['rkbtn','🏆','Ranks'],['mycard','🃏','My card'],['attbtn','🏮','Daily'],['shbtn','💬','Invite'],['pcbtn','👪','Parents'],['snd',sound?'🔊':'🔈','Sound']];shopUi();if(shop().on)tl.splice(4,0,['shopbtn','🛒','Shop']);
-  $('front').innerHTML=`<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
-   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
-   ${bPick()}<h2 class="fr-h">② Journey map</h2><p class="frgrad">Tap where you want to go, then ▶ Go!</p>${jmap(cur)}
-   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
-   <h2 class="fr-h">③ Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
-   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>`;
+  $('front').innerHTML=`<div class="fr fr-sel wz${wzStep}"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="wzs">${[1,2,3].map(n=>`${n>1?'<i></i>':''}<button type="button" data-wzs="${n}"${n===wzStep?' aria-current="step"':''}>${n}</button>`).join('')}</div>
+   <section class="wzp" data-wz="1">${bPick()}<div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div></section>
+   <section class="wzp" data-wz="2"><h2 class="fr-h">② Journey map</h2><p class="frgrad">Tap where you want to go, then ▶ Go!</p>${jmap(cur)}</section>
+   <section class="wzp" data-wz="3"><h2 class="fr-h">③ Game mode</h2><div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></section></div>`;
   gmBind();bPickBind();
-  $('frback').onclick=()=>{logged=false;loginStep()};
+  $('front').querySelectorAll('[data-wzs]').forEach(b=>b.onclick=()=>{tone([660],.05);wzGo(+b.dataset.wzs)});
+  $('front').querySelectorAll('[data-bud]').forEach(b=>b.addEventListener('click',()=>{clearTimeout(wzT);wzT=setTimeout(()=>{if(wzStep===1)wzGo(2)},900)}));
+  if(wzStep===2)wzGo(2,1);
+  $('frback').onclick=()=>{wzStep=1;logged=false;loginStep()};
   $('front').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.ft);if(t)t.click();if(b.dataset.ft==='snd')setTimeout(selectStep,50)});
   $('front').querySelectorAll('[data-flv]').forEach(b=>b.onclick=()=>{const v=b.dataset.flv;tone([660],.05);
-    if(v==='lock'){fbGate();return}$('lvl').value=v;$('lvl').dispatchEvent(new Event('change'));selectStep();speak(LVN[+v],['r_lv'+v])});
+    if(v==='lock'){fbGate();return}$('lvl').value=v;$('lvl').dispatchEvent(new Event('change'));wzStep=3;selectStep();window.scrollTo(0,0);speak(LVN[+v],['r_lv'+v])});
   $('front').querySelectorAll('[data-jl]').forEach(b=>b.onclick=()=>{tone([330,262],.08);const m=+b.dataset.jl>=7&&!S.grad?'Opens after the graduation gate':'Finish the stop before this one to unlock it';toast('🔒 '+m);speak(m,[+b.dataset.jl>=7&&!S.grad?'r_lock2':'r_lock1'])});
-  {const g=$('jgo');if(g)g.onclick=()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true}))}
+  {const g=$('jgo');if(g)g.onclick=e=>{e.stopPropagation();tone([660],.05);wzGo(3)}}
   $('fsgo').addEventListener('click',()=>{goFull().finally(()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true})))});
   $('sf2').addEventListener('submit',e=>{e.preventDefault();if($('sf2').dataset.busy)return;$('sf2').dataset.busy=1;tone([523,659,784]);
     document.body.classList.remove('pre');$('front').innerHTML='';
     si=0;qi=0;jFirst=0;wrong=[];spotAt=-1;spRun=0;runStart();
     const go=()=>{const ci=checkIn();if(ci)showAtt(ci,()=>enter());else enter()};S.ppw?go():parentSetup(go)});
 }
-function backToSelect(){tmStop();si=-1;prog();applySet();$('scene').src=SC[0].img;startLine();document.body.classList.add('pre');$('panel').innerHTML='';selectStep();window.scrollTo(0,0)}
+/* 시작 화면 3단계: ① 친구 → ② 여행 지도 → ③ 게임 모드. 한 번에 한 단계만 보여요 */
+var wzStep=1,wzT=0;
+function wzGo(n,keep){clearTimeout(wzT);wzStep=n;const r=$('front').querySelector('.fr-sel');if(!r)return;r.classList.remove('wz1','wz2','wz3');r.classList.add('wz'+n);
+  r.querySelectorAll('[data-wzs]').forEach(b=>+b.dataset.wzs===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  if(!keep)window.scrollTo(0,0);if(n===2){const on=r.querySelector('.jn.on');if(on)requestAnimationFrame(()=>on.scrollIntoView({block:'center'}))}}
+function backToSelect(){wzStep=1;tmStop();si=-1;prog();applySet();$('scene').src=SC[0].img;startLine();document.body.classList.add('pre');$('panel').innerHTML='';selectStep();window.scrollTo(0,0)}
 
 /* ---------- 게임 모드: 기본 / 타임어택 15초 / 초스피드 7초 ---------- */
 var MODES=[{n:'Classic',t:0,ic:'🌙',d:'Nice and slow'},{n:'Time attack',t:15,ic:'⏱️',d:'15 seconds per question'},{n:'Super-speed time attack',t:7,ic:'⚡',d:'7 seconds per question'}];
