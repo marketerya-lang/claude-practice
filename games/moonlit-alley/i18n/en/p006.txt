@@ -1028,3 +1028,7 @@ Opens after the graduation gate
 Finish the stop before this one to unlock it
 @@ 1214
 Menu
+@@ 1215
+You win!
+@@ 1216
+${combo} in a row!

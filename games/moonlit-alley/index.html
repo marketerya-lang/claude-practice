@@ -976,6 +976,37 @@ body:not(.pre) .q:empty{display:none}
 body:not(.pre) .note{display:none}
 body:not(.pre) .langsw{display:none}
 @media(max-width:600px){body:not(.pre) .top h1{display:none}body:not(.pre) .top{gap:6px}body:not(.pre) .tools{gap:6px}body:not(.pre) .tools .ibtn{height:40px}body:not(.pre) .tools .ibtn .bl{display:none}body:not(.pre) .lvw select{height:36px}}
+/* 배틀 연출(2026-12-22): 장면 그림을 배경으로 한 화면 가득 싸움터, 등장 컷인, 타격 흔들림, 마무리 확대, 위험 경고, 연속 정답. 되돌리려면 이 묶음을 지워요 */
+.bt{padding:0;place-items:start stretch;background:#0b0c22}
+.bt::before{content:"";position:fixed;inset:0;background:var(--bbg,none) center/cover;filter:blur(3px) brightness(.5) saturate(1.2);transform:scale(1.06);pointer-events:none}
+.bt::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 18%,#6a2f9a66,#0b0c22cc 78%);pointer-events:none}
+.bt .box{z-index:1;width:min(100%,760px);margin:0 auto;background:none;box-shadow:none;border-radius:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.bt .alert{text-shadow:0 3px 0 #7a2a00,0 0 18px #000}
+.bt .sub{font-size:13px;line-height:1.45;margin-bottom:16px;text-shadow:0 1px 4px #000}
+.bt .arena{position:relative;margin:auto 0;padding:18px 0 22px}
+.bt .vs{font-size:clamp(26px,7vw,44px);color:#fff;-webkit-text-stroke:1.5px #ff3d5a;text-shadow:0 3px 0 #7a1030,0 0 16px #ff6b7d}
+.bt .q2{background:#2a2160e6;box-shadow:0 0 0 2px #6a3f9a,0 10px 30px #0008}
+.arena.pz1{animation:pz1 .32s}.arena.pz2{animation:pz2 .42s}
+@keyframes pz1{20%{transform:scale(1.03) translate(3px,-2px)}45%{transform:translate(-3px,2px)}70%{transform:translate(2px,0)}}
+@keyframes pz2{15%{transform:scale(1.07) translate(6px,-4px)}35%{transform:scale(1.04) translate(-6px,4px)}55%{transform:translate(4px,-2px)}75%{transform:translate(-3px,1px)}}
+.mc.vil.fin{transform:scale(1.16);z-index:5;filter:brightness(1.5)}
+.vsin{position:fixed;inset:0;z-index:46;pointer-events:none;overflow:hidden;animation:vsout .35s 1.25s ease-in forwards}
+.vsin .vl,.vsin .vr{position:absolute;top:0;bottom:0;width:64%;display:grid;place-items:center}
+.vsin .vl{left:0;clip-path:polygon(0 0,100% 0,60% 100%,0 100%);background:linear-gradient(135deg,#ffc27a,#ff6a3d);animation:vsl .35s cubic-bezier(.2,1.2,.4,1) both;padding-right:22%}
+.vsin .vr{right:0;clip-path:polygon(40% 0,100% 0,100% 100%,0 100%);background:linear-gradient(135deg,#9a5fe0,#3a1a6a);animation:vsr .35s cubic-bezier(.2,1.2,.4,1) both;padding-left:22%}
+.vsin img{width:min(36vw,34vh,260px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 10px 30px #0008}
+.vsin .vl img{transform:translateY(-22%)}.vsin .vr img{transform:translateY(22%)}
+.vsin b{position:absolute;left:50%;top:50%;font:400 clamp(64px,18vw,140px)/1 Jua,sans-serif;color:#fff;-webkit-text-stroke:3px #ff3d5a;text-shadow:0 6px 0 #7a1030,0 0 30px #ff6b7d;transform:translate(-50%,-50%);animation:vsb .5s .3s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes vsl{from{transform:translateX(-105%)}}@keyframes vsr{from{transform:translateX(105%)}}
+@keyframes vsb{from{transform:translate(-50%,-50%) scale(4);opacity:0}}
+@keyframes vsout{to{opacity:0;transform:scale(1.15)}}
+.kotx{position:fixed;left:50%;top:36%;z-index:60;pointer-events:none;white-space:nowrap;font:400 clamp(56px,17vw,130px)/1 Jua,sans-serif;color:#ffe066;-webkit-text-stroke:3px #a8320a;text-shadow:0 6px 0 #7a2a00,0 0 40px #ffd166;animation:kotx 1.4s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes kotx{0%{transform:translate(-50%,-50%) scale(3.5) rotate(-8deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1) rotate(-4deg);opacity:1}80%{transform:translate(-50%,-50%) scale(1.06) rotate(-4deg);opacity:1}100%{transform:translate(-50%,-70%) scale(1.2) rotate(-4deg);opacity:0}}
+.cmbo{position:absolute;left:50%;top:-14px;z-index:9;pointer-events:none;white-space:nowrap;font:400 clamp(22px,6vw,34px)/1 Jua,sans-serif;color:#7df0ff;-webkit-text-stroke:1.5px #0a4a7a;text-shadow:0 3px 0 #0a3a5a,0 0 16px #7df0ff;animation:cmbo 1.2s ease-out forwards}
+@keyframes cmbo{0%{transform:translate(-50%,10px) scale(.3);opacity:0}20%{transform:translate(-50%,0) scale(1.25);opacity:1}35%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-22px) scale(1);opacity:0}}
+.bt.danger::after{background:radial-gradient(ellipse at 50% 45%,#0b0c2200 40%,#ff1d3d77 100%),radial-gradient(ellipse at 50% 18%,#6a2f9a66,#0b0c22cc 78%);animation:dng .9s ease-in-out infinite alternate}
+@keyframes dng{from{opacity:.55}to{opacity:1}}
+.bt.danger #hhp i:not(.off){background:#ff5d5d;animation:dng .45s ease-in-out infinite alternate}
 .tmenu{display:none!important}
 /* 세로 휴대폰: 버튼 줄이 그림을 가리지 않게 ☰ 하나로 접어요(누르면 펼쳐짐) */
 @media(max-width:600px) and (orientation:portrait){
@@ -3233,13 +3264,14 @@ async function villainShot(vi,tier,fromEl,toEl){
   await Promise.all(shots);
 }
 function vimpact(x,y,tier,pal){
-  sfxBoom(tier>=3);
+  sfxBoom(tier>=3);btPunch(tier);
   const ring=fx('shock',x,y,`border-color:${pal[1]}`);setTimeout(()=>ring.remove(),600);
   const fl=fx('blast',x,y,`width:${70+tier*18}px;height:${70+tier*18}px;background:radial-gradient(circle,#fff 0,${pal[0]} 25%,${pal[1]} 50%,transparent 70%)`);setTimeout(()=>fl.remove(),450);
   for(let i=0;i<10+tier*5;i++){const a=Math.random()*6.283,d=30+Math.random()*(50+tier*14),p=fx('spk',x,y,`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;background:${pal[i%pal.length]};box-shadow:0 0 8px ${pal[1]}`);setTimeout(()=>p.remove(),700)}
   if(tier>=4){const bx=$('bt').querySelector('.box');bx.classList.remove('shake');void bx.offsetWidth;bx.classList.add('shake');setTimeout(()=>bx.classList.remove('shake'),500)}
 }
-function impact(x,y,card,stage,o={}){const dmgN=o.dmg??1,P5=FXH[Math.min(5,stage)].pal;
+function btPunch(s){const a=$('btc').querySelector('.arena');if(!a)return;const c=s>=3?'pz2':'pz1';a.classList.remove('pz1','pz2');void a.offsetWidth;a.classList.add(c);setTimeout(()=>a.classList.remove(c),440)}
+function impact(x,y,card,stage,o={}){const dmgN=o.dmg??1,P5=FXH[Math.min(5,stage)].pal;btPunch(stage);
   if(stage>=3){const r=fx('rays',x,y,`--c1:${P5[1]};--c2:${P5[2]};width:${140+stage*30}px;height:${140+stage*30}px`);setTimeout(()=>r.remove(),700)}
   if(stage>=4){const pl=fx('pillar',x,y,`--c1:${P5[0]};--c2:${P5[2]}`);setTimeout(()=>pl.remove(),800);const bx=$('bt').querySelector('.box');bx.classList.remove('shake');void bx.offsetWidth;bx.classList.add('shake');setTimeout(()=>bx.classList.remove('shake'),500)}
   if(stage>=5){const cr=fx('cres',x,y);setTimeout(()=>cr.remove(),900)}
@@ -3731,15 +3763,20 @@ function battle(list,done){
    <div class="q2" id="bq"></div>`;
   foes.forEach(f=>{f.el=$('btc').querySelector(`.mc.vil[data-f="${f.j}"]`);f.art=f.el.querySelector('.art');f.bar=f.el.querySelector('.hpbar');
     f.el.addEventListener('click',()=>{if(f.hp>0&&NV>1){tgt=f.j;aimDraw();tone([880],.05)}})});
-  $('bt').hidden=false;$('bt').scrollTop=0;
+  $('bt').hidden=false;$('bt').scrollTop=0;$('bt').classList.remove('danger');
+  {const sc=$('scene'),u=sc&&(sc.currentSrc||sc.src);$('bt').style.setProperty('--bbg',u?`url("${u}")`:'none');$('bt').querySelectorAll('.vsin,.kotx').forEach(x=>x.remove());
+   if(!RM()){const vi2=document.createElement('div');vi2.className='vsin';vi2.setAttribute('aria-hidden','true');vi2.innerHTML=`<div class="vl"><img src="${bAt().img}" alt=""></div><div class="vr"><img src="${foes[0].img||foes[0].v.img}" alt=""></div><b>VS</b>`;$('bt').appendChild(vi2);setTimeout(()=>vi2.remove(),1650)}}
+  let combo=0;
+  const finish=f=>{if(RM())return;f.el.classList.add('fin');const fl=fx('mflash',0,0);setTimeout(()=>fl.remove(),500);const k=document.createElement('div');k.className='kotx';k.textContent='이겼다!';$('bt').appendChild(k);setTimeout(()=>k.remove(),1500)};
+  const comboPop=()=>{const a=$('btc').querySelector('.arena'),e=document.createElement('span');e.className='cmbo';e.textContent=`${combo}연속 정답!`;a.appendChild(e);setTimeout(()=>e.remove(),1250);tone([988,1319],.06)};
   say(vn,v.hi,true,vid(foes[0],[`vhi${vi}`]));tone([220,196,175],.18);
   const sleep=wait;
   const anim=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),500)};
   const turn=(who,f)=>{$('mh').classList.toggle('turn',who==='h');foes.forEach(x=>x.el.classList.toggle('turn',who==='v'&&x===f));$('bq').classList.toggle('vturn',who==='v')};
   const aimDraw=()=>{target();foes.forEach(x=>x.el.classList.toggle('aim',x.j===tgt&&x.hp>0))};
-  const hpDraw=()=>{[...$('hhp').children].forEach((i,k)=>i.classList.toggle('off',k>=hhp));foes.forEach(f=>{[...f.bar.children].forEach((i,k)=>i.classList.toggle('off',k>=f.hp));f.el.classList.toggle('down',f.hp<=0)});const qt=$('bq').querySelector('.qtext');if(qt&&qt.lastChild)qt.lastChild.textContent=` 악당 HP ${tot()}`;aimDraw()};
+  const hpDraw=()=>{[...$('hhp').children].forEach((i,k)=>i.classList.toggle('off',k>=hhp));foes.forEach(f=>{[...f.bar.children].forEach((i,k)=>i.classList.toggle('off',k>=f.hp));f.el.classList.toggle('down',f.hp<=0)});$('bt').classList.toggle('danger',hhp>0&&hhp<=T.atk&&tot()>0);const qt=$('bq').querySelector('.qtext');if(qt&&qt.lastChild)qt.lastChild.textContent=` 악당 HP ${tot()}`;aimDraw()};
   const hurt=(f,n)=>{const d=Math.max(0,Math.min(n,f.hp,room()));for(let z=0;z<d;z++){const sg=f.bar.children[f.hp-1];f.hp--;if(sg)sg.classList.add('break')}
-    if(f.hp<=0&&!f.dead){f.dead=true;setTimeout(()=>shatter(f.el),380)}
+    if(f.hp<=0&&!f.dead){f.dead=true;if(tot()<=0)finish(f);setTimeout(()=>shatter(f.el),380)}
     setTimeout(()=>{f.bar.querySelectorAll('.break').forEach(x=>x.classList.remove('break'));hpDraw()},450);return d};
   const mpDraw=()=>{const b=$('hmp');if(b)[...b.children].forEach((i,k)=>i.classList.toggle('off',k>=mp))};
   const spellRow=()=>S.spells?`<div class="spells" id="spells"><span class="mpl">MP <b id="mpn">${mp}</b>/${MPM}</span>${SPELL.slice(0,S.spells).map((sp,i)=>`<button class="spb" data-sp="${i}" style="--sc:${sp.c}" title="${sp.ef(spLv(i))}">${spIc(sp,24)}<span>${sp.n} <i class="splv">Lv.${spLv(i)}</i><small>MP ${sp.mp}</small></span></button>`).join('')}</div>`:'';
@@ -3783,7 +3820,7 @@ function battle(list,done){
     const mh=$('mh');mh.classList.add('atkR');await sleep(180);mh.classList.remove('atkR');
     const crit=Math.random()<P.crit;
     if(P.shots>1||crit)banner(mh,crit?`${PASSIVE[h.st-1].n} · 치명타!`:`${PASSIVE[h.st-1].n} 발동!`,h.st);
-    queue.shift();solved++;const tf=target();
+    queue.shift();solved++;combo++;if(combo>=2)comboPop();const tf=target();
     const od=order();
     for(let k=0;k<P.shots;k++){const last=k===P.shots-1,f=od[k%od.length],want=1+(crit&&last?1:0);
       const d=Math.max(0,Math.min(want,f.hp,room()));
@@ -3806,7 +3843,7 @@ function battle(list,done){
     await sleep(1500);tot()<=0?win():ask2();
   };
   const villainTurn=async c=>{
-    c.classList.add('no');tone([330,262],.12);
+    c.classList.add('no');tone([330,262],.12);combo=0;
     const al=alive(),f=al[(vturnN++)%al.length],fn=f.vn,fi=f.t;
     $('bmsg').textContent='앗, 틀렸다! 악당 차례로 넘어가요.';speak('앗, 틀렸다! 악당 차례야.',['bwrong']);
     await sleep(700);turn('v',f);
