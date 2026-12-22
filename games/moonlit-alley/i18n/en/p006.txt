@@ -1002,3 +1002,27 @@ Careful! One more hit and ${bNm()} will faint. This question will come back late
 @@ 1204
 <div class="reward"><h2>${bNm()} got tired and fell down…</h2><p>${NV>1?`The ${NV} villains were`:esc(vn)+' was'} too strong! Solve the missed questions again step by step and you can win.</p>
       <button class="next" id="retryb">Try again!</button></div>
+@@ 1205
+🌙 Moonlit Alley
+@@ 1206
+🌴 Jungle
+@@ 1207
+⛏️ Times-Table World · Burrow Village
+@@ 1208
+<div class="jn ${side}${on?' on':''}${f[lv]?' star':done?' done':''}${open?'':' lock'}" style="left:${x}%;top:${y}px">${on?`<img class="jbud" src="${bAt().img}" alt="">`:''}
+     <button type="button" class="jb" ${open?`data-flv="${lv}"`:gate?'data-flv="lock"':`data-jl="${lv}"`} aria-pressed="${on}"><span class="jc">${open?lv:'🔒'}${f[lv]?'<i class="jk">⭐</i>':done?'<i class="jk">✅</i>':''}</span><b>${esc(t[0])}</b><small>${gate?'Send feedback to unlock':esc(t[1]||'')}</small></button>${on?'<button type="button" class="jgo" id="jgo">▶ Go!</button>':''}</div>
+@@ 1209
+<div class="jgate open">🎓 Graduated! The door down to Burrow Village is open</div>
+@@ 1210
+<div class="jgate">🎓 Graduation gate · collect two stars to open it<span>${f[2]?'✅':'⬜'} Up to 20 ⭐　${f[5]?'✅':'⬜'} Groups ⭐</span></div>
+@@ 1211
+<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
+   <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
+   ${bPick()}<h2 class="fr-h">② Journey map</h2><p class="frgrad">Tap where you want to go, then ▶ Go!</p>${jmap(cur)}
+   <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
+   <h2 class="fr-h">③ Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
+   <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>
+@@ 1212
+Opens after the graduation gate
+@@ 1213
+Finish the stop before this one to unlock it

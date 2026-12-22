@@ -76,6 +76,27 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
 .grad{margin:8px auto;max-width:360px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#ffe9a8,#ffc27a);color:#3a2410;text-align:center;box-shadow:0 6px 18px #0006}.grad b{font:400 20px Jua,sans-serif}.grad p,.reward .grad p{margin:4px 0 0;font-size:14px;color:#3a2410}.grad p b{color:#9a3d10;font-size:15px}
 .fr-sel:has(>.langsw) .fr-head{margin-top:34px}
 .gradck{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin:6px 0;font-size:14px}.gradck b{width:100%;text-align:center;font:400 15px Jua,sans-serif}
+.jmap{width:100%;max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 0 0 3px #474a85,0 10px 24px #0006}
+.jz{position:relative;background:linear-gradient(#14163ab8,#14163a8c),var(--bg) center/cover;height:var(--h)}
+.jz>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.jz>svg path{fill:none;stroke:#fff3d0;stroke-width:9;stroke-linecap:round;stroke-dasharray:2 16;vector-effect:non-scaling-stroke;opacity:.85}
+.jzh{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;padding:5px 16px;border-radius:16px;background:#0b0d2acc;color:#ffe9b0;font:400 18px Jua,sans-serif;white-space:nowrap;z-index:1;box-shadow:0 0 0 2px #ffd16655}
+.jn{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;width:150px;z-index:1}
+.jb{display:grid;justify-items:center;gap:2px;padding:0;border:0;background:none;color:#fff;cursor:pointer;font:inherit}
+.jc{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:4px solid #8f93d6;background:#2a2d63;font:400 26px Jua,sans-serif;box-shadow:0 5px 0 #0007;transition:transform .2s}
+.jb b{font:400 16px Jua,sans-serif;padding:1px 9px;border-radius:10px;background:#0b0d2acc;white-space:nowrap}.jb small{font-size:12px;color:#e6e8ff;padding:0 7px;border-radius:8px;background:#0b0d2a99;white-space:nowrap}
+.jn.done .jc{border-color:#7fdcaa;background:#1f6a4a}.jn.star .jc{border-color:#ffd166;background:#8a5a12}
+.jn .jk{position:absolute;right:-9px;top:-9px;font-size:19px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+.jn.on .jc{border-color:#ffd166;transform:scale(1.14);box-shadow:0 5px 0 #0007,0 0 0 4px #ffd16655,0 0 22px 6px #ffd166aa;animation:jpulse 1.8s ease-in-out infinite}
+@keyframes jpulse{50%{box-shadow:0 5px 0 #0007,0 0 0 6px #ffd16677,0 0 32px 10px #ffd166cc}}
+.jn.lock .jc{border-style:dashed;border-color:#8a8cae;background:#23254a;color:#b9bbdc}.jn.lock .jb b,.jn.lock .jb small{opacity:.75}
+.jb:focus-visible .jc{outline:3px solid #fff;outline-offset:3px}
+.jbud{position:absolute;top:-6px;width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #ffd166;box-shadow:0 4px 10px #0009;animation:jhop 1.2s ease-in-out infinite;pointer-events:none}
+.jn.l .jbud{left:100%;margin-left:-38px}.jn.r .jbud{right:100%;margin-right:-38px}
+@keyframes jhop{50%{transform:translateY(-7px)}}
+.jgo{height:34px;padding:0 16px;border:0;border-radius:17px;background:linear-gradient(#ffb057,#ff7a3d);color:#fff;font:400 16px Jua,sans-serif;cursor:pointer;box-shadow:0 3px 0 #b5502a}
+.jgate{display:grid;gap:4px;justify-items:center;padding:10px 12px;background:#3a2410;color:#ffe9b0;font:400 16px Jua,sans-serif;text-align:center;border-block:3px solid #ffd166}.jgate span{font:400 14px "Gowun Dodum",sans-serif;color:#fff}
+.jgate.open{background:#1f6a4a}
+@media(prefers-reduced-motion:reduce){.jn.on .jc,.jbud{animation:none}}
 .w2h{margin-top:18px}.frgrad{margin:-4px 0 8px;font-size:13px;opacity:.85;text-align:center}
 .grp svg.gone .x{display:inline}
 .x{display:none}
@@ -1293,15 +1314,23 @@ function loginStep(){
     toast(src==='cloud'?`Loaded ${name}'s Horongi! (${heroAt(grow()).kind} · ${grow()} growth points)`:src==='local'?`Loaded ${name}'s Horongi saved on this device!`:src==='device'?`Saved your Horongi under the ID ${name}!`:`New ID ${name}! Let's start with baby Horongi.`);
     logged=true;selectStep();speak('Which level shall we play?',null)});
 }
-function w2Html(opts,lvBtn){const w=opts.filter(o=>+o.value>=7);return `<h2 class="fr-h w2h">⛏️ Times-Table World · Burrow Village</h2>${w.length?`<div class="frlvs">${w.map(lvBtn).join('')}</div>`:'<p class="frgrad">🔒 Opens when you graduate: earn ⭐ on “up to 20” and ⭐ on “Groups”</p>'}`}
+/* 여행 지도(2026-12-22): 난이도 버튼 대신 길 위의 정거장. 달빛 골목 → 정글 → 🎓 졸업 문 → 땅굴 마을 */
+const JZ=[{t:'🌙 Moonlit Alley',bg:()=>ORIG[0].img,lv:[1]},{t:'🌴 Jungle',bg:()=>'art/lv/b5c3-0.webp',lv:[2,3,4,5,6]},{t:'⛏️ Times-Table World · Burrow Village',bg:()=>'art/lv/b7c5-0.webp',lv:[7,8,9,10,11]}];
+function jmap(cur){const mx=lvOpen(),lk=lvLocked(),w2=w2Max(),f=S.flu||{},P=96,T=70;let k=0;
+  const node=(lv,i)=>{const open=lv<7?lv<=mx:lv<=w2,gate=lv===lk,on=String(lv)===cur,done=lv<=(S.best||0),t=LVN[lv].split(' · '),side=k++%2?'r':'l',x=side==='l'?30:70,y=T+P*(i+.5);
+    return {x,y,h:`<div class="jn ${side}${on?' on':''}${f[lv]?' star':done?' done':''}${open?'':' lock'}" style="left:${x}%;top:${y}px">${on?`<img class="jbud" src="${bAt().img}" alt="">`:''}
+     <button type="button" class="jb" ${open?`data-flv="${lv}"`:gate?'data-flv="lock"':`data-jl="${lv}"`} aria-pressed="${on}"><span class="jc">${open?lv:'🔒'}${f[lv]?'<i class="jk">⭐</i>':done?'<i class="jk">✅</i>':''}</span><b>${esc(t[0])}</b><small>${gate?'Send feedback to unlock':esc(t[1]||'')}</small></button>${on?'<button type="button" class="jgo" id="jgo">▶ Go!</button>':''}</div>`}};
+  const zone=z=>{const ns=z.lv.map(node),h=T+P*ns.length+44;let d=`M50 0 C50 ${T*.5} ${ns[0].x} ${ns[0].y-P*.5} ${ns[0].x} ${ns[0].y}`;
+    ns.slice(1).forEach((n,i)=>{const a=ns[i];d+=` C${a.x} ${a.y+P*.5} ${n.x} ${n.y-P*.5} ${n.x} ${n.y}`});const e=ns[ns.length-1];d+=` C${e.x} ${e.y+P*.5} 50 ${h-20} 50 ${h}`;
+    return `<section class="jz" style="--h:${h}px;--bg:url('${z.bg()}')"><h3 class="jzh">${z.t}</h3><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>${ns.map(n=>n.h).join('')}</section>`};
+  const gate=S.grad?'<div class="jgate open">🎓 Graduated! The door down to Burrow Village is open</div>':`<div class="jgate">🎓 Graduation gate · collect two stars to open it<span>${f[2]?'✅':'⬜'} Up to 20 ⭐　${f[5]?'✅':'⬜'} Groups ⭐</span></div>`;
+  return `<div class="jmap">${zone(JZ[0])}${zone(JZ[1])}${gate}${zone(JZ[2])}</div>`}
 function selectStep(){
-  applySet();const cur=$('lvl').value,opts=[...$('lvl').options];
-  const lvBtn=o=>{const lock=o.value==='lock',t=o.textContent.replace(/^🔒\s*/,'').split(' · ');
-    return `<button type="button" class="frlv${o.value===cur?' on':''}${lock?' lock':''}" data-flv="${o.value}" aria-pressed="${o.value===cur}"><b>${lock?'🔒 ':''}${esc(t[0])}${(S.flu||{})[o.value]?' ⭐':''}</b><small>${esc(t[1]||'')}</small>${lock?'<i>Unlocks after you send feedback</i>':+o.value>=7?'<i>⛏️ Burrow Village</i>':+o.value>1?'<i>🌴 Jungle</i>':'<i>🌙 Moonlit Alley</i>'}</button>`};
+  applySet();const cur=$('lvl').value;
   const tl=[['rkbtn','🏆','Ranks'],['mycard','🃏','My card'],['attbtn','🏮','Daily'],['shbtn','💬','Invite'],['pcbtn','👪','Parents'],['snd',sound?'🔊':'🔈','Sound']];shopUi();if(shop().on)tl.splice(4,0,['shopbtn','🛒','Shop']);
   $('front').innerHTML=`<div class="fr fr-sel"><div class="fr-head"><div><p class="fr-who">Hi, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · ${bPts()} growth points</small></p></div><button class="linkb" type="button" id="frback">Use another name</button></div>
    <div class="fr-tools">${tl.map(([id,ic,t])=>`<button type="button" class="frt" data-ft="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>
-   ${bPick()}<h2 class="fr-h">② Pick a level</h2>${S.grad?'<p class="frgrad">🎓 Graduated to the Times-Table World! Play the challenge level only if you want.</p>':'<p class="frgrad">🎓 Earn ⭐ on “up to 20” and ⭐ on “Groups” to graduate to the Times-Table World</p>'}<div class="frlvs">${opts.filter(o=>!(+o.value>=7)).map(lvBtn).join('')}</div>${w2Html(opts,lvBtn)}
+   ${bPick()}<h2 class="fr-h">② Journey map</h2><p class="frgrad">Tap where you want to go, then ▶ Go!</p>${jmap(cur)}
    <div class="fr-prev" style="background-image:url('${SC[0].img}')"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ Burrow Village':curB>=4?' · 🌴 Jungle':' · 🌙 Moonlit Alley'}</span></div>
    <h2 class="fr-h">③ Game mode</h2><form class="start fr-body2" id="sf2">${gmPick()}
    <button class="next" type="submit">Start the journey!</button><button class="ghost fsstart" type="button" id="fsgo">Start in full screen</button></form></div>`;
@@ -1310,6 +1339,8 @@ function selectStep(){
   $('front').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.ft);if(t)t.click();if(b.dataset.ft==='snd')setTimeout(selectStep,50)});
   $('front').querySelectorAll('[data-flv]').forEach(b=>b.onclick=()=>{const v=b.dataset.flv;tone([660],.05);
     if(v==='lock'){fbGate();return}$('lvl').value=v;$('lvl').dispatchEvent(new Event('change'));selectStep();speak(LVN[+v],null)});
+  $('front').querySelectorAll('[data-jl]').forEach(b=>b.onclick=()=>{tone([330,262],.08);const m=+b.dataset.jl>=7&&!S.grad?'Opens after the graduation gate':'Finish the stop before this one to unlock it';toast('🔒 '+m);speak(m,null)});
+  {const g=$('jgo');if(g)g.onclick=()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true}))}
   $('fsgo').addEventListener('click',()=>{goFull().finally(()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true})))});
   $('sf2').addEventListener('submit',e=>{e.preventDefault();if($('sf2').dataset.busy)return;$('sf2').dataset.busy=1;tone([523,659,784]);
     document.body.classList.remove('pre');$('front').innerHTML='';
@@ -2166,7 +2197,7 @@ function bPickBind(){const r=$('front');
   r.querySelectorAll('[data-bud]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.bud;S.buddy=k;save();
   r.querySelectorAll('.bpk').forEach(x=>{const on=x.dataset.bk===k;x.classList.toggle('on',on);x.classList.remove('pop');const g=x.querySelector('.bpgo');g.setAttribute('aria-checked',on);g.textContent=(on?'✔ ':'')+(x.dataset.bk==='haku'?'🦕 Travel with Haku':'🏮 Travel with Horongi')});
   const c=b.closest('.bpk');void c.offsetWidth;c.classList.add('pop');c.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});burst(c);cry(k);
-  const w=r.querySelector('.fr-who small');if(w)w.textContent=`${bAt().kind} · ${bPts()} growth points`;
+  const jb=r.querySelector('.jbud');if(jb)jb.src=bAt().img;const w=r.querySelector('.fr-who small');if(w)w.textContent=`${bAt().kind} · ${bPts()} growth points`;
   setTimeout(()=>speak(`Let's go with ${bNm()}!`,null),k==='fox'?650:1100)}));
   const hk=r.querySelector('.bpk.on');if(hk&&isHk())requestAnimationFrame(()=>{const p=r.querySelector('.bpick');p.scrollLeft=hk.offsetLeft-p.offsetLeft-(p.clientWidth-hk.offsetWidth)/2})}
 /* 내 카드 창: 하쿠를 골랐으면 호롱이 카드 자리에 하쿠 카드, 먹이 버튼도 '하쿠에게 먹이기'로 */

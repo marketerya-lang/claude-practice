@@ -7228,5 +7228,59 @@
 "kind": "js",
 "n": 1,
 "line": 0
+},
+{
+"ko": "'🌙 달빛 골목'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'🌴 정글'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'⛏️ 구구단 세계 · 땅굴 마을'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"jn ${side}${on?' on':''}${f[lv]?' star':done?' done':''}${open?'':' lock'}\" style=\"left:${x}%;top:${y}px\">${on?`<img class=\"jbud\" src=\"${bAt().img}\" alt=\"\">`:''}\n     <button type=\"button\" class=\"jb\" ${open?`data-flv=\"${lv}\"`:gate?'data-flv=\"lock\"':`data-jl=\"${lv}\"`} aria-pressed=\"${on}\"><span class=\"jc\">${open?lv:'🔒'}${f[lv]?'<i class=\"jk\">⭐</i>':done?'<i class=\"jk\">✅</i>':''}</span><b>${esc(t[0])}</b><small>${gate?'피드백 보내면 열려요':esc(t[1]||'')}</small></button>${on?'<button type=\"button\" class=\"jgo\" id=\"jgo\">▶ 출발!</button>':''}</div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'<div class=\"jgate open\">🎓 졸업! 땅굴 마을로 내려가는 문이 열렸어요</div>'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"jgate\">🎓 졸업 문 · 별 두 개를 모으면 열려요<span>${f[2]?'✅':'⬜'} 20까지 ⭐　${f[5]?'✅':'⬜'} 묶어 세기 ⭐</span></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "`<div class=\"fr fr-sel\"><div class=\"fr-head\"><div><p class=\"fr-who\">안녕, <b>${esc(name)}</b>! <small>${esc(bAt().kind)} · 성장 ${bPts()}점</small></p></div><button class=\"linkb\" type=\"button\" id=\"frback\">다른 이름으로</button></div>\n   <div class=\"fr-tools\">${tl.map(([id,ic,t])=>`<button type=\"button\" class=\"frt\" data-ft=\"${id}\"><span>${ic}</span>${t}</button>`).join('')}</div>\n   ${bPick()}<h2 class=\"fr-h\">② 여행 지도</h2><p class=\"frgrad\">가고 싶은 곳을 누르고 ▶ 출발!</p>${jmap(cur)}\n   <div class=\"fr-prev\" style=\"background-image:url('${SC[0].img}')\"><span>${esc(SC[0].who)}${curB===7?' · ⛏️ 땅굴 마을':curB>=4?' · 🌴 정글':' · 🌙 달빛 골목'}</span></div>\n   <h2 class=\"fr-h\">③ 게임 모드</h2><form class=\"start fr-body2\" id=\"sf2\">${gmPick()}\n   <button class=\"next\" type=\"submit\">여행 시작!</button><button class=\"ghost fsstart\" type=\"button\" id=\"fsgo\">전체화면으로 시작</button></form></div>`",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'졸업 문을 지나면 열려요'",
+"kind": "js",
+"n": 1,
+"line": 0
+},
+{
+"ko": "'앞 정거장을 먼저 끝내면 열려요'",
+"kind": "js",
+"n": 1,
+"line": 0
 }
 ]
