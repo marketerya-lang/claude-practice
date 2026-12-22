@@ -1356,8 +1356,8 @@ function selectStep(){
   $('frback').onclick=()=>{logged=false;loginStep()};
   $('front').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.ft);if(t)t.click();if(b.dataset.ft==='snd')setTimeout(selectStep,50)});
   $('front').querySelectorAll('[data-flv]').forEach(b=>b.onclick=()=>{const v=b.dataset.flv;tone([660],.05);
-    if(v==='lock'){fbGate();return}$('lvl').value=v;$('lvl').dispatchEvent(new Event('change'));selectStep();speak(LVN[+v],null)});
-  $('front').querySelectorAll('[data-jl]').forEach(b=>b.onclick=()=>{tone([330,262],.08);const m=+b.dataset.jl>=7&&!S.grad?'졸업 문을 지나면 열려요':'앞 정거장을 먼저 끝내면 열려요';toast('🔒 '+m);speak(m,null)});
+    if(v==='lock'){fbGate();return}$('lvl').value=v;$('lvl').dispatchEvent(new Event('change'));selectStep();speak(LVN[+v],['r_lv'+v])});
+  $('front').querySelectorAll('[data-jl]').forEach(b=>b.onclick=()=>{tone([330,262],.08);const m=+b.dataset.jl>=7&&!S.grad?'졸업 문을 지나면 열려요':'앞 정거장을 먼저 끝내면 열려요';toast('🔒 '+m);speak(m,[+b.dataset.jl>=7&&!S.grad?'r_lock2':'r_lock1'])});
   {const g=$('jgo');if(g)g.onclick=()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true}))}
   $('fsgo').addEventListener('click',()=>{goFull().finally(()=>$('sf2').requestSubmit?$('sf2').requestSubmit():$('sf2').dispatchEvent(new Event('submit',{cancelable:true})))});
   $('sf2').addEventListener('submit',e=>{e.preventDefault();if($('sf2').dataset.busy)return;$('sf2').dataset.busy=1;tone([523,659,784]);
@@ -1416,7 +1416,7 @@ function wbRun(L,k,fixed){
     $('rvc').innerHTML=`<button class="drwx" id="rvx" aria-label="닫기">✕</button><h2>복습 끝! 🎉</h2><p class="sub">${fixed}문제를 한 번에 맞혀서 모음집에서 지웠어요.${left?`<br>아직 ${left}문제가 남아 있어요.`:'<br>모음집이 깨끗해졌어요!'}</p>${rw}
      <div class="drwbtns">${left?'<button class="next" id="rvmore">한 번 더 복습</button>':''}<button class="ghost" id="rvend">닫기</button></div>`;
     $('rvx').onclick=wbClose;$('rvend').onclick=wbClose;const mo=$('rvmore');if(mo)mo.onclick=()=>wbRun(wbList().slice(-10),0,0);
-    speak(fixed?`복습 끝! ${native(fixed)} 문제를 한 번에 맞혔어!`:'복습 끝! 다음엔 더 잘할 수 있어!',null);tone([523,659,784,1047],.1);return}
+    speak(fixed?`복습 끝! ${native(fixed)} 문제를 한 번에 맞혔어!`:'복습 끝! 다음엔 더 잘할 수 있어!',fixed?null:['r_review']);tone([523,659,784,1047],.1);return}
   const x=L[k],q=withOpts(x.a,x.b,x.op),it=(SC[x.i]||SC[0]).item,show=x.op==='+'?x.a+x.b<=20:x.a<=20;let tries=0,lock=false;
   const vis=!show?'':x.op==='+'?`<div class="grp">${Array.from({length:x.a},()=>icon(it)).join('')}</div><span class="op">+</span><div class="grp">${Array.from({length:x.b},()=>icon(it)).join('')}</div>`:`<div class="grp">${Array.from({length:x.a},(_,j)=>icon(it,j>=x.a-x.b)).join('')}</div>`;
   $('rvc').innerHTML=`<button class="drwx" id="rvx" aria-label="닫기">✕</button><h2>📒 복습 ${k+1} / ${L.length}</h2><p class="qtext">지난번에 시간이 모자랐던 문제예요. 천천히 풀어 볼까요?</p>
@@ -1426,7 +1426,7 @@ function wbRun(L,k,fixed){
   speak(`${x.a} ${x.op==='+'?'더하기':'빼기'} ${x.b} 얼마일까?`,[`n${x.a}`,x.op==='+'?'plus':'minus',`n${x.b}`,'howmuch']);
   $('rvc').querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>{if(lock||c.classList.contains('no'))return;
     if(+c.dataset.v===q.ans){lock=true;c.classList.add('yes');$('rvb').textContent=q.ans;burst(c);tone([659,784,1047]);
-      if(!tries){wbDel(x);fixed++;slotFix();$('rvm').textContent='한 번에 맞혔어! 모음집에서 지웠어요 ✨';speak('한 번에 맞혔어!',null)}else{$('rvm').textContent='맞았어! 다음에 한 번 더 풀어 봐요.';speak('맞았어!',null)}
+      if(!tries){wbDel(x);fixed++;slotFix();$('rvm').textContent='한 번에 맞혔어! 모음집에서 지웠어요 ✨';speak('한 번에 맞혔어!',['r_once'])}else{$('rvm').textContent='맞았어! 다음에 한 번 더 풀어 봐요.';speak('맞았어!',['r_ok'])}
       setTimeout(()=>wbRun(L,k+1,fixed),1500)}
     else{tries++;c.classList.add('no');tone([330,262],.12);const m=tries>=2?'그림을 손가락으로 하나씩 세어 볼까?':'아깝다! 다시 골라 볼까?';$('rvm').textContent=m;speak(m,[tries>=2?'count':'retry']);if(tries>=2)$('rvits').classList.add('hint')}}));
 }
@@ -1494,13 +1494,13 @@ function slotGame(why,done){
   tone([523,659,784],.08);speak(`${W} 호롱 동전으로 캡슐을 뽑아 볼까?`,null);
   const go=$('slgo'),knob=$('gmk'),msg=$('gmsg');let step=0;
   const coin=()=>{if(step)return;step=1;go.disabled=true;$('gmc').classList.add('in');tone([1319],.05);
-    setTimeout(()=>{tone([1568,2093],.06);msg.textContent='찰랑! 이제 손잡이를 돌려요!';speak('손잡이를 돌려요!',null);
+    setTimeout(()=>{tone([1568,2093],.06);msg.textContent='찰랑! 이제 손잡이를 돌려요!';speak('손잡이를 돌려요!',['r_crank']);
       go.textContent='🔄 손잡이 돌리기';go.disabled=false;knob.disabled=false;knob.classList.add('ready');step=2},ms(950))};
   const turn=()=>{if(step!==2)return;step=3;go.hidden=true;knob.disabled=true;knob.classList.remove('ready');knob.classList.add('turn');$('gm').classList.add('shake');msg.textContent='드르륵 드르륵…';
     const tk=setInterval(()=>tone([330+rnd(0,4)*30],.03),140);
     setTimeout(()=>{clearInterval(tk);$('gm').classList.remove('shake');const cap=capPick();tone([392,262],.1);
       $('gtray').innerHTML=`<button class="gcap drop${cap.c==='gold'?' gold':''}" id="gcap" style="--c:${cap.col}" aria-label="${cap.nm} 열기"><i class="gct"></i><i class="gcb"></i><span class="gcin">${slIc(cap.id,58)}</span></button>`;
-      const el=$('gcap');msg.textContent=cap.c==='gold'?'와! 반짝반짝 금빛 캡슐이에요! 눌러서 열어 봐요!':`${cap.nm}이 나왔어요! 눌러서 열어 봐요!`;speak(cap.c==='gold'?'와! 금빛 캡슐이야!':'캡슐이 나왔어! 눌러서 열어 봐!',null);
+      const el=$('gcap');msg.textContent=cap.c==='gold'?'와! 반짝반짝 금빛 캡슐이에요! 눌러서 열어 봐요!':`${cap.nm}이 나왔어요! 눌러서 열어 봐요!`;speak(cap.c==='gold'?'와! 금빛 캡슐이야!':'캡슐이 나왔어! 눌러서 열어 봐!',[cap.c==='gold'?'r_capgold':'r_cap']);
       setTimeout(()=>{el.classList.remove('drop');if(!el.classList.contains('open'))el.classList.add('wob')},ms(900));el.focus();
       el.onclick=()=>{if(el.classList.contains('open'))return;el.classList.remove('drop','wob');el.classList.add('open');
         const g=capGive(cap);tone(cap.c==='gold'?[523,659,784,1047,1319,1568]:[659,784,1047],.09);
@@ -1566,17 +1566,17 @@ function spotGame(i,done){
     const mark=(card,d,cls)=>{const e=document.createElement('i');e.className=cls;e.style.left=d.x/G.W*100+'%';e.style.top=d.y/G.H*100+'%';e.style.width=e.style.height=d.r*2.3/G.W*100+'%';card.appendChild(e);return e};
     const win=()=>{S.bonus=(S.bonus||0)+1;hrGain(1);S.spotN=(S.spotN||0)+1;save();
       $('spmsg').innerHTML=`<b>다 찾았어요! 🎉</b> 눈이 정말 좋구나!<br>보너스: 호롱이·하쿠 성장 점수 +1 🌱`;$('sphint').remove();$('spskip').textContent='여행 계속하기 ▶';$('spskip').classList.add('next');$('spskip').classList.remove('ghost');
-      speak('다 찾았어! 눈이 정말 좋구나! 호롱이 성장 점수를 하나 줄게!',null);tone([523,659,784,1047,1319],.1);burst($('spB'))};
+      speak('다 찾았어! 눈이 정말 좋구나! 호롱이 성장 점수를 하나 줄게!',['r_allfound']);tone([523,659,784,1047,1319],.1);burst($('spB'))};
     const tap=(card,e)=>{if(found>=N)return;const cv=card.querySelector('canvas'),b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*G.W,y=(e.clientY-b.top)/b.height*G.H;
       const d=ds.find(d=>!d.f&&Math.hypot(d.x-x,d.y-y)<d.r*1.35);
       if(d){d.f=1;found++;mark($('spA'),d,'spring');mark($('spB'),d,'spring');tone([784,1047],.07);$('spcnt').innerHTML=`찾은 곳 <b>${found}</b> / ${N}`;
         card.querySelectorAll('.sphn').forEach(h=>h.remove());$('spB').querySelectorAll('.sphn').forEach(h=>h.remove());
-        if(found>=N)setTimeout(win,400);else speak(found===N-1?'하나만 더!':'찾았다!',null)}
+        if(found>=N)setTimeout(win,400);else speak(found===N-1?'하나만 더!':'찾았다!',[found===N-1?'r_onemore':'r_found'])}
       else{miss++;const m=document.createElement('i');m.className='spx';m.textContent='✕';m.style.left=x/G.W*100+'%';m.style.top=y/G.H*100+'%';card.appendChild(m);setTimeout(()=>m.remove(),800);tone([262],.06);
         if(miss>=3&&hints>0)$('sphint').classList.add('glow')}};
     ['spA','spB'].forEach(id=>$(id).addEventListener('click',e=>tap($(id),e)));
     $('sphint').onclick=()=>{if(hints<=0)return;const d=ds.find(d=>!d.f);if(!d)return;hints--;$('sphint').textContent=`💡 힌트 (${hints})`;$('sphint').classList.remove('glow');if(!hints)$('sphint').disabled=true;
-      const h=mark($('spB'),d,'sphn');setTimeout(()=>h.remove(),2600);speak('반짝이는 곳을 잘 봐!',null)};
+      const h=mark($('spB'),d,'sphn');setTimeout(()=>h.remove(),2600);speak('반짝이는 곳을 잘 봐!',['r_spark'])};
     $('spskip').onclick=finish;
   }).catch(finish);
   img.src=SC[i].img;
@@ -1721,7 +1721,7 @@ function ask(afterIntro){
   $('nx').addEventListener('click',go);
   qStart();tmStart();spG();
   cur.vis=vis;cur.rq=rq;
-  if(rq){const h=$('rqhelp');h.onclick=()=>cur.g?speak(cur.mul?mText(si,cur,true):gText(si,cur,true),null):speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('글을 읽고 알맞은 답을 골라 봐!',null)}
+  if(rq){const h=$('rqhelp');h.onclick=()=>cur.g?speak(cur.mul?mText(si,cur,true):gText(si,cur,true),null):speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('글을 읽고 알맞은 답을 골라 봐!',['r_read'])}
   else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):cur.mul?mText(si,cur,true):cur.g?gText(si,cur,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud||cur.g?null:qIds(si,cur.op,cur.a,cur.b);
     $('qsay').onclick=()=>{const was=sound;sound=true;actx();speak(qt,qi_);sound=was};
     lineTalk=afterIntro&&lineTalk.t?{t:lineTalk.t+' '+qt,ids:lineTalk.ids&&qi_?[...lineTalk.ids,...qi_]:null}:{t:qt,ids:qi_};speak(qt,qi_,!!afterIntro)}
@@ -1865,7 +1865,7 @@ function vfyTutor(q,onTry,onLater){
    <p class="vt-cap"><b>호롱이 아이템</b>이 랜덤으로 뚝! 떨어져요.<br><small>지금 검증 ${(S.vfy||0)%10}/10</small></p>
    <div class="twobtn"><button class="next" id="vtgo">해 볼래요!</button><button class="ghost" id="vtno">다음에</button></div></div>`;
   document.body.appendChild(ov);tone([659,784,1047],.1);
-  speak('문제를 맞히면 거꾸로 계산해서 확인해 봐! 열 번 성공하면 호롱이 아이템이 떨어진대!',null);
+  speak('문제를 맞히면 거꾸로 계산해서 확인해 봐! 열 번 성공하면 호롱이 아이템이 떨어진대!',['r_vfyintro']);
   const close=f=>{ov.remove();f&&f()};
   ov.querySelector('#vtgo').onclick=()=>close(onTry);ov.querySelector('#vtno').onclick=()=>close(onLater);ov.querySelector('#vtgo').focus();
 }
@@ -1894,7 +1894,7 @@ function offerVerify(q,flow){
       $('vmsg').innerHTML=`검증 성공! ${q.a} ${q.op==='+'?'+':'−'} ${q.b} = ${c} 정답 확인! · 검증 <b>${S.vfy%10||10}/10</b>`;
       const nx=document.createElement('div');nx.style.cssText='display:grid;justify-items:center;width:100%';
       if(it){const I=IT[it];nx.innerHTML=`<p class="evo">검증 10번 달성! 호롱이 아이템을 얻었어!</p><div class="drop" style="--rc:${RC[I.r]}"><div class="dicon">${ii(it,72)}</div><span class="rar">${I.r}</span><b>${I.n}</b><p>${I.d}</p><small>아이템 함에 ${S.items[it]}개</small></div>`;speak(`${I.n}을(를) 얻었어!`,[`got_${it}`]);tone([523,659,784,1047,1319],.09)}
-      else speak('검증 성공!',null);
+      else speak('검증 성공!',['r_vfy']);
       nx.insertAdjacentHTML('beforeend','<button class="next" id="vgo">계속하기</button>');box.appendChild(nx);
       if(it)burst(nx.querySelector('.dicon'));
       const g=$('vgo');g.onclick=()=>{done=true;box.remove();flow()};g.focus();autoNext(g,it?6:3);
@@ -2194,7 +2194,7 @@ function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addE
     const t=document.createElement('p');t.className='evo';t.textContent=m;nc.before(t);speak(m,null);
     if(evo){nc.querySelector('.hcard').classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
 /* 함께 여행할 친구(2026-12-15): S.buddy 'fox'(호롱이)·'haku'(하쿠). 처음 화면에서 고르고, 게임에는 고른 친구 카드만 보여요 */
-const isHk=()=>S.buddy==='haku',bNm=()=>isHk()?'하쿠':'호롱이',bAt=()=>isHk()?hrAt(S.hr||0):heroAt(grow()),bPts=()=>isHk()?(S.hr||0):grow(),bIds=ids=>isHk()?null:ids;
+const isHk=()=>S.buddy==='haku',bNm=()=>isHk()?'하쿠':'호롱이',bAt=()=>isHk()?hrAt(S.hr||0):heroAt(grow()),bPts=()=>isHk()?(S.hr||0):grow(),bIds=ids=>isHk()?ids.map(i=>'hk_'+i):ids;
 function bCard(c){return isHk()?harongCard(c).replace('<div class="hcard hk" data-st','<div class="hcard hk" id="hc" data-st'):heroCard(c??grow())}
 function bFeed(p){if(isHk())hrGain(p);else S.bonus=(S.bonus||0)+p}
 /* 동물 소리: 호롱이는 '캥캥' 여우 울음, 하쿠는 단계에 따라 아기 '끼양'부터 큰 '크아앙'까지 공룡 울음 (WebAudio로 만들어요) */
@@ -2221,7 +2221,7 @@ function bPickBind(){const r=$('front');
   r.querySelectorAll('.bpk').forEach(x=>{const on=x.dataset.bk===k;x.classList.toggle('on',on);x.classList.remove('pop');const g=x.querySelector('.bpgo');g.setAttribute('aria-checked',on);g.textContent=(on?'✔ ':'')+(x.dataset.bk==='haku'?'🦕 하쿠와 여행하기':'🏮 호롱이와 여행하기')});
   const c=b.closest('.bpk');void c.offsetWidth;c.classList.add('pop');c.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});burst(c);cry(k);
   const jb=r.querySelector('.jbud');if(jb)jb.src=bAt().img;const w=r.querySelector('.fr-who small');if(w)w.textContent=`${bAt().kind} · 성장 ${bPts()}점`;
-  setTimeout(()=>speak(`${bNm()}와 함께 떠나자!`,null),k==='fox'?650:1100)}));
+  setTimeout(()=>speak(`${bNm()}와 함께 떠나자!`,[isHk()?'r_go_haku':'r_go_fox']),k==='fox'?650:1100)}));
   const hk=r.querySelector('.bpk.on');if(hk&&isHk())requestAnimationFrame(()=>{const p=r.querySelector('.bpick');p.scrollLeft=hk.offsetLeft-p.offsetLeft-(p.clientWidth-hk.offsetWidth)/2})}
 /* 내 카드 창: 하쿠를 골랐으면 호롱이 카드 자리에 하쿠 카드, 먹이 버튼도 '하쿠에게 먹이기'로 */
 function harongInject(){if(!isHk())return;const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!o.querySelector('#hrc'))hf.outerHTML=harongCard();
@@ -2392,7 +2392,7 @@ function drawReward(again){
   $('drw').hidden=false;
   {const ps=$('drwstage').querySelectorAll('svg path.gd');D.p.forEach((q,i)=>{if(q.sm==null){const b=ps[i].getBBox();q.sm=Math.max(b.width,b.height)<34}})}
   $('drwx').onclick=drwClose;
-  speak('연필로 그리는 방법을 보여 줄게. 잘 보고 따라 그려 봐!',null);
+  speak('연필로 그리는 방법을 보여 줄게. 잘 보고 따라 그려 봐!',['r_drw1']);
   drwCanvas();drwDemo();
   $('drwre').onclick=()=>{drwClear();drwDemo()};
   $('drwclr').onclick=drwClear;
@@ -2408,7 +2408,7 @@ function drwDemo(){
   const next=()=>{
     if(run!==drwSt.run||$('drw').hidden||!$('drwsteps'))return;
     if(i>=paths.length){pcl.style.display='none';lis.forEach(l=>l.className='ok');st.classList.add('faint');
-      $('drwcap').textContent='이제 네 차례! 화면이나 종이에 따라 그려 봐 ✏️';speak('이제 따라 그려 봐!',null);tone([523,659,784],.1);
+      $('drwcap').textContent='이제 네 차례! 화면이나 종이에 따라 그려 봐 ✏️';speak('이제 따라 그려 봐!',['r_drw2']);tone([523,659,784],.1);
       ['drwre','drwclr','drwnx'].forEach(id=>$(id).disabled=false);$('drwcv').style.pointerEvents='auto';return}
     const p=paths[i],q=D.p[i],L=+p.dataset.l;
     lis.forEach((l,j)=>l.className=j<q.s?'ok':j===q.s?'on':'');
@@ -2443,7 +2443,7 @@ function drwColor(){
    <p class="sub" id="drwprog" style="margin:0"></p>
    <div class="drwbtns"><button class="ghost" id="drwback">◀ 스케치 다시</button><button class="next" id="drwdone" disabled>완성!</button></div>`;
   $('drwx').onclick=drwClose;
-  speak('팔레트에서 색을 고르고, 숫자가 적힌 곳을 눌러서 색칠해 봐!',null);
+  speak('팔레트에서 색을 고르고, 숫자가 적힌 곳을 눌러서 색칠해 봐!',['r_paint']);
   const svg=$('drwstage').querySelector('svg'),g=svg.querySelector('#rgns');
   const NS='http://www.w3.org/2000/svg';
   /* 숫자 표시는 그 칸이 실제로 보이는 곳(다른 칸에 가려지지 않은 곳)에 */
@@ -2485,7 +2485,7 @@ function drwColor(){
     g.innerHTML='';$('pal').remove();$('drwback').remove();$('drwdone').textContent='닫기';$('drwdone').onclick=drwClose;
     $('drwcap').innerHTML=`<span class="drwok">멋진 ${esc(D.n)} 완성! ${'⭐'.repeat(star)}</span>`;
     $('drwprog').textContent=`지금까지 완성한 그림 ${S.art.length}장 · 다음 여행을 마치면 ${DRAW[S.drwN%DRAW.length].n}${jo(DRAW[S.drwN%DRAW.length].n,'을','를').slice(-1)} 그려요!`;
-    speak('멋지게 완성했어!',null);tone([523,659,784,1047,1319],.12);burst($('drwstage'))};
+    speak('멋지게 완성했어!',['r_done']);tone([523,659,784,1047,1319],.12);burst($('drwstage'))};
 }
 /* ---------- 종이 그림 사진 → 자동 색칠 (사진은 기기 밖으로 나가지 않음) ---------- */
 let phSt=null;
@@ -2605,13 +2605,13 @@ function phShow(out,kc,share,cc){
   const f=t=>{const k=Math.min(1,(t-t0)/1400);x.save();x.beginPath();x.arc(240,240,k*360,0,7);x.clip();x.drawImage(out,0,0);x.restore();
     if(k<1)requestAnimationFrame(f);else{const im=new Image();im.alt=`색칠한 ${D.n} 그림`;im.src=out.toDataURL('image/png');$('phres').appendChild(im);c.remove();tone([523,659,784,1047],.1);burst($('phres'))}};
   requestAnimationFrame(f);
-  speak('짜잔! 네가 그린 그림에 색이 입혀졌어!',null);
+  speak('짜잔! 네가 그린 그림에 색이 입혀졌어!',['r_colored']);
   $('phcol').onclick=()=>{drwSt.sk=kc.toDataURL('image/png');drwColor()};
   $('phbud').onclick=()=>budFromLayers(cc,kc,D.n);
   $('phsave').onclick=()=>{
     S.art=Array.isArray(S.art)?S.art:[];S.art.push({c:drwSt.k,d:today(),st:3,ph:1});S.art=S.art.slice(-30);S.drwN=(S.drwN||0)+1;save();
     const nx=DRAW[S.drwN%DRAW.length].n;$('drwcap').innerHTML=`<span class="drwok">멋진 ${esc(D.n)} 완성! ⭐⭐⭐</span><br><small>완성한 그림 ${S.art.length}장 · 다음엔 ${esc(jo(nx,'을','를'))} 그려요!</small>`;
-    $('phsave').textContent='닫기';$('phsave').onclick=drwClose;$('phcol').remove();speak('멋지게 완성했어!',null);burst($('phres'))};
+    $('phsave').textContent='닫기';$('phsave').onclick=drwClose;$('phcol').remove();speak('멋지게 완성했어!',['r_done']);burst($('phres'))};
 }
 
 function drwClose(){$('drw').hidden=true;drwSt&&drwSt.run++}
@@ -2822,7 +2822,7 @@ function restScreen(resume){
   $('pcc').innerHTML=`<div class="rest"><div class="moon">🌙</div><h2>오늘 놀이 시간은 여기까지!</h2>
    <p class="sub">부모님과 약속한 ${S.lim}분을 다 놀았어요.<br>호롱이도 등불을 끄고 쉬러 가요. 내일 또 만나요!</p>
    ${S.tix>0?`<button class="next" id="rstix">🎟️ 10분 이용권 쓰기 (${S.tix}장)</button><br>`:''}<button class="ghost" id="rsmore">부모님: 10분 더 하기</button></div>`;
-  $('pc').hidden=false;$('pcx').hidden=true;speak('오늘 놀이 시간은 여기까지! 내일 또 만나요.',null);
+  $('pc').hidden=false;$('pcx').hidden=true;speak('오늘 놀이 시간은 여기까지! 내일 또 만나요.',['r_timeup']);
   const tb=$('rstix');if(tb)tb.onclick=()=>gate(()=>{if(!(S.tix>0))return;S.tix--;S.lx={[today()]:((S.lx||{})[today()]||0)+10};ledger('ticket',-1,'use');save();$('pc').hidden=true;$('pcx').hidden=false;tone([659,784,1047],.08);resume()},()=>restScreen(resume));
   $('rsmore').addEventListener('click',()=>gate(()=>{S.lx={[today()]:((S.lx||{})[today()]||0)+10};save();$('pc').hidden=true;$('pcx').hidden=false;resume()},()=>restScreen(resume)));
 }
@@ -3159,7 +3159,7 @@ function ending(){
     },1300);
     if(S.stk>=GOAL)setTimeout(()=>speak('스티커 열 장을 다 모았어! 다이소나 편의점에서 선물 하나를 고를 수 있어!',['sticker10'],true),600);
     const startLv=v=>{lockLv();$('lvl').value=v;store.set('lvl',v);si=0;qi=0;jFirst=0;wrong=[];spotAt=-1;spRun=0;runStart();enter()};
-    $('lvup').addEventListener('click',()=>{if(nl<=6&&lvOpen()<nl){const f=$('fb');f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('need');void f.offsetWidth;f.classList.add('need');speak('이번 여행이 어땠는지 알려 주면 다음 단계가 열려!',null);return}startLv(nl)});
+    $('lvup').addEventListener('click',()=>{if(nl<=6&&lvOpen()<nl){const f=$('fb');f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('need');void f.offsetWidth;f.classList.add('need');speak('이번 여행이 어땠는지 알려 주면 다음 단계가 열려!',['r_fb']);return}startLv(nl)});
     $('same').addEventListener('click',()=>startLv(lv));$('tosel').addEventListener('click',backToSelect);
     $('drwopen').addEventListener('click',()=>drawReward(true));
   });
