@@ -1462,8 +1462,12 @@ function timeUp(){
 }
 function qFlow(){
   const cont=qi<2?()=>ask():()=>{say(SC[si].who,SC[si].out,true,[`${SC[si].vp||''}out${si}`]);const nx=$('nx');nx.textContent=si===SC.length-1?'집으로 돌아가기':'다음 도전으로';nx.hidden=false;nx.focus();autoNext(nx)};
-  if(wrong.length>=3)battle(wrong.splice(0,3),cont);else cont();
+  if(wrong.length>=3)battle(wrong.splice(0,3),cont);
+  else if(qi>=2&&si%VIL_EVERY===VIL_EVERY-1){const l=wrong.splice(0,3),amb=!l.length;while(l.length<3){const q=makeQ(Math.random()<.5?'+':'-');l.push({a:q.a,b:q.b,op:q.op,item:SC[si].item,g:q.g,mul:q.mul})}battle(l,cont,amb)}
+  else cont();
 }
+/* 악당 등장 빈도: 틀린 문제가 3개 모이면 바로, 아니면 장면 VIL_EVERY개마다 한 번 길을 막아요(모자란 문제는 새 문제로 채움) */
+var VIL_EVERY=2;
 /* ---------- 틀린 문제 모음집 (타임어택 시간 초과 문제) ---------- */
 function wbList(){return Array.isArray(S.wb)?S.wb:[]}
 function wbAdd(q,i){const a=wbList().filter(x=>!(x.a===q.a&&x.b===q.b&&x.op===q.op));a.push({a:q.a,b:q.b,op:q.op,i,m:gmode(),d:today(),...(q.mul?{g:q.g,mul:1}:{})});S.wb=a.slice(-60);save()}
@@ -3761,7 +3765,7 @@ function pocket(){
     ?`<div class="pslot own t${k+1}"><img src="${v.img}" alt=""><b>Lv.${k+1}</b><span>${T.pre||'보통 '}${v.name}</span></div>`
     :`<div class="pslot"><img src="${v.img}" alt=""><b>Lv.${k+1}</b><span>게이지 ${Math.min(3,vk[key]||0)}/3</span></div>`}).join('')}</div></div>`}).join('')}</div>`;
 }
-function battle(list,done){
+function battle(list,done,amb){
   const vi=S.wins%VIL.length,h=heroAt(grow()),nm=esc(name||'친구');
   const P=PSV(h.st),T=VT[h.st-1],ops=list.map(x=>x.op),NV=VCOUNT();
   const base=list.length+T.extra;
@@ -3784,6 +3788,7 @@ function battle(list,done){
     <div class="vgrp n${NV}" style="--n:${NV}">${foes.map(f=>`<div class="mc vil t${h.st}" data-f="${f.j}"><span class="tb">악당 차례</span><span class="tgt">조준</span><div class="in"><div class="art${f.dv?' dvart':''}"><img src="${f.img||f.v.img}" alt="${esc(f.vn)}"></div><div class="nm">${esc(f.vn)} <small>Lv.${h.st}</small></div><div class="pas vp">${f.dv?`😈 내가 그린 악당 · `:''}공격력 ${T.atk}${f.j===0&&T.extra?` · HP +${T.extra}`:''}</div><div class="hpbar">${'<i></i>'.repeat(f.max)}</div></div></div>`).join('')}</div>
    </div>
    <div class="q2" id="bq"></div>`;
+  if(amb){const sb=$('btc').querySelector('.sub');if(sb&&sb.firstChild)sb.firstChild.textContent='악당이 길을 막았어! 문제 3개를 풀어 악당을 물리치자! '}
   foes.forEach(f=>{f.el=$('btc').querySelector(`.mc.vil[data-f="${f.j}"]`);f.art=f.el.querySelector('.art');f.bar=f.el.querySelector('.hpbar');
     f.el.addEventListener('click',()=>{if(f.hp>0&&NV>1){tgt=f.j;aimDraw();tone([880],.05)}})});
   $('bt').hidden=false;$('bt').scrollTop=0;$('bt').classList.remove('danger');
@@ -3898,7 +3903,7 @@ function battle(list,done){
     $('bq').innerHTML=`<div class="reward"><h2>${bNm()}가 지쳐 쓰러졌어요…</h2><p>${NV>1?`악당 ${NV}마리가`:esc(jo(vn,'이','가'))} 너무 강했어요! 틀렸던 문제를 차근차근 다시 풀어 보면 이길 수 있어요.</p>
       <button class="next" id="retryb">다시 도전!</button></div>`;
     say(vn,v.laugh,true,vid(foes[0],[`vgot${vi}`]));
-    $('retryb').addEventListener('click',()=>battle(list,done));$('retryb').focus();
+    $('retryb').addEventListener('click',()=>battle(list,done,amb));$('retryb').focus();
   };
   let won=false;
   const win=()=>{

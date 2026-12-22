@@ -1033,3 +1033,5 @@ Menu
 You win!
 @@ 1216
 ${combo} in a row!
+@@ 1217
+A villain is blocking the path! Solve 3 questions to beat it! 
