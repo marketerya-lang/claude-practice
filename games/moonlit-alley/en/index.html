@@ -976,6 +976,16 @@ body:not(.pre) .q:empty{display:none}
 body:not(.pre) .note{display:none}
 body:not(.pre) .langsw{display:none}
 @media(max-width:600px){body:not(.pre) .top h1{display:none}body:not(.pre) .top{gap:6px}body:not(.pre) .tools{gap:6px}body:not(.pre) .tools .ibtn{height:40px}body:not(.pre) .tools .ibtn .bl{display:none}body:not(.pre) .lvw select{height:36px}}
+.tmenu{display:none!important}
+/* 세로 휴대폰: 버튼 줄이 그림을 가리지 않게 ☰ 하나로 접어요(누르면 펼쳐짐) */
+@media(max-width:600px) and (orientation:portrait){
+ body:not(.pre) .top{flex-wrap:wrap;align-items:center}
+ body:not(.pre) .prog{flex:1 1 0;min-width:0}
+ body:not(.pre) .tmenu{display:grid!important;flex:none;width:40px;height:40px;background:#14163ab3;border-color:#ffffff40;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ body:not(.pre):not(.tmo) .tools{display:none}
+ body:not(.pre).tmo .tools{flex:1 1 100%}
+ body:not(.pre).tmo .tmenu{background:#ffd98a;border-color:#fff;color:#3a2a08}
+ body:not(.pre) .stage::after{background:linear-gradient(#0c0d2499 0,#0c0d2400 16%,#0c0d2400 72%,var(--bg) 100%)}}
 @media(orientation:landscape) and (min-width:640px){
  body:not(.pre) .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);grid-template-areas:"stage top" "stage q";grid-template-rows:auto 1fr;column-gap:0;align-items:start}
  body:not(.pre) .wrap>.stage{grid-area:stage;position:sticky;top:0;height:100vh;height:100dvh;min-height:0}
@@ -994,6 +1004,7 @@ body:not(.pre) .langsw{display:none}
   <div class="top">
     <h1>Horongi Math Adventure</h1>
     <div class="prog" id="prog" aria-label="Progress"></div>
+    <button class="ibtn tmenu" id="tmenu" type="button" aria-label="Menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     <div class="tools">
       <label class="lvw"><span class="bl">Level</span><select id="lvl" aria-label="Level">
         <option value="1">Easy · up to 10</option>
@@ -1341,6 +1352,7 @@ function loginStep(){
 }
 /* 여행 지도(2026-12-22): 난이도 버튼 대신 길 위의 정거장. 달빛 골목 → 정글 → 🎓 졸업 문 → 땅굴 마을 */
 const JZ=[{t:'🌙 Moonlit Alley',bg:()=>'art/map/map1.webp',pos:'50% 12%',lv:[1]},{t:'🌴 Jungle',bg:()=>'art/map/map2.webp',pos:'50% 50%',lv:[2,3,4,5,6]},{t:'⛏️ Times-Table World · Burrow Village',bg:()=>'art/map/map3.webp',pos:'50% 50%',lv:[7,8,9,10,11]}];
+{const tm=document.getElementById('tmenu');if(tm){tm.onclick=()=>{tm.setAttribute('aria-expanded',document.body.classList.toggle('tmo'))};document.addEventListener('click',e=>{if(document.body.classList.contains('tmo')&&!e.target.closest('.top')){document.body.classList.remove('tmo');tm.setAttribute('aria-expanded','false')}})}}
 function jmap(cur){const mx=lvOpen(),lk=lvLocked(),w2=w2Max(),f=S.flu||{},P=96,T=70;let k=0;
   const node=(lv,i)=>{const open=lv<7?lv<=mx:lv<=w2,gate=lv===lk,on=String(lv)===cur,done=lv<=(S.best||0),t=LVN[lv].split(' · '),side=k++%2?'r':'l',x=side==='l'?30:70,y=T+P*(i+.5);
     return {x,y,h:`<div class="jn ${side}${on?' on':''}${f[lv]?' star':done?' done':''}${open?'':' lock'}" style="left:${x}%;top:${y}px">${on?`<img class="jbud" src="${bAt().img}" alt="">`:''}

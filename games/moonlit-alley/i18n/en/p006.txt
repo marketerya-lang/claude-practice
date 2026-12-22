@@ -1026,3 +1026,5 @@ Careful! One more hit and ${bNm()} will faint. This question will come back late
 Opens after the graduation gate
 @@ 1213
 Finish the stop before this one to unlock it
+@@ 1214
+Menu
