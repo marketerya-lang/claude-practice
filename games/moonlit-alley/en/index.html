@@ -981,7 +981,7 @@ body:not(.pre) .langsw{display:none}
 @media(max-width:600px) and (orientation:portrait){
  body:not(.pre) .top{flex-wrap:wrap;align-items:center}
  body:not(.pre) .prog{flex:1 1 0;min-width:0}
- body:not(.pre) .tmenu{display:grid!important;flex:none;width:40px;height:40px;background:#14163ab3;border-color:#ffffff40;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ body:not(.pre) .tmenu{display:inline-flex!important;align-items:center;gap:5px;flex:none;width:auto;height:32px;padding:0 11px 0 9px;border-radius:16px;border-width:1.5px;font:14px Jua,sans-serif;background:#14163ab3;border-color:#ffffff40;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
  body:not(.pre):not(.tmo) .tools{display:none}
  body:not(.pre).tmo .tools{flex:1 1 100%}
  body:not(.pre).tmo .tmenu{background:#ffd98a;border-color:#fff;color:#3a2a08}
@@ -1004,7 +1004,7 @@ body:not(.pre) .langsw{display:none}
   <div class="top">
     <h1>Horongi Math Adventure</h1>
     <div class="prog" id="prog" aria-label="Progress"></div>
-    <button class="ibtn tmenu" id="tmenu" type="button" aria-label="Menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <button class="ibtn tmenu" id="tmenu" type="button" aria-label="Menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span class="tml">Menu</span></button>
     <div class="tools">
       <label class="lvw"><span class="bl">Level</span><select id="lvl" aria-label="Level">
         <option value="1">Easy · up to 10</option>
