@@ -960,6 +960,31 @@ body.full .wrap{padding-top:calc(8px + env(safe-area-inset-top))}
 .hist{width:100%;max-width:420px;background:#ffffff14;border-radius:12px;padding:6px 12px;text-align:left;font-size:14px}
 .hist summary{cursor:pointer;font:400 15px Jua,sans-serif;padding:4px 0}
 .hist ol{margin:4px 0 6px;padding-left:22px;line-height:1.6}.hist li span{opacity:.7;margin-right:6px;font-size:12px}
+/* 화면 가득 장면(2026-12-22): 놀이 중에는 장면 그림이 화면 끝에서 끝까지 차고, 버튼은 그 위에 얹어요. 그림 칸은 대사·문제를 뺀 남는 높이를 모두 써요 */
+body:not(.pre) .wrap{position:relative;max-width:none;padding:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body:not(.pre) .wrap>*{flex:none}
+body:not(.pre) .top{position:absolute;z-index:3;top:0;left:0;right:0;margin:0;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+body:not(.pre) .top h1{text-shadow:0 2px 8px #000c}
+body:not(.pre) .tools select,body:not(.pre) .tools .ibtn{background:#14163ab3;border-color:#ffffff40;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body:not(.pre) .prog i:not(.on){background:#14163ab3;box-shadow:inset 0 0 0 2px #ffffff40}
+body:not(.pre) .wrap>.stage{flex:1 1 0;min-height:230px;width:100%;max-height:none;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none}
+body:not(.pre) .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0c0d24cc 0,#0c0d2400 34%,#0c0d2400 72%,var(--bg) 100%)}
+body:not(.pre) .stage img{object-position:50% 50%}
+body:not(.pre) .wrap>.say{width:min(980px,calc(100% - 20px));margin:-34px auto 0}
+body:not(.pre) .wrap>.q{width:min(980px,calc(100% - 20px));margin:8px auto calc(10px + env(safe-area-inset-bottom))}
+body:not(.pre) .q:empty{display:none}
+body:not(.pre) .note{display:none}
+body:not(.pre) .langsw{display:none}
+@media(max-width:600px){body:not(.pre) .top h1{display:none}body:not(.pre) .top{gap:6px}body:not(.pre) .tools{gap:6px}body:not(.pre) .tools .ibtn{height:40px}body:not(.pre) .tools .ibtn .bl{display:none}body:not(.pre) .lvw select{height:36px}}
+@media(orientation:landscape) and (min-width:640px){
+ body:not(.pre) .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);grid-template-areas:"stage top" "stage q";grid-template-rows:auto 1fr;column-gap:0;align-items:start}
+ body:not(.pre) .wrap>.stage{grid-area:stage;position:sticky;top:0;height:100vh;height:100dvh;min-height:0}
+ body:not(.pre) .stage::after{background:linear-gradient(90deg,#0c0d2400 78%,var(--bg) 100%),linear-gradient(#0c0d2400 70%,#0c0d24b3 100%)}
+ body:not(.pre) .top{grid-area:top;position:static;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 6px}
+ body:not(.pre) .top h1{display:none}body:not(.pre) .top{gap:6px}body:not(.pre) .tools{flex-wrap:wrap;width:100%;gap:6px}body:not(.pre) .lvw{flex:1 1 100%}body:not(.pre) .lvw .bl{display:none}body:not(.pre) .lvw select{width:100%;height:36px}body:not(.pre) .tools .ibtn{flex:1 1 0;min-width:0;height:40px}body:not(.pre) .tools .ibtn .bl{display:none}
+ body:not(.pre) .wrap>.say{grid-area:stage;align-self:end;position:sticky;bottom:12px;z-index:2;width:auto;margin:0 20px 12px max(12px,env(safe-area-inset-left))}
+ body:not(.pre) .wrap>.q{grid-area:q;align-self:center;width:auto;margin:8px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 6px}}
+@media(orientation:landscape) and (max-height:460px){body:not(.pre) .lvw{display:none}body:not(.pre) .wrap>.say{margin-bottom:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
@@ -1705,11 +1730,11 @@ function ask(afterIntro){
   if(document.documentElement.scrollHeight>innerHeight+4)requestAnimationFrame(qScroll);
 }
 
-/* 문제가 나오면 화면 맞추기: 세로 휴대폰은 그림 위쪽부터 카드까지 한 화면에 들어오면 그림 위쪽에 맞춰요 */
+/* 문제가 나오면 화면 맞추기: 세로 휴대폰은 카드 아래쪽이 화면 안에 들어오게 맞춰요(장면은 고정 배경) */
 function qScroll(){const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',pn=$('panel');
   if(!matchMedia('(max-width:600px) and (orientation:portrait)').matches){pn.scrollIntoView({block:'nearest',behavior:sm});return}
-  const st=$('stage').getBoundingClientRect().top+scrollY-6,pb=pn.getBoundingClientRect().bottom+scrollY+8;
-  scrollTo({top:Math.max(0,pb-st<=innerHeight?st:pb-innerHeight),behavior:sm})}
+  const pb=pn.getBoundingClientRect().bottom+scrollY+8;
+  scrollTo({top:Math.max(0,pb-innerHeight),behavior:sm})}
 
 function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const p=document.createElement('i');p.className='spark';p.style.left=(r.left+r.width/2+scrollX)+'px';p.style.top=(r.top+r.height/2+scrollY)+'px';const a=Math.random()*6.28,d=60+Math.random()*70;p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');p.style.background=['#ffd166','#ff9eb5','#fff','#ff7a3d'][i%4];document.body.appendChild(p);setTimeout(()=>p.remove(),950)}}
 
