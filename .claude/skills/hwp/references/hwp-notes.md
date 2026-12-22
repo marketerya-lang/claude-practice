@@ -109,5 +109,5 @@ hwplib writer는 아래 값을 자동으로 계산하지 않는다. 틀리면 �
   `--lines`로 LINE_SEG·쪽 나눔 확인.
 - LibreOffice는 HWP 5를 열지 못한다(옛 HWP 97만 지원). 이 PC에서 HWP를 그림으로 그려 볼 방법은
   rhwp뿐이다.
-- 생성기를 고친 뒤에는 `assets/sample.md`와 기존 결과물(예: `week-1/mission/닭볶음탕.md`)을 다시 변환해
+- 생성기를 고친 뒤에는 `assets/sample.md`와 기존 결과물(예: `week1/레시피/닭볶음탕.md`)을 다시 변환해
   `inspect_hwp.sh` 출력이 이전과 같은지 `diff`로 비교한다.
