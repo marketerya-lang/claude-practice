@@ -280,6 +280,7 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
 .gcode.masked{letter-spacing:.2em;opacity:.6}
 .gnew{box-shadow:0 0 0 3px var(--gold),0 0 24px #ffd16655}.gnew .gcode{text-align:center}
 #hw.ov{z-index:58;place-items:center}
+#bed.ov{z-index:59;place-items:center;background:#070818f5}#bed .moon{font-size:70px;line-height:1}#bed .bedin{display:grid;gap:12px;justify-items:center}#bed .ghost{min-height:44px}#bed #bedin{font:400 22px Jua,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #6a6fb8;background:#14163a;color:#fff;text-align:center;width:9em;max-width:none}#bed .gq{font:400 26px Jua,sans-serif;color:var(--gold);margin-bottom:8px}
 .hwbox{width:min(100%,420px);text-align:center;background:linear-gradient(#2b2f66,#1d1f48);box-shadow:0 0 0 3px var(--gold),0 0 40px #ffd16655;animation:vtin .45s cubic-bezier(.2,1.4,.4,1)}
 .hwin{display:grid;gap:10px;justify-items:center}
 .hwico{font-size:64px;animation:chw 1.2s ease-in-out infinite}
@@ -1087,6 +1088,7 @@ body:not(.pre) .langsw{display:none}
   <div class="ov" id="rv" hidden role="dialog" aria-modal="true" aria-label="Missed questions"><div class="box rvbox" id="rvc"></div></div>
   <div class="ov" id="sp" hidden role="dialog" aria-modal="true" aria-label="Spot the difference"><div class="box spbox" id="spc"></div></div>
   <div class="ov hwov" id="hw" hidden role="dialog" aria-modal="true" aria-label="Homework check"><div class="box hwbox" id="hwc"></div></div>
+  <div class="ov" id="bed" hidden role="dialog" aria-modal="true" aria-label="Bedtime"><div class="box hwbox" id="bedc"></div></div>
   <div class="ov" id="pc" hidden role="dialog" aria-modal="true" aria-label="Parents' corner"><div class="box pc"><button class="ibtn cls" id="pcx" aria-label="Close">✕</button><div id="pcc"></div></div></div>
   <p class="note">A picture-book counting game with original characters and stories · You can also pick cards with number keys 1–4<br><a href="https://blog.naver.com/marketerya/224510519375" target="_blank" rel="noopener" style="color:inherit">🏮 Why a dad made this game for his daughter (Korean blog)</a></p>
 </div>
@@ -2899,6 +2901,42 @@ function restScreen(resume){
   $('rsmore').addEventListener('click',()=>gate(()=>{S.lx={[today()]:((S.lx||{})[today()]||0)+10};save();$('pc').hidden=true;$('pcx').hidden=false;resume()},()=>restScreen(resume)));
 }
 
+/* ---------- 잠자는 시간 잠금(2026-12-23): 정한 시각~아침 6시에는 화면 전체를 잠근다 ---------- */
+var BED_END=6,bedWarned='';
+const bedHr=h=>h>12?h-12:h;
+function bedOn(){const h=S.bed||0;if(!h||(S.bx||0)>Date.now())return false;const n=new Date().getHours();return n>=h||n<BED_END}
+function bedOpen(ms){S.bx=Date.now()+ms;save();$('bed').hidden=true;tone([659,784,1047],.08)}
+function bedShow(){
+  $('bedc').innerHTML=`<div class="bedin"><div class="moon">🌙</div><h2>That's all the playtime for today!</h2>
+   <p class="sub">It's past ${bedHr(S.bed)} PM.<br>Horongi is turning off the lantern and going to bed.<br>See you tomorrow morning!</p>
+   <button class="ghost" id="bedp">Parent check</button><div id="bedpw"></div></div>`;
+  $('bed').hidden=false;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(si>=0)speak('That\'s all the play time for today! See you tomorrow.',['r_timeup']);
+  $('bedp').onclick=()=>{
+    const a=rnd(12,19),b=rnd(3,7),pw=!!S.ppw;
+    $('bedpw').innerHTML=`${pw?'<input id="bedin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Parent password" style="max-width:200px">':`<div class="gq">${a} × ${b} = ?</div><input id="bedin" type="number" inputmode="numeric" autocomplete="off" style="width:8em;text-align:center">`}
+     <p class="uerr" id="bederr" aria-live="polite"></p><div class="twobtn"><button class="next" id="bed10">10 more minutes</button><button class="ghost" id="bedall">Unlock for tonight</button></div>`;
+    const inp=$('bedin');inp.focus();
+    const chk=async()=>pw?await pHash(inp.value.trim())===S.ppw:+inp.value===a*b;
+    const go3=async ms=>{if(await chk())bedOpen(ms);else{$('bederr').textContent=pw?'That password isn\'t right.':'That\'s not the right answer. Please try again.';inp.value='';inp.focus()}};
+    $('bed10').onclick=()=>go3(6e5);
+    $('bedall').onclick=()=>{const d=new Date();if(d.getHours()>=BED_END)d.setDate(d.getDate()+1);d.setHours(BED_END,0,0,0);go3(d-Date.now())};
+  };
+}
+function bedTick(){
+  if(bedOn()){if($('bed').hidden)bedShow();return}
+  if(!$('bed').hidden)$('bed').hidden=true;
+  const h=S.bed||0,d=new Date();
+  if(h&&d.getHours()===h-1&&d.getMinutes()>=55&&bedWarned!==today()&&!((S.bx||0)>Date.now())){bedWarned=today();toast(`🌙 Horongi goes to bed in ${60-d.getMinutes()} min. Finish the question you are on!`)}
+}
+setInterval(bedTick,3000);setTimeout(bedTick,300);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bedTick()});
+addEventListener('keydown',e=>{if(!$('bed').hidden&&!(e.target.closest&&e.target.closest('#bed'))){e.stopImmediatePropagation();e.preventDefault()}},true);
+function pcBed(){const B=S.bed||0;
+  return `<div class="pcard"><h3>🌙 Bedtime lock</h3><p>At the set time the game locks right away and opens again at 6 AM. On the lock screen, a parent check gives 10 more minutes or unlocks it for that night.</p>
+   <div class="plim">${[0,19,20,21,22].map(h=>`<button class="ghost" data-bed="${h}" aria-pressed="${B===h}" style="${B===h?'border-color:var(--gold);background:#474a85':''}">${h?`${bedHr(h)} PM`:'Off'}</button>`).join('')}</div>
+   <p>${B?`Locked from ${bedHr(B)} PM to 6 AM.`:'Bedtime lock is off.'}</p></div>`}
+
 /* ---------- 어른 확인 ---------- */
 function gate(ok,back,title){
   const a=rnd(12,19),b=rnd(3,7);
@@ -3165,6 +3203,8 @@ function showPC(tab){if(tab!=='gift'){pcGiftOk=false;pcGiftNew=null}pcTab=tab;
   const cp=$('pccopy');if(cp)cp.addEventListener('click',async()=>{const t=pcReportText();try{await navigator.clipboard.writeText(t);$('pcmsg').textContent='Copied! Paste it into a message to share.'}catch(e){$('pcmsg').textContent=t}});
   $('pcc').querySelectorAll('[data-rdm]').forEach(b=>b.addEventListener('click',()=>{store.set('rdm',b.dataset.rdm);showPC('lim');toast(b.dataset.rdm==='1'?'Read-aloud mode is on.':'Read-aloud mode is off.')}));
   $('pcc').querySelectorAll('[data-hw]').forEach(b=>b.addEventListener('click',()=>{S.hwMin=+b.dataset.hw;save();showPC('lim');toast(S.hwMin?`The homework check window will appear after ${S.hwMin} minutes of play.`:'Homework check pop-up is off.')}));
+  if(tab==='lim'){const c1=$('pcc').querySelector('.pcsec .pcard');if(c1)c1.insertAdjacentHTML('afterend',pcBed())}
+  $('pcc').querySelectorAll('[data-bed]').forEach(b=>b.addEventListener('click',()=>{S.bed=+b.dataset.bed;S.bx=0;save();showPC('lim');toast(S.bed?`Locks from ${bedHr(S.bed)} PM to 6 AM.`:'Bedtime lock is off.');setTimeout(bedTick,4600)}));
   $('pcc').querySelectorAll('[data-lim]').forEach(b=>b.addEventListener('click',()=>{S.lim=+b.dataset.lim;save();showPC('lim');toast(S.lim?`Daily limit set to ${S.lim} minutes.`:'Time limit is off.')}));
   /* 앱에서만: 설문 탭에 별점 남기기, 안내 탭에 방문 통계 설명 */
   const sec=$('pcc').querySelector('.pcsec');

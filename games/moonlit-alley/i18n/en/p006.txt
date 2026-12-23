@@ -1035,3 +1035,22 @@ You win!
 ${combo} in a row!
 @@ 1217
 A villain is blocking the path! Solve 3 questions to beat it! 
+@@ 1218
+<div class="bedin"><div class="moon">🌙</div><h2>That's all the playtime for today!</h2>
+   <p class="sub">It's past ${bedHr(S.bed)} PM.<br>Horongi is turning off the lantern and going to bed.<br>See you tomorrow morning!</p>
+   <button class="ghost" id="bedp">Parent check</button><div id="bedpw"></div></div>
+@@ 1219
+${pw?'<input id="bedin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Parent password" style="max-width:200px">':`<div class="gq">${a} × ${b} = ?</div><input id="bedin" type="number" inputmode="numeric" autocomplete="off" style="width:8em;text-align:center">`}
+     <p class="uerr" id="bederr" aria-live="polite"></p><div class="twobtn"><button class="next" id="bed10">10 more minutes</button><button class="ghost" id="bedall">Unlock for tonight</button></div>
+@@ 1220
+🌙 Horongi goes to bed in ${60-d.getMinutes()} min. Finish the question you are on!
+@@ 1221
+<div class="pcard"><h3>🌙 Bedtime lock</h3><p>At the set time the game locks right away and opens again at 6 AM. On the lock screen, a parent check gives 10 more minutes or unlocks it for that night.</p>
+   <div class="plim">${[0,19,20,21,22].map(h=>`<button class="ghost" data-bed="${h}" aria-pressed="${B===h}" style="${B===h?'border-color:var(--gold);background:#474a85':''}">${h?`${bedHr(h)} PM`:'Off'}</button>`).join('')}</div>
+   <p>${B?`Locked from ${bedHr(B)} PM to 6 AM.`:'Bedtime lock is off.'}</p></div>
+@@ 1222
+Locks from ${bedHr(S.bed)} PM to 6 AM.
+@@ 1223
+Bedtime lock is off.
+@@ 1224
+Bedtime
