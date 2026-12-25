@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 인플루언서 운영하기 — 공부 노트</title>
+<style>
+  :root {
+    --ink: #1f2430;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #5b5bd6;
+    --accent-soft: #eef0ff;
+    --warm: #fff6e8;
+    --warm-line: #f2c46d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: var(--ink);
+    background: #f7f7fb;
+    line-height: 1.7;
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+    background: #fff;
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .subtitle { color: var(--muted); margin: 0 0 24px; }
+
+  /* 맨 위 시간 박스 */
+  .times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 8px 0 8px;
+  }
+  .time-box {
+    border-radius: 14px;
+    padding: 22px 20px;
+    background: var(--accent-soft);
+  }
+  .time-box .label { font-size: 14px; color: var(--muted); }
+  .time-box .big {
+    font-size: 44px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+  .time-box .big small { font-size: 20px; font-weight: 700; }
+  .time-box .note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; }
+  a { color: var(--accent); }
+
+  /* 핵심 5가지 */
+  ol.core { list-style: none; counter-reset: c; padding: 0; margin: 0; }
+  ol.core > li {
+    counter-increment: c;
+    position: relative;
+    padding: 16px 16px 16px 56px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  ol.core > li::before {
+    content: counter(c);
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    line-height: 28px;
+    font-size: 14px;
+  }
+  ol.core strong { display: block; margin-bottom: 4px; }
+  ol.core ul { margin: 0; padding-left: 18px; color: #3c4252; font-size: 14px; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 8px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* 말이 다른 부분 */
+  .diff { display: grid; gap: 10px; }
+  .diff-item {
+    background: var(--warm);
+    border: 1px solid var(--warm-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .diff-item h3 { font-size: 16px; margin: 0 0 6px; }
+  .diff-item ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+  /* 꼭 볼 장면 */
+  .scenes { display: grid; gap: 12px; }
+  .scene {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: border-color .15s, transform .15s;
+  }
+  .scene:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .scene .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .scene .title { font-weight: 700; }
+  .scene .time-tag {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 8px;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+  .scene p { margin: 6px 0 0; font-size: 14px; color: #3c4252; }
+  .scene .play { font-size: 13px; color: var(--accent); margin-top: 6px; word-break: break-all; }
+
+  /* 오늘 할 일 */
+  .today {
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 22px 24px;
+  }
+  .today .main { font-size: 18px; font-weight: 700; margin: 0 0 10px; }
+  .today ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+  footer { margin-top: 48px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+
+  @media (max-width: 560px) {
+    .times { grid-template-columns: 1fr; }
+    .time-box .big { font-size: 36px; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>AI 인플루언서 운영하기</h1>
+  <p class="subtitle">공부 노트 · 유튜브 영상 3편 정리</p>
+
+  <section class="times" aria-label="시간 요약">
+    <div class="time-box">
+      <div class="label">영상 3편을 다 보는 데</div>
+      <div class="big">약 21<small>분</small></div>
+      <div class="note">3:25 + 11:13 + 6:02 = 20분 40초</div>
+    </div>
+    <div class="time-box">
+      <div class="label">이 노트를 읽는 데</div>
+      <div class="big">약 3<small>분</small></div>
+      <div class="note">한국어 분당 500자 기준</div>
+    </div>
+  </section>
+
+  <h2>공부한 영상</h2>
+  <table>
+    <thead>
+      <tr><th>구분</th><th>제목 / 채널</th><th>길이</th><th>링크</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>영상 A</td>
+        <td>인기 있는 AI 인플루언서 만드는 법 · HitPaw Edimakor Korea</td>
+        <td>3:25</td>
+        <td><a href="https://youtu.be/t2clc6OfjSg">youtu.be/t2clc6OfjSg</a></td>
+      </tr>
+      <tr>
+        <td>영상 B</td>
+        <td>내 영상 하나로 AI 인플루언서 만들기 A-Z (클로드 코드 × Seed Audio 1.5) · 신영선의 AI탐구</td>
+        <td>11:13</td>
+        <td><a href="https://youtu.be/7QmjzGeACPg">youtu.be/7QmjzGeACPg</a></td>
+      </tr>
+      <tr>
+        <td>영상 C</td>
+        <td>중국을 장악한 AI인플루언서 6분 마스터 · ZZIK BOT</td>
+        <td>6:02</td>
+        <td><a href="https://youtu.be/sgWkGyK50zw">youtu.be/sgWkGyK50zw</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>세 영상이 모두 말하는 핵심 5가지</h2>
+  <ol class="core">
+    <li>
+      <strong>얼굴을 드러내지 않아도 AI 인플루언서로 채널을 운영할 수 있다.</strong>
+      <ul>
+        <li>영상 C는 얼굴 공개를 하지 않겠다고 시작하고, 영상 B는 촬영한 영상 위에 AI 인물을 입힌다. <span class="tag">A·B·C</span></li>
+      </ul>
+    </li>
+    <li>
+      <strong>캐릭터를 먼저 만들고 얼굴·옷·분위기를 고정한다.</strong>
+      <ul>
+        <li>영상 A는 AI 캐릭터를 생성해 저장하고, 영상 C는 캐릭터 시트를 먼저 만들면 일관성이 유지된다고 말한다. 영상 B도 인물 생성이 출발점이다. <span class="tag">A·B·C</span></li>
+      </ul>
+    </li>
+    <li>
+      <strong>템플릿을 쓰면 프롬프트를 직접 짜지 않아도 된다.</strong>
+      <ul>
+        <li>영상 A는 인기 영상 템플릿, 영상 C는 커뮤니티 인기 템플릿, 영상 B는 마케팅 스튜디오 템플릿을 소개한다. <span class="tag">A·B·C</span></li>
+      </ul>
+    </li>
+    <li>
+      <strong>비용(크레딧)을 먼저 아낀다.</strong>
+      <ul>
+        <li>영상 A: 처음부터 고화질로 만들지 말고 480p로 먼저 만든 뒤 잘 나오면 고화질로 올린다.</li>
+        <li>영상 B: 잘못 생성하면 크레딧이 날아가니 비용이 높지 않은 도구를 고른다.</li>
+        <li>영상 C: 한 편당 비용을 계산해 보고 무료 크레딧으로 먼저 테스트하라고 한다. <span class="tag">A·B·C</span></li>
+      </ul>
+    </li>
+    <li>
+      <strong>결과물은 검수하고 고쳐서 쓴다.</strong>
+      <ul>
+        <li>영상 A: 마음에 안 들면 프롬프트를 고쳐 다시 생성한다. 영상 B: 손이 어색하다는 흠을 짚는다. 영상 C: 생성 뒤 세부 수정이 가능하다고 한다. <span class="tag">A·B·C</span></li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2>영상끼리 말이 다른 부분</h2>
+  <div class="diff">
+    <div class="diff-item">
+      <h3>원본 영상이 필요한가?</h3>
+      <ul>
+        <li>영상 B: 촬영본 같은 원본 영상이 있어야 한다고 강조한다.</li>
+        <li>영상 C: 원본 영상에서 인물·배경만 바꾸는 방식이다. 원본을 직접 찍으면 움직임을 정교하게 지정할 수 있다.</li>
+        <li>영상 A: 캐릭터 이미지 한 장과 설명문으로 영상을 만든다. 원본 영상은 필요하다고 하지 않는다.</li>
+      </ul>
+    </div>
+    <div class="diff-item">
+      <h3>목소리에 대한 태도</h3>
+      <ul>
+        <li>영상 B: 목소리가 AI 티를 좌우한다고 보고 Seed Audio 1.5를 추천한다.</li>
+        <li>영상 A: 다양한 언어와 음색을 고를 수 있다고만 말한다.</li>
+        <li>영상 C: 목소리를 다루지 않는다.</li>
+      </ul>
+    </div>
+    <div class="diff-item">
+      <h3>자동화 정도</h3>
+      <ul>
+        <li>영상 B: 슬랙에 AI 에이전트를 연결해 두고 말로 요청하면 프롬프트 작성부터 영상 생성까지 대신하게 한다.</li>
+        <li>영상 A와 C: 사람이 화면에서 직접 단계를 밟는 방식이다.</li>
+      </ul>
+    </div>
+    <div class="diff-item">
+      <h3>비용 숫자</h3>
+      <ul>
+        <li>영상 C만 구체적인 숫자를 든다. 플러스 플랜 월 7만 9천 원에 1,200 크레딧, 10초 720p 영상 한 편에 70 크레딧(약 4,600원)이다.</li>
+        <li>영상 C는 기본 영상 한 편에 3~5분, 수정에는 10~20분이 걸린다고 한다. 서버에서 만들어지므로 PC를 꺼도 된다.</li>
+      </ul>
+    </div>
+    <div class="diff-item">
+      <h3>고해상도 처리</h3>
+      <ul>
+        <li>영상 A는 저화질로 먼저 만들라고 한다.</li>
+        <li>영상 C는 저해상도 이미지를 쓰면 결과도 떨어지니 Topaz로 업스케일하라고 한다.</li>
+        <li>두 방법은 함께 쓸 수 있다. 저화질로 검증하고, 확정한 것만 고해상도로 올린다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>꼭 볼 장면 5개</h2>
+  <p style="font-size:14px;color:var(--muted);margin:0 0 12px;">제목을 누르면 그 장면부터 유튜브에서 재생됩니다.</p>
+  <div class="scenes">
+    <a class="scene" href="https://youtu.be/t2clc6OfjSg?t=74" target="_blank" rel="noopener">
+      <div class="head"><span class="title">1. AI 캐릭터 생성 단계 (영상 A)</span><span class="time-tag">01:14</span></div>
+      <p>프롬프트를 캐릭터 설명란에 붙이고 화면 비율과 스타일을 정하는 과정이다.</p>
+      <div class="play">https://youtu.be/t2clc6OfjSg?t=74</div>
+    </a>
+    <a class="scene" href="https://youtu.be/sgWkGyK50zw?t=52" target="_blank" rel="noopener">
+      <div class="head"><span class="title">2. 캐릭터 시트로 일관성 잡기 (영상 C)</span><span class="time-tag">00:52</span></div>
+      <p>캐릭터 시트를 먼저 만들어야 하는 이유를 설명한다.</p>
+      <div class="play">https://youtu.be/sgWkGyK50zw?t=52</div>
+    </a>
+    <a class="scene" href="https://youtu.be/7QmjzGeACPg?t=172" target="_blank" rel="noopener">
+      <div class="head"><span class="title">3. 슬랙에 에이전트를 연결해 원격으로 작업시키기 (영상 B)</span><span class="time-tag">02:52</span></div>
+      <p>PC 앞에 없어도 휴대폰으로 작업을 요청할 수 있는 구조다.</p>
+      <div class="play">https://youtu.be/7QmjzGeACPg?t=172</div>
+    </a>
+    <a class="scene" href="https://youtu.be/7QmjzGeACPg?t=409" target="_blank" rel="noopener">
+      <div class="head"><span class="title">4. 한 문장 요청으로 인물 영상 만들기 (영상 B)</span><span class="time-tag">06:49</span></div>
+      <p>"한국인 20대 여성 인플루언서로 영상 하나 만들어줘"라고 말하면 에이전트가 프롬프트와 영상을 만든다.</p>
+      <div class="play">https://youtu.be/7QmjzGeACPg?t=409</div>
+    </a>
+    <a class="scene" href="https://youtu.be/sgWkGyK50zw?t=305" target="_blank" rel="noopener">
+      <div class="head"><span class="title">5. 제작 시간과 비용 계산 (영상 C)</span><span class="time-tag">05:05</span></div>
+      <p>편당 시간과 크레딧 비용을 보고 채널 예산을 짜는 방법이다.</p>
+      <div class="play">https://youtu.be/sgWkGyK50zw?t=305</div>
+    </a>
+  </div>
+
+  <h2>영상 B 작업 흐름 풀어 보기 (06:49 ~ 08:10)</h2>
+  <p style="font-size:14px;color:var(--muted);margin:0 0 12px;">영상 B의 "한 문장 요청" 장면을 화면으로 따라가면 이렇습니다. 왼쪽은 Aside 채팅창, 오른쪽은 드리미나(Dreamina) 도구 화면입니다.</p>
+  <ol class="core">
+    <li>
+      <strong>요청 접수와 작업 시작.</strong>
+      <ul>
+        <li>채팅창에 "3분 25초 동안 작업 중"이 떠 있다. 에이전트는 <code>Aside Workspace Organizer</code> 스킬, 메모리 검색, 웹 둘러보기를 쓴다.</li>
+      </ul>
+    </li>
+    <li>
+      <strong>스스로 점검하고 고치기.</strong>
+      <ul>
+        <li>화면이 덜 그려졌다고 판단해 스크린샷을 찍고, 입력 문구가 중복되자 지우고 다시 입력한다. 사람이 옆에서 지켜보지 않아도 된다는 뜻이다.</li>
+      </ul>
+    </li>
+    <li>
+      <strong>인물 확인.</strong>
+      <ul>
+        <li>생성된 인물 사진을 확인한다. 흰 티에 단발머리인 같은 인물의 사진 두 장이 나란히 있다. 캐릭터 시트 단계에서 본 "얼굴 고정"이 여기서 실제로 확인된다.</li>
+      </ul>
+    </li>
+    <li>
+      <strong>원본 영상 확인.</strong>
+      <ul>
+        <li><code>ref_speech.mp4</code>(00:24) 원본 영상을 열어 내용을 확인한다. 영상 B가 강조한 촬영본이 바로 이 원본 영상이다.</li>
+      </ul>
+    </li>
+    <li>
+      <strong>드리미나에 올리기.</strong>
+      <ul>
+        <li>원본 영상과 인물 이미지를 드리미나로 올리는 중이다.</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="diff" style="margin-top:12px;">
+    <div class="diff-item">
+      <h3>드리미나 화면 (오른쪽)</h3>
+      <ul>
+        <li>상단 탭은 대상 교체, 모션 복제, 크리에이티브 리믹스 3개다. 쓴 것은 <strong>대상 교체</strong>이고, 안내 문구는 "사람, 사물 또는 배경을 바꾸고 나머지는 그대로 유지하세요"다. 원본 영상의 움직임과 배경은 두고 인물만 바꾸는 방식이다.</li>
+        <li><strong>동영상 업로드</strong>로 원본 영상을 올리거나 에셋에서 고른다.</li>
+        <li><strong>교체할 제품, 캐릭터 또는 의상 추가</strong>에 이미지를 1~30개까지 넣을 수 있다. 여기에 인물 이미지를 넣는다.</li>
+        <li><strong>추가 지침</strong>에 바꿀 부분을 글로 적는다. 에이전트가 이 칸을 채운다.</li>
+        <li>모델은 <strong>Dreamina Recreate</strong>, 해상도는 <strong>720P</strong>로 잡혀 있다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>내가 오늘 바로 해 볼 것 1가지</h2>
+  <div class="today">
+    <p class="main">캐릭터 1명을 만들고, 저화질 10초 영상 1편을 시험 제작해서 걸린 시간과 크레딧을 기록하기</p>
+    <ul>
+      <li>무료 크레딧 안에서 끝낸다.</li>
+      <li>결과를 보고 "얼굴·손·목소리 중 무엇이 어색한지"를 한 줄로 적는다.</li>
+    </ul>
+  </div>
+
+  <footer>
+    출처 메모: 세 영상 모두 자막 요청이 제한(HTTP 429)되어, 음성을 받아쓰기(OpenAI whisper-1, 타임스탬프 포함)해 내용을 정리했다.
+    받아쓰기라서 "드리미나(Dreamina)", "힉스필드(Higgsfield)"처럼 외래어 표기가 틀릴 수 있다.
+    영상 B의 "어사이드"는 화면의 채팅창 제목으로 Aside임을 확인했다.
+  </footer>
+
+</main>
+</body>
+</html>
