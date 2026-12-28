@@ -1,0 +1,54 @@
+# 시장 신호등 데이터 갱신
+# 약 30분마다 시세를 받아 data.json 을 만들고 'market-signal-data' 브랜치에 올린다.
+# (master 기록이 지저분해지지 않도록 그 브랜치는 매번 커밋 1개로 덮어쓴다.)
+name: market-signal data
+
+on:
+  schedule:
+    - cron: "7,37 * * * 1-5"   # 평일(UTC) 매시 7분·37분
+    - cron: "7 0-3 * * 6"      # 토요일 오전(KST) — 금요일 미국장 마감분 보정
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "market-signal/fetch_data.py"
+      - ".github/workflows/market-signal.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-signal
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 직전 데이터 받기 (없으면 건너뜀)
+        run: |
+          mkdir -p out
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/market-signal-data/data.json" -o prev.json || rm -f prev.json
+
+      - name: 시세 수집 및 신호 계산
+        run: |
+          if [ -f prev.json ]; then
+            python3 market-signal/fetch_data.py --out out/data.json --prev prev.json
+          else
+            python3 market-signal/fetch_data.py --out out/data.json
+          fi
+
+      - name: market-signal-data 브랜치에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b market-signal-data
+          git config user.name "market-signal-bot"
+          git config user.email "market-signal-bot@users.noreply.github.com"
+          git add data.json
+          git commit -q -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" market-signal-data
