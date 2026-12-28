@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>볼린저 하단 이탈 검색기</title>
+<meta name="description" content="코스피·코스닥 전 종목 중 15시 기준 일봉 몸통이 볼린저밴드(15, 2) 하단선 아래로 나간 종목을 보여줍니다.">
+<meta name="theme-color" content="#0e1420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0e1420; --card:#161e2e; --line:#243049; --text:#e8edf6; --sub:#8f9bb3;
+  --accent:#4d9bff; --up:#ff6b70; --down:#5b9dff; --warn:#ffd23c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 28px);
+  max-width:560px; margin:0 auto; -webkit-tap-highlight-color:transparent;
+}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:19px;margin:0;letter-spacing:-.02em}
+button{font-family:inherit}
+#refresh{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px}
+#refresh:active{opacity:.6}
+
+#days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+#days::-webkit-scrollbar{display:none}
+#days button{flex:none;background:var(--card);color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+#days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06101f;font-weight:700}
+#days button b{font-weight:700;margin-left:4px}
+
+#summary{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px}
+#summary .big{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#summary .big small{font-size:15px;font-weight:600;color:var(--sub);margin-left:4px}
+#summary .line{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+#summary .warn{color:var(--warn)}
+
+#sort{display:flex;gap:6px;margin:0 0 10px}
+#sort button{background:none;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
+#sort button[aria-pressed=true]{color:var(--text);border-color:var(--sub)}
+
+a.card{
+  display:block;text-decoration:none;color:inherit;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;
+}
+a.card:active{opacity:.7}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.name{font-size:15px;font-weight:700}
+.meta{font-size:11.5px;color:var(--sub);margin-left:6px;font-variant-numeric:tabular-nums}
+.gap{font-size:15px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.price{font-size:13px;margin-top:5px;font-variant-numeric:tabular-nums}
+.price .chg.up{color:var(--up)} .price .chg.dn{color:var(--down)}
+.sub{font-size:12px;color:var(--sub);margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.45}
+#empty,#msg{text-align:center;color:var(--sub);padding:36px 0;font-size:14px;line-height:1.6}
+
+details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--sub)}
+summary{color:var(--text);font-weight:600;cursor:pointer}
+details ul{padding-left:18px;margin:8px 0 0}
+footer{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.5;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>볼린저 하단 이탈</h1>
+  <button id="refresh" type="button">새로고침</button>
+</header>
+
+<nav id="days" aria-label="검색 날짜"></nav>
+<section id="summary" hidden>
+  <div class="big"><span id="count"></span><small>종목</small></div>
+  <div class="line" id="line1"></div>
+  <div class="line" id="line2"></div>
+</section>
+<div id="sort" hidden>
+  <button type="button" data-k="gapPct" aria-pressed="true">이탈폭 큰 순</button>
+  <button type="button" data-k="amount" aria-pressed="false">거래대금 큰 순</button>
+  <button type="button" data-k="chgPct" aria-pressed="false">하락률 큰 순</button>
+</div>
+<div id="msg">불러오는 중…</div>
+<main id="list"></main>
+
+<details>
+  <summary>검색 조건</summary>
+  <ul>
+    <li>대상: 코스피·코스닥 보통주 전 종목</li>
+    <li>기준: 평일 15시 시점의 <b>일봉</b>. 당일 <b>시가와 현재가가 모두</b> 볼린저밴드 하단선보다 낮은 종목(몸통 전체가 밴드 밖).</li>
+    <li>볼린저밴드: 기간 <span id="p">15</span>일, 승수 <span id="m">2</span>. 중심선은 당일 포함 종가 단순평균, 표준편차는 HTS와 같은 방식.</li>
+    <li>이탈폭: 몸통 윗부분(시가·현재가 중 높은 값)이 하단선보다 몇 % 아래인지.</li>
+    <li>제외: ETF·ETN·리츠, 스팩, 우선주, 관리종목, 투자경고·위험, 거래정지·정리매매 종목, 당일 거래가 없는 종목.</li>
+    <li id="exc"></li>
+  </ul>
+</details>
+<footer>
+  종목을 순서대로 조회하므로 15시 0~5분 사이의 가격이 섞여 있습니다.<br>
+  조건 검색 결과일 뿐이며 매수 추천이 아닙니다.
+</footer>
+
+<script>
+const DATA_URL = "https://raw.githubusercontent.com/marketerya-lang/claude-practice/bollinger-screener-data/data.json";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const won = v => Math.round(v).toLocaleString("ko-KR");
+const sign = v => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+const eok = v => v >= 1e8 ? (v / 1e8).toLocaleString("ko-KR", {maximumFractionDigits: v >= 1e10 ? 0 : 1}) + "억" : Math.round(v / 1e4).toLocaleString("ko-KR") + "만";
+const hm = iso => new Date(iso).toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit", hour12:false});
+let data = null, day = 0, sortKey = "gapPct";
+
+function render(){
+  const runs = data.runs || [];
+  if (!runs.length) { $("msg").hidden = false; $("msg").textContent = "아직 검색 결과가 없습니다."; return; }
+  $("msg").hidden = true;
+  const run = runs[Math.min(day, runs.length - 1)];
+  $("days").innerHTML = runs.map((r,i) =>
+    `<button type="button" data-i="${i}" aria-pressed="${i===day}">${r.date.slice(5).replace("-", "/")}<b>${r.matched.length}</b></button>`).join("");
+  $("summary").hidden = false;
+  $("count").textContent = run.matched.length;
+  $("line1").textContent = `${run.date} · ${hm(run.scannedAt)}~${hm(run.finishedAt)} 검색 · 대상 ${run.scanned.toLocaleString("ko-KR")}종목`;
+  const notes = [];
+  if (!run.live) notes.push("장중 검색이 아닌 종가 기준 결과");
+  if (run.errors) notes.push(`조회 실패 ${run.errors}종목`);
+  $("line2").className = "line" + (notes.length ? " warn" : "");
+  $("line2").textContent = notes.join(" · ");
+  $("line2").hidden = !notes.length;
+
+  const items = [...run.matched].sort((a,b) => sortKey === "amount" ? b.amount - a.amount : a[sortKey] - b[sortKey]);
+  $("sort").hidden = items.length < 2;
+  $("list").innerHTML = items.length ? items.map(s => {
+    const cls = s.chgPct > 0 ? "up" : s.chgPct < 0 ? "dn" : "";
+    return `<a class="card" href="https://m.stock.naver.com/domestic/stock/${encodeURIComponent(s.code)}/total" target="_blank" rel="noopener">
+      <div class="row">
+        <div><span class="name">${esc(s.name)}</span><span class="meta">${esc(s.code)} · ${esc(s.market)}</span></div>
+        <div class="gap">${s.gapPct.toFixed(2)}%</div>
+      </div>
+      <div class="price">현재가 ${won(s.price)}원 <span class="chg ${cls}">${sign(s.chgPct)}</span></div>
+      <div class="sub">시가 ${won(s.open)} · 하단선 ${won(s.lower)} · 중심선 ${won(s.mid)} · 거래대금 ${eok(s.amount)}</div>
+    </a>`;
+  }).join("") : `<div id="empty">이 날은 조건에 맞는 종목이 없습니다.</div>`;
+
+  $("p").textContent = data.period; $("m").textContent = data.mult;
+  const ex = Object.entries(data.excluded || {}).map(([k,v]) => `${k} ${v.toLocaleString("ko-KR")}`).join(", ");
+  $("exc").textContent = ex ? "최근 제외 현황: " + ex : "";
+  $("exc").hidden = !ex;
+}
+
+async function load(){
+  $("refresh").disabled = true; $("refresh").textContent = "확인 중…";
+  try {
+    const r = await fetch(DATA_URL + "?t=" + Math.floor(Date.now() / 60000), {cache:"no-store"});
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json();
+    try { localStorage.setItem("bollinger-screener", JSON.stringify(data)); } catch(e){}
+    render();
+  } catch (e) {
+    try { data = data || JSON.parse(localStorage.getItem("bollinger-screener")); } catch(_){}
+    if (data) render();
+    else { $("msg").hidden = false; $("msg").textContent = "아직 검색 결과가 없거나 불러오지 못했습니다. 잠시 후 새로고침해 주세요."; }
+  } finally {
+    $("refresh").disabled = false; $("refresh").textContent = "새로고침";
+  }
+}
+
+$("refresh").addEventListener("click", load);
+$("days").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { day = +b.dataset.i; render(); } });
+$("sort").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  sortKey = b.dataset.k;
+  document.querySelectorAll("#sort button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+load();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

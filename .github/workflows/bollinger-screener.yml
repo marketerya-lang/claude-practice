@@ -1,0 +1,55 @@
+# 볼린저밴드 하단 이탈 종목 검색
+# 평일 14:40(한국시간)에 시작해 15:00까지 기다렸다가 전 종목을 검색하고,
+# 결과(data.json)를 'bollinger-screener-data' 브랜치에 올린다.
+# (깃허브 예약 실행은 늦게 시작하는 일이 잦아서 20분 일찍 띄운다.)
+name: bollinger screener
+
+on:
+  schedule:
+    - cron: "40 5 * * 1-5"   # UTC 05:40 = 한국시간 14:40, 월~금
+  workflow_dispatch:           # 수동 실행: 기다리지 않고 바로 검색, 휴장·장전이어도 마지막 거래일로 저장
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bollinger-screener
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 이전 결과 받기 (없으면 건너뜀)
+        run: |
+          mkdir -p out
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/bollinger-screener-data/data.json" -o prev.json || rm -f prev.json
+
+      - name: 전 종목 검색
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+          WAIT_UNTIL: ${{ github.event_name == 'schedule' && '15:00' || '' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: |
+          if [ -f prev.json ]; then
+            python3 bollinger-screener/scan.py --out out/data.json --prev prev.json
+          else
+            python3 bollinger-screener/scan.py --out out/data.json
+          fi
+
+      - name: bollinger-screener-data 브랜치에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f out/data.json ]; then echo "새 결과 없음 — 건너뜀"; exit 0; fi
+          cd out
+          git init -q -b bollinger-screener-data
+          git config user.name "bollinger-screener-bot"
+          git config user.email "bollinger-screener-bot@users.noreply.github.com"
+          git add data.json
+          git commit -q -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" bollinger-screener-data
