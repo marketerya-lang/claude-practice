@@ -1,148 +1,165 @@
 #!/usr/bin/env python3
 """시장 신호등 데이터 수집기.
 
-7개 지표의 일별 종가를 받아 20일·60일 이동평균과 신호(초록/노랑/빨강)를 계산해
-data.json 으로 저장한다. 표준 라이브러리만 사용한다.
+7개 지표의 일별 종가를 무료 공식 API(키 필요)에서 받아 20일·60일 이동평균과
+신호(초록/노랑/빨강)를 계산해 data.json 으로 저장한다. 표준 라이브러리만 사용한다.
+
+필요한 환경변수(깃허브 저장소 Secrets 에 넣는다):
+  FRED_API_KEY          미 10년물·VIX·WTI (세인트루이스 연준)
+  ALPHAVANTAGE_API_KEY  금, 달러인덱스(UUP ETF), 구리(CPER ETF) — 하루 25회 제한
+  ECOS_API_KEY          코스피 (한국은행 경제통계시스템)
 
 사용법:
   python3 fetch_data.py --out out/data.json [--prev prev.json]
   python3 fetch_data.py --selftest --out sample.json   # 네트워크 없이 가짜 데이터로 점검
 """
 import argparse
-import csv
-import io
 import json
 import math
+import os
 import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/126.0 Safari/537.36")
+FRED_KEY = os.environ.get("FRED_API_KEY", "").strip()
+AV_KEY = os.environ.get("ALPHAVANTAGE_API_KEY", "").strip()
+ECOS_KEY = os.environ.get("ECOS_API_KEY", "").strip()
+
+
+def http_json(url, timeout=25):
+    req = urllib.request.Request(url, headers={"User-Agent": "market-signal/1.0", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:  # URL에 키가 들어 있으므로 주소는 로그에 남기지 않는다
+        raise RuntimeError(f"HTTP {e.code}") from None
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"연결 실패: {e.reason}") from None
+
+
+def fred(series):
+    def fn():
+        if not FRED_KEY:
+            raise RuntimeError("FRED_API_KEY 없음")
+        j = http_json("https://api.stlouisfed.org/fred/series/observations?"
+                      + urllib.parse.urlencode(dict(series_id=series, api_key=FRED_KEY, file_type="json",
+                                                    sort_order="desc", limit=140)))
+        rows = []
+        for o in j.get("observations", []):
+            try:
+                rows.append((o["date"], float(o["value"])))
+            except (KeyError, ValueError):
+                continue  # 휴일은 "." 로 온다
+        return sorted(rows)
+    return "FRED", fn
+
+
+_av_last = [0.0]
+
+
+def _av(params):
+    if not AV_KEY:
+        raise RuntimeError("ALPHAVANTAGE_API_KEY 없음")
+    wait = 2.0 - (time.time() - _av_last[0])  # 무료 키는 호출 간격 제한이 있다
+    if wait > 0:
+        time.sleep(wait)
+    j = http_json("https://www.alphavantage.co/query?" + urllib.parse.urlencode(dict(params, apikey=AV_KEY)))
+    _av_last[0] = time.time()
+    for k in ("Note", "Information", "Error Message"):
+        if k in j:
+            raise RuntimeError(f"Alpha Vantage: {str(j[k])[:120]}")
+    return j
+
+
+def av_gold():
+    def fn():
+        j = _av(dict(function="GOLD_SILVER_HISTORY", symbol="GOLD", interval="daily"))
+        rows = []
+        for o in j.get("data", []):
+            try:
+                rows.append((o["date"], float(o.get("value", o.get("price")))))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return sorted(rows)[-140:]
+    return "Alpha Vantage", fn
+
+
+def av_daily(symbol):
+    def fn():
+        j = _av(dict(function="TIME_SERIES_DAILY", symbol=symbol, outputsize="compact"))
+        ts = j.get("Time Series (Daily)", {})
+        return sorted((d, float(v["4. close"])) for d, v in ts.items())
+    return "Alpha Vantage", fn
+
+
+def ecos_kospi():
+    def fn():
+        if not ECOS_KEY:
+            raise RuntimeError("ECOS_API_KEY 없음")
+        end = datetime.now(timezone.utc) + timedelta(hours=9)
+        start = end - timedelta(days=220)
+        j = http_json(f"https://ecos.bok.or.kr/api/StatisticSearch/{ECOS_KEY}/json/kr/1/300/802Y001/D/"
+                      f"{start:%Y%m%d}/{end:%Y%m%d}/0001000")
+        if "StatisticSearch" not in j:
+            raise RuntimeError(f"ECOS: {json.dumps(j, ensure_ascii=False)[:120]}")
+        rows = []
+        for o in j["StatisticSearch"].get("row", []):
+            try:
+                t = o["TIME"]
+                rows.append((f"{t[:4]}-{t[4:6]}-{t[6:8]}", float(o["DATA_VALUE"])))
+            except (KeyError, ValueError):
+                continue
+        return sorted(rows)
+    return "한국은행 ECOS", fn
+
 
 # polarity: 지표가 오를 때 시장(주식)에 주는 의미
 #   "up_bad"  = 오르면 부담(빨강), 내리면 우호(초록)
 #   "up_good" = 오르면 우호(초록), 내리면 부담(빨강)
 #   "level"   = 추세가 아니라 절대 수준으로 판정 (VIX)
+# sources: 앞에서부터 시도하고, 성공한 출처의 name/unit 을 쓴다.
 INDICATORS = [
-    dict(key="dxy", name="달러인덱스", unit="", digits=2, polarity="up_bad",
-         yahoo="DX-Y.NYB", stooq=["dx.f"], fred=None,
-         up="달러 강세 · 위험자산·외국인 수급에 부담", down="달러 약세 · 위험자산에 우호적"),
-    dict(key="us10y", name="미 10년물 국채금리", unit="%", digits=3, polarity="up_bad",
-         yahoo="^TNX", stooq=["10usy.b", "10yusy.b"], fred="DGS10",
-         up="금리 상승 · 성장주·밸류에이션에 부담", down="금리 하락 · 밸류에이션에 우호적"),
-    dict(key="copper", name="국제 구리", unit="$/lb", digits=3, polarity="up_good",
-         yahoo="HG=F", stooq=["hg.f"], fred=None,
-         up="구리 상승 · 경기 기대 양호", down="구리 하락 · 경기 둔화 우려"),
-    dict(key="gold", name="국제 금", unit="$/oz", digits=1, polarity="up_bad",
-         yahoo="GC=F", stooq=["gc.f"], fred=None,
-         up="금 상승 · 안전자산 선호 강함", down="금 하락 · 안전자산 선호 약함"),
-    dict(key="wti", name="WTI 원유", unit="$/bbl", digits=2, polarity="up_bad",
-         yahoo="CL=F", stooq=["cl.f"], fred="DCOILWTICO",
-         up="유가 상승 · 물가·금리에 부담", down="유가 하락 · 물가 부담 완화"),
-    dict(key="vix", name="VIX 변동성지수", unit="", digits=2, polarity="level",
-         yahoo="^VIX", stooq=["^vix", "vi.f"], fred="VIXCLS",
-         up="", down=""),
-    dict(key="kospi", name="코스피", unit="", digits=2, polarity="up_good",
-         yahoo="^KS11", stooq=["^kospi"], fred=None,
-         up="코스피 상승 추세", down="코스피 하락 추세"),
+    dict(key="dxy", polarity="up_bad",
+         up="달러 강세 · 위험자산·외국인 수급에 부담", down="달러 약세 · 위험자산에 우호적",
+         sources=[dict(name="달러인덱스 (UUP ETF)", unit="$", digits=2, src=av_daily("UUP")),
+                  dict(name="달러지수 (연준 광의)", unit="", digits=2, src=fred("DTWEXBGS"))]),
+    dict(key="us10y", polarity="up_bad",
+         up="금리 상승 · 성장주·밸류에이션에 부담", down="금리 하락 · 밸류에이션에 우호적",
+         sources=[dict(name="미 10년물 국채금리", unit="%", digits=2, src=fred("DGS10"))]),
+    dict(key="copper", polarity="up_good",
+         up="구리 상승 · 경기 기대 양호", down="구리 하락 · 경기 둔화 우려",
+         sources=[dict(name="국제 구리 (CPER ETF)", unit="$", digits=2, src=av_daily("CPER"))]),
+    dict(key="gold", polarity="up_bad",
+         up="금 상승 · 안전자산 선호 강함", down="금 하락 · 안전자산 선호 약함",
+         sources=[dict(name="국제 금", unit="$/oz", digits=1, src=av_gold())]),
+    dict(key="wti", polarity="up_bad",
+         up="유가 상승 · 물가·금리에 부담", down="유가 하락 · 물가 부담 완화",
+         sources=[dict(name="WTI 원유", unit="$/bbl", digits=2, src=fred("DCOILWTICO"))]),
+    dict(key="vix", polarity="level", up="", down="",
+         sources=[dict(name="VIX 변동성지수", unit="", digits=2, src=fred("VIXCLS"))]),
+    dict(key="kospi", polarity="up_good",
+         up="코스피 상승 추세", down="코스피 하락 추세",
+         sources=[dict(name="코스피", unit="", digits=2, src=ecos_kospi())]),
 ]
 
 VIX_YELLOW = 20.0
 VIX_RED = 30.0
 
 
-def http_get(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
-
-
-def from_yahoo(sym):
-    """[(date, close)], 최신가 포함. 실패 시 예외."""
-    last_err = None
-    for host in ("query1", "query2"):
-        url = (f"https://{host}.finance.yahoo.com/v8/finance/chart/"
-               f"{urllib.parse.quote(sym)}?range=6mo&interval=1d")
-        try:
-            j = json.loads(http_get(url))
-            res = j["chart"]["result"][0]
-            ts = res["timestamp"]
-            closes = res["indicators"]["quote"][0]["close"]
-            rows = []
-            for t, c in zip(ts, closes):
-                if c is None or not math.isfinite(c):
-                    continue
-                d = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")
-                rows.append((d, float(c)))
-            meta = res.get("meta", {})
-            live = meta.get("regularMarketPrice")
-            live_t = meta.get("regularMarketTime")
-            if rows and live and math.isfinite(live):
-                d = datetime.fromtimestamp(live_t or time.time(), timezone.utc).strftime("%Y-%m-%d")
-                if rows[-1][0] == d:
-                    rows[-1] = (d, float(live))
-                elif d > rows[-1][0]:
-                    rows.append((d, float(live)))
-            if len(rows) < 30:
-                raise ValueError(f"행이 너무 적음: {len(rows)}")
-            as_of = datetime.fromtimestamp(live_t, timezone.utc).isoformat() if live_t else None
-            return rows, as_of
-        except Exception as e:  # noqa: BLE001
-            last_err = e
-            time.sleep(1)
-    raise last_err
-
-
-def from_stooq(sym):
-    url = f"https://stooq.com/q/d/l/?s={urllib.parse.quote(sym)}&i=d"
-    text = http_get(url)
-    rows = []
-    for r in csv.DictReader(io.StringIO(text)):
-        try:
-            rows.append((r["Date"], float(r["Close"])))
-        except (KeyError, ValueError, TypeError):
-            continue
-    if len(rows) < 30:
-        raise ValueError(f"stooq 데이터 없음: {text[:60]!r}")
-    return rows[-130:], None
-
-
-def from_fred(series):
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-    text = http_get(url)
-    rows = []
-    for line in text.splitlines()[1:]:
-        parts = line.split(",")
-        if len(parts) < 2:
-            continue
-        try:
-            rows.append((parts[0], float(parts[1])))
-        except ValueError:
-            continue
-    if len(rows) < 30:
-        raise ValueError("fred 데이터 없음")
-    return rows[-130:], None
-
-
 def fetch_series(ind):
-    """(rows, as_of, source) 반환. 모두 실패하면 예외."""
+    """(rows, meta) 반환. 모두 실패하면 예외."""
     errors = []
-    attempts = [("yahoo", lambda: from_yahoo(ind["yahoo"]))]
-    for s in ind["stooq"]:
-        attempts.append(("stooq", lambda s=s: from_stooq(s)))
-    if ind["fred"]:
-        attempts.append(("fred", lambda: from_fred(ind["fred"])))
-    for name, fn in attempts:
+    for s in ind["sources"]:
+        label, fn = s["src"]
         try:
-            rows, as_of = fn()
-            if ind["key"] == "copper" and rows[-1][1] > 50:  # 센트/lb 로 온 경우
-                rows = [(d, c / 100.0) for d, c in rows]
-            return rows, as_of, name
+            rows = fn()
+            if len(rows) < 30:
+                raise RuntimeError(f"데이터가 너무 적음({len(rows)}개)")
+            return rows, dict(name=s["name"], unit=s["unit"], digits=s["digits"], source=label)
         except Exception as e:  # noqa: BLE001
-            errors.append(f"{name}: {type(e).__name__}: {e}")
+            errors.append(f"{label}: {e}")
     raise RuntimeError("; ".join(errors))
 
 
@@ -150,7 +167,7 @@ def mean(xs):
     return sum(xs) / len(xs)
 
 
-def build_item(ind, rows, as_of, source):
+def build_item(ind, rows, meta):
     closes = [c for _, c in rows]
     value = closes[-1]
     prev = closes[-2]
@@ -182,12 +199,12 @@ def build_item(ind, rows, as_of, source):
             reason = ind["up"] if trend == "up" else ind["down"]
 
     return dict(
-        key=ind["key"], name=ind["name"], unit=ind["unit"], digits=ind["digits"],
+        key=ind["key"], name=meta["name"], unit=meta["unit"], digits=meta["digits"],
         value=round(value, 4), prev=round(prev, 4), chgPct=round(chg_pct, 2),
         ma20=round(ma20, 4), ma60=round(ma60, 4),
         vsMa20=round((value / ma20 - 1) * 100, 2), vsMa60=round((value / ma60 - 1) * 100, 2),
         trend=trend, signal=signal, reason=reason,
-        date=rows[-1][0], asOf=as_of, source=source, stale=False,
+        date=rows[-1][0], source=meta["source"], stale=False,
         series=[round(c, 4) for c in closes[-60:]],
     )
 
@@ -220,6 +237,10 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
+    if not args.selftest and not (FRED_KEY or AV_KEY or ECOS_KEY):
+        print("API 키가 하나도 설정되지 않아 건너뜁니다. (저장소 Secrets 에 키를 넣어 주세요)")
+        return
+
     prev_items = {}
     if args.prev:
         try:
@@ -228,17 +249,19 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(f"[warn] 직전 데이터 없음: {e}", file=sys.stderr)
 
-    fake = dict(dxy=(100, 0.0008), us10y=(4.2, 0.001), copper=(4.6, -0.001),
+    fake = dict(dxy=(27, 0.0008), us10y=(4.2, 0.001), copper=(30, -0.001),
                 gold=(3900, 0.0015), wti=(68, -0.0002), vix=(17, 0.002), kospi=(3900, 0.0012))
     items, failed = [], []
     for ind in INDICATORS:
         try:
             if args.selftest:
-                rows, as_of, source = synthetic_rows(*fake[ind["key"]]), None, "selftest"
+                s0 = ind["sources"][0]
+                rows = synthetic_rows(*fake[ind["key"]])
+                meta = dict(name=s0["name"], unit=s0["unit"], digits=s0["digits"], source="selftest")
             else:
-                rows, as_of, source = fetch_series(ind)
-            item = build_item(ind, rows, as_of, source)
-            print(f"[ok]   {ind['key']:7s} {item['value']:>10} {item['signal']:6s} ({source}, {item['date']})")
+                rows, meta = fetch_series(ind)
+            item = build_item(ind, rows, meta)
+            print(f"[ok]   {ind['key']:7s} {item['value']:>10} {item['signal']:6s} ({meta['source']}, {item['date']})")
         except Exception as e:  # noqa: BLE001
             print(f"[fail] {ind['key']}: {e}", file=sys.stderr)
             failed.append(ind["key"])

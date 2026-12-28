@@ -6,6 +6,11 @@ name: market-signal data
 on:
   # 자동 실행(schedule)은 시세 출처가 정해질 때까지 꺼 둠 — 지금은 수동 실행만 가능
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "market-signal/fetch_data.py"
+      - ".github/workflows/market-signal.yml"
 
 permissions:
   contents: write
@@ -27,6 +32,10 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/market-signal-data/data.json" -o prev.json || rm -f prev.json
 
       - name: 시세 수집 및 신호 계산
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: |
           if [ -f prev.json ]; then
             python3 market-signal/fetch_data.py --out out/data.json --prev prev.json
@@ -38,6 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ ! -f out/data.json ]; then echo "새 데이터 없음 — 건너뜀"; exit 0; fi
           cd out
           git init -q -b market-signal-data
           git config user.name "market-signal-bot"

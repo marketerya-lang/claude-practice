@@ -101,7 +101,8 @@ footer{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.5;text-al
   </ul>
 </details>
 <footer>
-  시세는 약 30분 간격으로 갱신되며 지연될 수 있습니다.<br>
+  종가 기준으로 하루 몇 차례 갱신됩니다(최대 1영업일 지연).<br>
+  달러인덱스·구리는 추종 ETF(UUP·CPER) 가격으로 추세를 봅니다.<br>
   단순 추세 지표이며 투자 권유가 아닙니다.
 </footer>
 
@@ -145,7 +146,7 @@ function render(d, offline){
     `<b style="color:var(--red)">경계 ${d.overall.red}</b> · <b style="color:var(--yellow)">주의 ${d.overall.yellow}</b> · <b style="color:var(--green)">양호 ${d.overall.green}</b>`;
   const t = new Date(d.updated);
   $("updated").textContent = "갱신 " + t.toLocaleString("ko-KR", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) + " (" + ago(d.updated) + ")";
-  const old = Date.now() - t > 3 * 3600 * 1000;
+  const old = Date.now() - t > 30 * 3600 * 1000;
   $("note").className = (offline || old) ? "warn" : "";
   $("note").textContent = offline ? "오프라인 · 저장된 값" : (old ? "휴장 또는 갱신 지연" : "");
   $("list").innerHTML = d.items.map(i => {
