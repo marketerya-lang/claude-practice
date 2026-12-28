@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>시장 신호등</title>
-<meta name="description" content="달러인덱스·미 10년물·구리·금·WTI·VIX·코스피를 신호등으로 점검합니다.">
+<meta name="description" content="달러인덱스·구리·미 10년물·VIX·유가·금·나스닥을 5단계 신호등으로 점검합니다.">
 <meta name="theme-color" content="#0e1420">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#0e1420; --card:#161e2e; --line:#243049; --text:#e8edf6; --sub:#8f9bb3;
-  --green:#2fd27a; --yellow:#ffc93c; --red:#ff5a5f; --off:#2a3550;
+  --bg:#0e1420; --card:#161e2e; --line:#243049; --text:#e8edf6; --sub:#8f9bb3; --off:#2a3550;
+  --red:#ff5a5f; --orange:#ff9838; --yellow:#ffd23c; --green:#2fd27a; --blue:#4d9bff;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -29,44 +29,59 @@ button#refresh{
   border-radius:999px;padding:8px 14px;font-size:13px;font-family:inherit
 }
 button#refresh:active{opacity:.6}
-.lamps{display:inline-flex;gap:6px;background:#0a0f18;border:1px solid var(--line);border-radius:999px;padding:5px 7px}
-.lamp{width:14px;height:14px;border-radius:50%;background:var(--off)}
-.lamps[data-s=green] .g{background:var(--green);box-shadow:0 0 10px var(--green)}
-.lamps[data-s=yellow] .y{background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
-.lamps[data-s=red] .r{background:var(--red);box-shadow:0 0 10px var(--red)}
-.lamps.big{padding:9px 12px;gap:10px}
-.lamps.big .lamp{width:26px;height:26px}
+
+/* 5단계 신호등: 켜진 칸만 색이 들어온다 */
+.lamps{display:inline-flex;gap:5px;background:#0a0f18;border:1px solid var(--line);border-radius:999px;padding:5px 7px}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--off)}
+.lamp.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+.lamps.big{padding:9px 12px;gap:9px}
+.lamps.big .lamp{width:22px;height:22px}
+
 #overall{
   background:var(--card);border:1px solid var(--line);border-radius:18px;
-  padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px
+  padding:16px;margin-bottom:10px
 }
-#overall .label{font-size:16px;font-weight:700;letter-spacing:-.02em}
-#overall .counts{font-size:13px;color:var(--sub);margin-top:4px}
-#overall .counts b{font-weight:600}
+#overall .top{display:flex;align-items:center;gap:14px}
+#overall .label{font-size:18px;font-weight:700;letter-spacing:-.02em}
+#overall .avg{font-size:13px;color:var(--sub);margin-top:3px}
+#counts{display:flex;gap:6px;margin-top:13px}
+#counts span{flex:1;text-align:center;font-size:11px;color:var(--sub);border-top:3px solid var(--c);padding-top:5px;line-height:1.35}
+#counts b{display:block;font-size:15px;color:var(--text);font-weight:700}
 #meta{font-size:12px;color:var(--sub);margin:0 2px 12px;display:flex;justify-content:space-between;gap:8px}
 #meta .warn{color:var(--yellow)}
+
 .card{
   background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:13px 14px;margin-bottom:9px;border-left:4px solid var(--off)
+  padding:13px 14px;margin-bottom:9px;border-left:4px solid var(--c)
 }
-.card[data-s=green]{border-left-color:var(--green)}
-.card[data-s=yellow]{border-left-color:var(--yellow)}
-.card[data-s=red]{border-left-color:var(--red)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .name{font-size:14px;font-weight:600}
-.tag{font-size:11px;font-weight:700;margin-left:6px}
-.tag[data-s=green]{color:var(--green)} .tag[data-s=yellow]{color:var(--yellow)} .tag[data-s=red]{color:var(--red)}
+.tag{font-size:12px;font-weight:700;margin-left:6px;color:var(--c)}
 .val{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .unit{font-size:12px;color:var(--sub);font-weight:500;margin-left:3px}
-.chg{font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
-.chg.up{color:#ff7b7f} .chg.dn{color:#5b9dff} .chg.flat{color:var(--sub)}
-.reason{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.45}
-.ma{font-size:11.5px;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
+.chg{font-size:13px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--sub)}
 .stale{color:var(--yellow);font-size:11px;margin-left:6px}
 svg.spark{width:118px;height:40px;flex:none}
+
+/* 기준표 눈금: 침체위기(왼쪽) → 경기호황(오른쪽) */
+.scale{margin-top:11px}
+.bar{position:relative;display:flex;gap:2px;height:7px}
+.bar i{flex:1;border-radius:2px;opacity:.38}
+.bar i.on{opacity:1}
+.pin{position:absolute;top:-4px;width:3px;height:15px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--card);transform:translateX(-50%)}
+.ticks{display:flex;gap:2px;margin-top:4px}
+.ticks span{flex:1;text-align:center;font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ticks span.on{color:var(--text);font-weight:700}
+.note{font-size:11.5px;color:var(--sub);margin-top:7px;line-height:1.45}
+
 details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--sub)}
 summary{color:var(--text);font-weight:600;cursor:pointer}
 details ul{padding-left:18px;margin:8px 0 0}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;color:var(--text)}
+thead th{font-weight:700;color:var(--c,var(--sub))}
 footer{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.5;text-align:center}
 #msg{text-align:center;color:var(--sub);padding:40px 0;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -79,11 +94,14 @@ footer{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.5;text-al
 </header>
 
 <section id="overall" hidden>
-  <div class="lamps big" id="oLamps"><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i></div>
-  <div>
-    <div class="label" id="oLabel"></div>
-    <div class="counts" id="oCounts"></div>
+  <div class="top">
+    <div class="lamps big" id="oLamps"></div>
+    <div>
+      <div class="label" id="oLabel"></div>
+      <div class="avg" id="oAvg"></div>
+    </div>
   </div>
+  <div id="counts"></div>
 </section>
 <div id="meta" hidden><span id="updated"></span><span id="note"></span></div>
 <div id="msg">불러오는 중…</div>
@@ -92,37 +110,35 @@ footer{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.5;text-al
 <details>
   <summary>신호 기준</summary>
   <ul>
-    <li><b>추세형 6개</b>: 현재가가 20일·60일 이동평균을 모두 넘으면 "상승", 모두 밑돌면 "하락", 그 사이면 노랑(방향 탐색).</li>
-    <li>달러인덱스·미 10년물·금·WTI는 <b>상승이 빨강</b>(위험자산에 부담), 하락이 초록.</li>
-    <li>구리·코스피는 <b>상승이 초록</b>, 하락이 빨강.</li>
-    <li><b>VIX</b>는 수준으로 판정: 20 미만 초록, 20~30 노랑, 30 이상 빨강.</li>
-    <li><b>종합</b>: 7개 중 4개 이상이 같은 색이면 그 색, 아니면 노랑.</li>
-    <li>등락률 색은 한국식(상승 빨강·하락 파랑)이며 신호등 색과는 별개입니다.</li>
+    <li>지표마다 아래 표의 기준값 5개 중 <b>현재값에 가장 가까운 칸</b>의 단계로 판정합니다. 예) 달러인덱스 102.4 → 100에 가까우므로 균형, 102.6 → 105에 가까우므로 회복약세.</li>
+    <li>표의 양 끝을 벗어난 값은 끝 단계(침체위기 또는 경기호황)로 봅니다.</li>
+    <li><b>종합</b>은 7개 지표 단계(1~5)의 평균을 반올림한 단계입니다.</li>
   </ul>
+  <div class="tbl"><table id="rules"></table></div>
 </details>
 <footer>
-  종가 기준으로 하루 몇 차례 갱신됩니다(최대 1영업일 지연).<br>
-  달러인덱스·구리는 추종 ETF(UUP·CPER) 가격으로 추세를 봅니다.<br>
-  단순 추세 지표이며 투자 권유가 아닙니다.
+  하루 4회 갱신 · 종가 기준이라 실시간이 아닙니다(카드의 기준일 참고).<br>
+  기준표에 따른 단순 분류이며 투자 권유가 아닙니다.
 </footer>
 
 <script>
 const DATA_URL = "https://raw.githubusercontent.com/marketerya-lang/claude-practice/market-signal-data/data.json";
-const LABEL = {green:"양호", yellow:"주의", red:"경계"};
+const STAGES = ["침체위기","회복약세","균형","상승강세","경기호황"];
+const COLORS = ["red","orange","yellow","green","blue"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = (v, d) => Number(v).toLocaleString("ko-KR", {minimumFractionDigits:d, maximumFractionDigits:d});
 const sign = v => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+const cvar = k => `var(--${COLORS[k]})`;
+const lamps = stage => COLORS.map((c,k) => `<i class="lamp${k===stage?" on":""}" style="--c:var(--${c})"></i>`).join("");
 
-function spark(series, ma20, ma60, color){
+function spark(series, color){
   const w = 118, h = 40, p = 3;
-  const lo = Math.min(...series, ma20, ma60), hi = Math.max(...series, ma20, ma60);
+  const lo = Math.min(...series), hi = Math.max(...series);
   const y = v => hi === lo ? h/2 : h - p - (v - lo) / (hi - lo) * (h - 2*p);
   const x = i => p + i / (series.length - 1) * (w - 2*p);
   const pts = series.map((v,i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="최근 60일 추이">
-    <line x1="${p}" x2="${w-p}" y1="${y(ma60).toFixed(1)}" y2="${y(ma60).toFixed(1)}" stroke="#4a5878" stroke-width="1" stroke-dasharray="2 3"/>
-    <line x1="${p}" x2="${w-p}" y1="${y(ma20).toFixed(1)}" y2="${y(ma20).toFixed(1)}" stroke="#6f7fa3" stroke-width="1" stroke-dasharray="4 3"/>
     <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${x(series.length-1).toFixed(1)}" cy="${y(series[series.length-1]).toFixed(1)}" r="2.6" fill="${color}"/>
   </svg>`;
@@ -137,39 +153,49 @@ function ago(iso){
 }
 
 function render(d, offline){
-  const css = getComputedStyle(document.documentElement);
+  if (!d.overall || typeof d.overall.stage !== "number") throw new Error("old data");
   $("msg").hidden = true;
   $("overall").hidden = false; $("meta").hidden = false;
-  $("oLamps").dataset.s = d.overall.signal;
-  $("oLabel").textContent = d.overall.label;
-  $("oCounts").innerHTML =
-    `<b style="color:var(--red)">경계 ${d.overall.red}</b> · <b style="color:var(--yellow)">주의 ${d.overall.yellow}</b> · <b style="color:var(--green)">양호 ${d.overall.green}</b>`;
+  const o = d.overall;
+  $("oLamps").innerHTML = lamps(o.stage);
+  $("oLabel").textContent = "종합: " + o.stageName;
+  $("oLabel").style.color = cvar(o.stage);
+  $("oAvg").textContent = `7개 지표 평균 ${o.avg.toFixed(1)}단계 (1 침체위기 ~ 5 경기호황)`;
+  $("counts").innerHTML = STAGES.map((s,k) => `<span style="--c:${cvar(k)}"><b>${o.counts[k]}</b>${s}</span>`).join("");
   const t = new Date(d.updated);
   $("updated").textContent = "갱신 " + t.toLocaleString("ko-KR", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}) + " (" + ago(d.updated) + ")";
   const old = Date.now() - t > 30 * 3600 * 1000;
   $("note").className = (offline || old) ? "warn" : "";
   $("note").textContent = offline ? "오프라인 · 저장된 값" : (old ? "휴장 또는 갱신 지연" : "");
+
   $("list").innerHTML = d.items.map(i => {
-    const color = css.getPropertyValue("--" + i.signal).trim();
-    const cls = i.chgPct > 0 ? "up" : i.chgPct < 0 ? "dn" : "flat";
-    const ma = i.trend === "level" ? "" :
-      `<div class="ma">20일선 대비 ${sign(i.vsMa20)} · 60일선 대비 ${sign(i.vsMa60)}</div>`;
-    return `<article class="card" data-s="${i.signal}">
+    const color = cvar(i.stage);
+    const a = i.anchors;
+    const out = i.beyond ? " · 기준표 범위를 벗어난 값" : "";
+    return `<article class="card" style="--c:${color}">
       <div class="row">
-        <div><span class="name">${esc(i.name)}</span><span class="tag" data-s="${i.signal}">${LABEL[i.signal]}</span>${i.stale ? '<span class="stale">이전 값</span>' : ""}</div>
-        <div class="lamps" data-s="${i.signal}" aria-hidden="true"><i class="lamp r"></i><i class="lamp y"></i><i class="lamp g"></i></div>
+        <div><span class="name">${esc(i.name)}</span><span class="tag">${esc(i.stageName)}</span>${i.stale ? '<span class="stale">이전 값</span>' : ""}</div>
+        <div class="lamps" aria-hidden="true">${lamps(i.stage)}</div>
       </div>
       <div class="row" style="margin-top:6px">
         <div>
           <span class="val">${fmt(i.value, i.digits)}</span><span class="unit">${esc(i.unit)}</span>
-          <div class="chg ${cls}">전일 대비 ${sign(i.chgPct)}</div>
+          <div class="chg">전일 대비 ${sign(i.chgPct)}</div>
         </div>
-        ${spark(i.series, i.ma20, i.ma60, color)}
+        ${spark(i.series, color)}
       </div>
-      <div class="reason">${esc(i.reason)}</div>${ma}
-      <div class="ma">기준일 ${esc(i.date)} · ${esc(i.source)}</div>
+      <div class="scale" aria-hidden="true">
+        <div class="bar">${a.map((_,k) => `<i class="${k===i.stage?"on":""}" style="background:${cvar(k)}"></i>`).join("")}
+          <b class="pin" style="left:${(10 + i.pos * 80).toFixed(1)}%"></b></div>
+        <div class="ticks">${a.map((v,k) => `<span class="${k===i.stage?"on":""}">${fmt(v, v % 1 ? 1 : 0)}</span>`).join("")}</div>
+      </div>
+      <div class="note">기준일 ${esc(i.date)} · ${esc(i.source)}${out}</div>
     </article>`;
   }).join("");
+
+  $("rules").innerHTML =
+    `<thead><tr><th>지표</th>${STAGES.map((s,k) => `<th style="--c:${cvar(k)}">${s}</th>`).join("")}</tr></thead><tbody>` +
+    d.items.map(i => `<tr><td>${esc(i.name)}</td>${i.anchors.map(v => `<td>${fmt(v, v % 1 ? 1 : 0)}</td>`).join("")}</tr>`).join("") + "</tbody>";
 }
 
 async function load(){
@@ -178,13 +204,13 @@ async function load(){
     const r = await fetch(DATA_URL + "?t=" + Math.floor(Date.now() / 60000), {cache:"no-store"});
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
-    try { localStorage.setItem("market-signal", JSON.stringify(d)); } catch(e){}
     render(d, false);
+    try { localStorage.setItem("market-signal-v2", JSON.stringify(d)); } catch(e){}
   } catch (e) {
     let cached = null;
-    try { cached = JSON.parse(localStorage.getItem("market-signal")); } catch(_){}
-    if (cached) render(cached, true);
-    else $("msg").textContent = "데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+    try { cached = JSON.parse(localStorage.getItem("market-signal-v2")); } catch(_){}
+    try { if (!cached) throw 0; render(cached, true); }
+    catch(_) { $("msg").hidden = false; $("msg").textContent = "데이터를 준비 중입니다. 잠시 후 새로고침해 주세요."; }
   } finally {
     $("refresh").disabled = false; $("refresh").textContent = "새로고침";
   }

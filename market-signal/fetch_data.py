@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """시장 신호등 데이터 수집기.
 
-7개 지표의 일별 종가를 무료 공식 API(키 필요)에서 받아 20일·60일 이동평균과
-신호(초록/노랑/빨강)를 계산해 data.json 으로 저장한다. 표준 라이브러리만 사용한다.
+7개 지표의 일별 값을 무료 공식 API(키 필요)에서 받아, 사용자가 정한 기준표에 따라
+5단계(침체위기·회복약세·균형·상승강세·경기호황)로 판정해 data.json 으로 저장한다. 표준 라이브러리만 사용한다.
 
 필요한 환경변수(깃허브 저장소 Secrets 에 넣는다):
-  FRED_API_KEY          미 10년물·VIX·WTI (세인트루이스 연준)
-  ALPHAVANTAGE_API_KEY  금, 달러인덱스(UUP ETF), 구리(CPER ETF) — 하루 25회 제한
-  ECOS_API_KEY          코스피 (한국은행 경제통계시스템)
+  FRED_API_KEY          미 10년물·VIX·WTI·나스닥, 달러인덱스 계산용 환율 (세인트루이스 연준)
+  ALPHAVANTAGE_API_KEY  금, 구리(월평균 가격 + CPER ETF) — 하루 25회 제한
+  (ECOS_API_KEY 는 코스피를 뺀 뒤로 쓰지 않는다)
 
 사용법:
   python3 fetch_data.py --out out/data.json [--prev prev.json]
@@ -115,37 +115,69 @@ def ecos_kospi():
     return "한국은행 ECOS", fn
 
 
-# polarity: 지표가 오를 때 시장(주식)에 주는 의미
-#   "up_bad"  = 오르면 부담(빨강), 내리면 우호(초록)
-#   "up_good" = 오르면 우호(초록), 내리면 부담(빨강)
-#   "level"   = 추세가 아니라 절대 수준으로 판정 (VIX)
-# sources: 앞에서부터 시도하고, 성공한 출처의 name/unit 을 쓴다.
-INDICATORS = [
-    dict(key="dxy", polarity="up_bad",
-         up="달러 강세 · 위험자산·외국인 수급에 부담", down="달러 약세 · 위험자산에 우호적",
-         sources=[dict(name="달러인덱스 (UUP ETF)", unit="$", digits=2, src=av_daily("UUP")),
-                  dict(name="달러지수 (연준 광의)", unit="", digits=2, src=fred("DTWEXBGS"))]),
-    dict(key="us10y", polarity="up_bad",
-         up="금리 상승 · 성장주·밸류에이션에 부담", down="금리 하락 · 밸류에이션에 우호적",
-         sources=[dict(name="미 10년물 국채금리", unit="%", digits=2, src=fred("DGS10"))]),
-    dict(key="copper", polarity="up_good",
-         up="구리 상승 · 경기 기대 양호", down="구리 하락 · 경기 둔화 우려",
-         sources=[dict(name="국제 구리 (CPER ETF)", unit="$", digits=2, src=av_daily("CPER"))]),
-    dict(key="gold", polarity="up_bad",
-         up="금 상승 · 안전자산 선호 강함", down="금 하락 · 안전자산 선호 약함",
-         sources=[dict(name="국제 금", unit="$/oz", digits=1, src=av_gold())]),
-    dict(key="wti", polarity="up_bad",
-         up="유가 상승 · 물가·금리에 부담", down="유가 하락 · 물가 부담 완화",
-         sources=[dict(name="WTI 원유", unit="$/bbl", digits=2, src=fred("DCOILWTICO"))]),
-    dict(key="vix", polarity="level", up="", down="",
-         sources=[dict(name="VIX 변동성지수", unit="", digits=2, src=fred("VIXCLS"))]),
-    dict(key="kospi", polarity="up_good",
-         up="코스피 상승 추세", down="코스피 하락 추세",
-         sources=[dict(name="코스피", unit="", digits=2, src=ecos_kospi())]),
-]
+def fred_dxy():
+    """ICE 달러인덱스 공식 산식을 연준(H.10) 일별 환율에 적용해 계산한다."""
+    parts = [("DEXUSEU", -0.576), ("DEXJPUS", 0.136), ("DEXUSUK", -0.119),
+             ("DEXCAUS", 0.091), ("DEXSDUS", 0.042), ("DEXSZUS", 0.036)]
 
-VIX_YELLOW = 20.0
-VIX_RED = 30.0
+    def fn():
+        series = [(dict(fred(sid)[1]()), w) for sid, w in parts]
+        dates = set(series[0][0])
+        for d, _ in series[1:]:
+            dates &= set(d)
+        rows = []
+        for day in sorted(dates):
+            v = 50.14348112
+            for d, w in series:
+                v *= d[day] ** w
+            rows.append((day, v))
+        return rows
+    return "FRED 환율로 계산", fn
+
+
+def av_copper_ton():
+    """구리 톤당 가격 추정: 월평균 국제 구리가격($/톤)에 구리 ETF(CPER)의 일별 움직임을 입힌다."""
+    def fn():
+        j = _av(dict(function="COPPER", interval="monthly"))
+        monthly = []
+        for o in j.get("data", []):
+            try:
+                monthly.append((o["date"][:7], float(o["value"])))
+            except (KeyError, TypeError, ValueError):
+                continue
+        if not monthly:
+            raise RuntimeError("월별 구리가격 없음")
+        etf = av_daily("CPER")[1]()
+        for month, price in sorted(monthly, reverse=True):
+            in_month = [c for d, c in etf if d[:7] == month]
+            if in_month:
+                scale = price / (sum(in_month) / len(in_month))
+                return [(d, c * scale) for d, c in etf]
+        raise RuntimeError("월별 구리가격과 겹치는 ETF 기간 없음")
+    return "Alpha Vantage (월평균×CPER 추정)", fn
+
+
+STAGES = ["침체위기", "회복약세", "균형", "상승강세", "경기호황"]
+COLORS = ["red", "orange", "yellow", "green", "blue"]
+
+# anchors: 침체위기 → 경기호황 순서의 기준값 5개 (사용자가 정한 표).
+# 현재값에 가장 가까운 기준값의 단계로 판정하고, 양 끝을 벗어나면 끝 단계로 본다.
+INDICATORS = [
+    dict(key="dxy", anchors=[110, 105, 100, 95, 90],
+         sources=[dict(name="달러인덱스", unit="", digits=2, src=fred_dxy())]),
+    dict(key="copper", anchors=[8000, 9000, 10000, 11000, 12000],
+         sources=[dict(name="구리 가격 (추정)", unit="$/톤", digits=0, src=av_copper_ton())]),
+    dict(key="us10y", anchors=[2.0, 2.5, 3.0, 3.5, 4.0],
+         sources=[dict(name="미 10년물 국채금리", unit="%", digits=2, src=fred("DGS10"))]),
+    dict(key="vix", anchors=[30, 25, 20, 15, 10],
+         sources=[dict(name="VIX 변동성지수", unit="", digits=2, src=fred("VIXCLS"))]),
+    dict(key="wti", anchors=[40, 50, 60, 70, 80],
+         sources=[dict(name="국제유가 (WTI)", unit="$/bbl", digits=2, src=fred("DCOILWTICO"))]),
+    dict(key="gold", anchors=[4500, 4400, 4300, 4200, 4100],
+         sources=[dict(name="국제 금값", unit="$/oz", digits=1, src=av_gold())]),
+    dict(key="nasdaq", anchors=[18000, 19000, 20000, 21000, 22000],
+         sources=[dict(name="나스닥 종합지수", unit="", digits=0, src=fred("NASDAQCOM"))]),
+]
 
 
 def fetch_series(ind):
@@ -167,59 +199,35 @@ def mean(xs):
     return sum(xs) / len(xs)
 
 
+def stage_of(value, anchors):
+    """가장 가까운 기준값의 단계(0~4)."""
+    return min(range(len(anchors)), key=lambda k: abs(value - anchors[k]))
+
+
 def build_item(ind, rows, meta):
     closes = [c for _, c in rows]
-    value = closes[-1]
-    prev = closes[-2]
-    ma20 = mean(closes[-20:])
-    ma60 = mean(closes[-60:]) if len(closes) >= 60 else mean(closes)
+    value, prev = closes[-1], closes[-2]
     chg_pct = (value / prev - 1.0) * 100.0 if prev else 0.0
-
-    if ind["polarity"] == "level":
-        if value >= VIX_RED:
-            signal, reason = "red", f"{VIX_RED:g} 이상 · 공포 구간"
-        elif value >= VIX_YELLOW:
-            signal, reason = "yellow", f"{VIX_YELLOW:g}~{VIX_RED:g} · 불안 구간"
-        else:
-            signal, reason = "green", f"{VIX_YELLOW:g} 미만 · 안정 구간"
-        trend = "level"
-    else:
-        above20, above60 = value > ma20, value > ma60
-        if above20 and above60:
-            trend = "up"
-        elif not above20 and not above60:
-            trend = "down"
-        else:
-            trend = "mixed"
-        if trend == "mixed":
-            signal, reason = "yellow", "20일선과 60일선 사이 · 방향 탐색 중"
-        else:
-            good = (trend == "up") == (ind["polarity"] == "up_good")
-            signal = "green" if good else "red"
-            reason = ind["up"] if trend == "up" else ind["down"]
-
+    a = ind["anchors"]
+    stage = stage_of(value, a)
+    pos = min(1.0, max(0.0, (value - a[0]) / (a[-1] - a[0])))  # 침체(0) ~ 호황(1) 사이 위치
+    beyond = (value - a[0]) * (a[-1] - a[0]) < 0 or (value - a[-1]) * (a[-1] - a[0]) > 0
     return dict(
         key=ind["key"], name=meta["name"], unit=meta["unit"], digits=meta["digits"],
         value=round(value, 4), prev=round(prev, 4), chgPct=round(chg_pct, 2),
-        ma20=round(ma20, 4), ma60=round(ma60, 4),
-        vsMa20=round((value / ma20 - 1) * 100, 2), vsMa60=round((value / ma60 - 1) * 100, 2),
-        trend=trend, signal=signal, reason=reason,
+        stage=stage, stageName=STAGES[stage], color=COLORS[stage],
+        anchors=a, pos=round(pos, 3), beyond=beyond,
         date=rows[-1][0], source=meta["source"], stale=False,
         series=[round(c, 4) for c in closes[-60:]],
     )
 
 
 def overall(items):
-    counts = {s: sum(1 for i in items if i["signal"] == s) for s in ("green", "yellow", "red")}
-    n = len(items)
-    majority = n // 2 + 1
-    if counts["red"] >= majority:
-        sig, label = "red", "경계 · 위험 회피 신호가 우세"
-    elif counts["green"] >= majority:
-        sig, label = "green", "양호 · 위험 선호 신호가 우세"
-    else:
-        sig, label = "yellow", "주의 · 신호가 엇갈림"
-    return dict(signal=sig, label=label, **counts)
+    counts = [sum(1 for i in items if i["stage"] == k) for k in range(5)]
+    avg = sum(i["stage"] for i in items) / len(items)
+    stage = min(4, int(avg + 0.5))
+    return dict(stage=stage, stageName=STAGES[stage], color=COLORS[stage],
+                avg=round(avg + 1, 1), counts=counts)
 
 
 def synthetic_rows(base, drift, n=130):
@@ -249,8 +257,8 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(f"[warn] 직전 데이터 없음: {e}", file=sys.stderr)
 
-    fake = dict(dxy=(27, 0.0008), us10y=(4.2, 0.001), copper=(30, -0.001),
-                gold=(3900, 0.0015), wti=(68, -0.0002), vix=(17, 0.002), kospi=(3900, 0.0012))
+    fake = dict(dxy=(98, 0.0003), us10y=(3.2, 0.001), copper=(10800, -0.001),
+                gold=(4150, 0.0005), wti=(52, -0.0002), vix=(17, 0.002), nasdaq=(20500, 0.0006))
     items, failed = [], []
     for ind in INDICATORS:
         try:
@@ -261,11 +269,11 @@ def main():
             else:
                 rows, meta = fetch_series(ind)
             item = build_item(ind, rows, meta)
-            print(f"[ok]   {ind['key']:7s} {item['value']:>10} {item['signal']:6s} ({meta['source']}, {item['date']})")
+            print(f"[ok]   {ind['key']:7s} {item['value']:>10} {item['stageName']} ({meta['source']}, {item['date']})")
         except Exception as e:  # noqa: BLE001
             print(f"[fail] {ind['key']}: {e}", file=sys.stderr)
             failed.append(ind["key"])
-            if ind["key"] in prev_items:
+            if "stage" in prev_items.get(ind["key"], {}):
                 item = dict(prev_items[ind["key"]], stale=True)
             else:
                 continue
@@ -279,11 +287,11 @@ def main():
     data = dict(
         updated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         overall=overall(items), items=items, failed=failed,
-        rules=dict(vixYellow=VIX_YELLOW, vixRed=VIX_RED),
+        stages=STAGES, colors=COLORS,
     )
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"저장: {args.out} · 종합 {data['overall']['signal']} · 실패 {failed or '없음'}")
+    print(f"저장: {args.out} · 종합 {data['overall']['stageName']} · 실패 {failed or '없음'}")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 {
   "name": "시장 신호등",
   "short_name": "시장 신호등",
-  "description": "달러인덱스·미 10년물·구리·금·WTI·VIX·코스피 신호등",
+  "description": "달러인덱스·구리·미 10년물·VIX·유가·금·나스닥 5단계 신호등",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
