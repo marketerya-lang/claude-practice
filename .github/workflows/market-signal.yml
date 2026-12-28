@@ -1,10 +1,14 @@
 # 시장 신호등 데이터 갱신
-# 약 30분마다 시세를 받아 data.json 을 만들고 'market-signal-data' 브랜치에 올린다.
+# 하루 4회 시세를 받아 data.json 을 만들고 'market-signal-data' 브랜치에 올린다.
 # (master 기록이 지저분해지지 않도록 그 브랜치는 매번 커밋 1개로 덮어쓴다.)
 name: market-signal data
 
 on:
-  # 자동 실행(schedule)은 시세 출처가 정해질 때까지 꺼 둠 — 지금은 수동 실행만 가능
+  schedule:
+    # 하루 4회 (한국시간 07:23, 09:23, 16:23, 22:23), 월~토
+    # Alpha Vantage 무료 키가 하루 25회 제한이라(1회 실행당 3회 사용) 더 자주 돌리지 않는다.
+    - cron: "23 22 * * 0-5"
+    - cron: "23 0,7,13 * * 1-6"
   workflow_dispatch:
   push:
     branches: [master]

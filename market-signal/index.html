@@ -167,6 +167,7 @@ function render(d, offline){
         ${spark(i.series, i.ma20, i.ma60, color)}
       </div>
       <div class="reason">${esc(i.reason)}</div>${ma}
+      <div class="ma">기준일 ${esc(i.date)} · ${esc(i.source)}</div>
     </article>`;
   }).join("");
 }
