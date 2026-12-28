@@ -4,15 +4,8 @@
 name: market-signal data
 
 on:
-  schedule:
-    - cron: "7,37 * * * 1-5"   # 평일(UTC) 매시 7분·37분
-    - cron: "7 0-3 * * 6"      # 토요일 오전(KST) — 금요일 미국장 마감분 보정
+  # 자동 실행(schedule)은 시세 출처가 정해질 때까지 꺼 둠 — 지금은 수동 실행만 가능
   workflow_dispatch:
-  push:
-    branches: [master]
-    paths:
-      - "market-signal/fetch_data.py"
-      - ".github/workflows/market-signal.yml"
 
 permissions:
   contents: write
