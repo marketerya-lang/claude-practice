@@ -13,8 +13,14 @@
   TELEGRAM_BOT_TOKEN            내 텔레그램 봇 토큰
   TELEGRAM_CHAT_ID              결과를 받을 내 텔레그램 대화 ID (숫자)
 선택 환경변수:
-  WAIT_UNTIL=15:00   이 시각(한국시간)까지 기다렸다가 검색 시작
+  WAIT_UNTIL=15:00   판정 시각(한국시간). 과거 종가를 미리 받아 두고, 이 시각에 현재가를 받아 판정
   FORCE=1            휴장일·장 시작 전이어도 마지막 거래일 기준으로 결과를 보냄 (시험용)
+
+동작 순서:
+  1) 준비: 종목별 일봉을 받아 과거 14일 종가를 모은다 (느림 — 종목당 1회 조회)
+  2) WAIT_UNTIL 까지 대기
+  3) 판정: 30종목씩 묶어 현재가·시가를 받아(빠름) 볼린저밴드 하단 이탈 여부를 계산
+  4) 텔레그램 전송
 
 사용법:
   python3 scan.py                     # 검색 후 텔레그램 전송
@@ -44,7 +50,7 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PERIOD, MULT = 15, 2.0
-CALLS_PER_SEC = 8         # 시작 속도. 실제 속도는 아래에서 자동 조절
+CALLS_PER_SEC = 5         # 시작 속도. 실제 속도는 아래에서 자동 조절
 WORKERS = 8
 
 # 종목 마스터 파일 뒷부분(고정폭)의 필드 폭 — 한국투자증권 공식 샘플(stocks_info) 기준
@@ -135,8 +141,8 @@ def get_token():
 
 # 호출 속도는 스스로 조절한다: '초당 거래건수 초과'가 나오면 늦추고, 한동안 문제없으면 조금씩 올린다.
 # (한도는 계좌마다 다르고, API를 막 신청한 계좌는 며칠간 더 낮게 걸린다.)
-_lock, _next, _rate, _ok = threading.Lock(), [0.0], [float(CALLS_PER_SEC)], [0]
-RATE_MIN, RATE_MAX = 2.0, 16.0
+_lock, _next, _rate, _ok, _cut = threading.Lock(), [0.0], [float(CALLS_PER_SEC)], [0], [0.0]
+RATE_MIN, RATE_MAX = 2.5, 16.0
 
 
 def _throttle():
@@ -150,26 +156,27 @@ def _throttle():
 
 def _rate_limited():
     with _lock:
-        _rate[0] = max(RATE_MIN, _rate[0] * 0.7)
+        now = time.monotonic()
+        if now - _cut[0] > 2.0:           # 동시에 터진 오류 여러 건은 한 번만 반영
+            _cut[0] = now
+            _rate[0] = max(RATE_MIN, _rate[0] * 0.8)
+            _next[0] = max(_next[0], now + 1.0)   # 모두 1초 쉬고 다시 시작
         _ok[0] = 0
-        _next[0] = max(_next[0], time.monotonic() + 1.0)   # 모두 1초 쉬고 다시 시작
 
 
 def _succeeded():
     with _lock:
         _ok[0] += 1
-        if _ok[0] >= 100:
+        if _ok[0] >= 40:
             _ok[0] = 0
-            _rate[0] = min(RATE_MAX, _rate[0] + 0.5)
+            _rate[0] = min(RATE_MAX, _rate[0] + 0.3)
 
 
-def fetch_daily(token, code, start, end):
-    """일봉(수정주가) 목록을 오래된 날짜 순으로 반환: [(날짜, 시가, 종가, 거래량, 거래대금)]."""
-    url = BASE + "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice?" + urllib.parse.urlencode(dict(
-        FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code, FID_INPUT_DATE_1=start, FID_INPUT_DATE_2=end,
-        FID_PERIOD_DIV_CODE="D", FID_ORG_ADJ_PRC="0"))
+def _kis_get(token, path, tr_id, params):
+    """KIS GET 호출 공통부: 속도 조절·재시도 후 JSON 반환."""
+    url = BASE + path + "?" + urllib.parse.urlencode(params)
     headers = {"content-type": "application/json; charset=utf-8", "authorization": "Bearer " + token,
-               "appkey": APP_KEY, "appsecret": APP_SECRET, "tr_id": "FHKST03010100", "custtype": "P"}
+               "appkey": APP_KEY, "appsecret": APP_SECRET, "tr_id": tr_id, "custtype": "P"}
     last = None
     for attempt in range(10):
         _throttle()
@@ -197,30 +204,59 @@ def fetch_daily(token, code, start, end):
                 continue
             raise RuntimeError(last)
         _succeeded()
-        bars = []
-        for o in j.get("output2") or []:
-            try:
-                op, cl = float(o["stck_oprc"]), float(o["stck_clpr"])
-                if op > 0 and cl > 0:
-                    bars.append((o["stck_bsop_date"], op, cl, int(o.get("acml_vol") or 0),
-                                 int(o.get("acml_tr_pbmn") or 0)))
-            except (KeyError, ValueError, TypeError):
-                continue
-        return sorted(bars)
+        return j
     raise RuntimeError(last or "재시도 초과")
 
 
+def fetch_daily(token, code, start, end):
+    """일봉(수정주가) 목록을 오래된 날짜 순으로 반환: [(날짜, 시가, 종가, 거래량, 거래대금)]."""
+    j = _kis_get(token, "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice", "FHKST03010100", dict(
+        FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code, FID_INPUT_DATE_1=start, FID_INPUT_DATE_2=end,
+        FID_PERIOD_DIV_CODE="D", FID_ORG_ADJ_PRC="0"))
+    bars = []
+    for o in j.get("output2") or []:
+        try:
+            op, cl = float(o["stck_oprc"]), float(o["stck_clpr"])
+            if op > 0 and cl > 0:
+                bars.append((o["stck_bsop_date"], op, cl, int(o.get("acml_vol") or 0),
+                             int(o.get("acml_tr_pbmn") or 0)))
+        except (KeyError, ValueError, TypeError):
+            continue
+    return sorted(bars)
+
+
+MULTI = 30   # 관심종목(멀티종목) 시세조회는 한 번에 30종목까지
+
+
+def fetch_quotes(token, codes):
+    """여러 종목의 현재 시세를 한 번에: {코드: (시가, 현재가, 거래량, 거래대금)}. 거래 없는 종목은 빠진다."""
+    params = {}
+    for n, c in enumerate(codes, 1):
+        params[f"FID_COND_MRKT_DIV_CODE_{n}"] = "J"
+        params[f"FID_INPUT_ISCD_{n}"] = c
+    j = _kis_get(token, "/uapi/domestic-stock/v1/quotations/intstock-multprice", "FHKST11300006", params)
+    out = {}
+    for o in j.get("output") or []:
+        try:
+            op, pr, vol = float(o["inter2_oprc"]), float(o["inter2_prpr"]), int(o.get("acml_vol") or 0)
+            if op > 0 and pr > 0 and vol > 0:
+                out[o["inter_shrn_iscd"]] = (op, pr, vol, int(o.get("acml_tr_pbmn") or 0))
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
+
+
 # ---------- 판정 ----------
-def evaluate(bars):
-    """마지막 봉 기준 볼린저밴드(PERIOD, MULT)와 하단 이탈 여부. 봉이 모자라면 None."""
-    if len(bars) < PERIOD:
+def evaluate(hist, day):
+    """hist: 판정일 이전 일봉들, day: 판정일의 (날짜, 시가, 현재가, 거래량, 거래대금). 봉이 모자라면 None."""
+    if len(hist) < PERIOD - 1:
         return None
-    closes = [b[2] for b in bars[-PERIOD:]]
+    date, op, cl, vol, amt = day
+    closes = [b[2] for b in hist[-(PERIOD - 1):]] + [cl]
     mid = sum(closes) / PERIOD
     sd = math.sqrt(sum((c - mid) ** 2 for c in closes) / PERIOD)   # HTS와 같은 모표준편차
     lower, upper = mid - MULT * sd, mid + MULT * sd
-    date, op, cl, vol, amt = bars[-1]
-    prev = bars[-2][2] if len(bars) > 1 else cl
+    prev = hist[-1][2]
     body_top = max(op, cl)
     return dict(date=date, open=op, price=cl, lower=round(lower, 2), mid=round(mid, 2), upper=round(upper, 2),
                 hit=body_top < lower, gapPct=round((body_top / lower - 1) * 100, 2) if lower > 0 else 0,
@@ -229,16 +265,17 @@ def evaluate(bars):
 
 def selftest():
     flat = [(f"202612{d:02d}", 1000, 1000 + (d % 3) * 5, 1, 1) for d in range(1, 15)]
-    crash = flat + [("20261215", 900, 880, 1, 1)]          # 시가·종가 모두 급락 → 이탈
-    wick = flat + [("20261215", 1005, 880, 1, 1)]          # 시가는 밴드 안 → 몸통 일부만 이탈
-    calm = flat + [("20261215", 1000, 1005, 1, 1)]
-    r1, r2, r3 = evaluate(crash), evaluate(wick), evaluate(calm)
+    crash = ("20261215", 900, 880, 1, 1)          # 시가·종가 모두 급락 → 이탈
+    wick = ("20261215", 1005, 880, 1, 1)          # 시가는 밴드 안 → 몸통 일부만 이탈
+    calm = ("20261215", 1000, 1005, 1, 1)
+    r1, r2, r3 = evaluate(flat, crash), evaluate(flat, wick), evaluate(flat, calm)
     assert r1["hit"] and not r2["hit"] and not r3["hit"], (r1, r2, r3)
-    closes = [b[2] for b in crash]
+    closes = [b[2] for b in flat] + [880]
     mid = sum(closes) / 15
     sd = (sum((c - mid) ** 2 for c in closes) / 15) ** 0.5
     assert abs(r1["lower"] - (mid - 2 * sd)) < 0.01
-    assert evaluate(flat[:10]) is None
+    assert evaluate(flat[:10], crash) is None
+    assert evaluate(flat + [("20261214x", 1, 1, 1, 1)] * 0 + flat, crash)["lower"] == r1["lower"]   # 최근 14개만 사용
     assert sum(KOSPI_WIDTHS) <= KOSPI_TAIL and sum(KOSDAQ_WIDTHS) <= KOSDAQ_TAIL
     def line(tail, widths, idx, **kw):
         f = [" " * w for w in widths]
@@ -274,12 +311,14 @@ def _eok(v):
     return f"{v / 1e8:,.0f}억" if v >= 1e9 else f"{v / 1e8:,.1f}억"
 
 
-def build_messages(date, started, finished, live, scanned, errors, hits):
+def build_messages(date, started, finished, live, scanned, errors, hits, stale=0):
     """텔레그램 한 통(4096자) 제한에 맞춰 나눈 메시지 목록."""
     head = (f"📉 <b>볼린저밴드({PERIOD}, {MULT:g}) 하단 이탈</b>\n"
             f"{date[:4]}-{date[4:6]}-{date[6:]} · {started:%H:%M}~{finished:%H:%M} 검색 · 대상 {scanned:,}종목\n")
     if not live:
         head += "⚠️ 장중 검색이 아닌 종가 기준 결과입니다.\n"
+    if stale:
+        head += f"⚠️ {stale:,}종목은 현재가 일괄조회가 안 돼 준비 단계(판정 시각 이전) 가격으로 판정했습니다.\n"
     if errors:
         head += f"⚠️ 조회 실패 {errors}종목\n"
     if not hits:
@@ -352,49 +391,94 @@ def main():
 def run():
     stocks, excluded = load_universe()
     token = get_token()
-    if os.environ.get("WAIT_UNTIL"):
-        wait_until(os.environ["WAIT_UNTIL"])
+    force = os.environ.get("FORCE") == "1"
+    begun = datetime.now(KST)
+    today = begun.strftime("%Y%m%d")
+    start = (begun - timedelta(days=45)).strftime("%Y%m%d")
 
-    started = datetime.now(KST)
-    today = started.strftime("%Y%m%d")
-    start = (started - timedelta(days=45)).strftime("%Y%m%d")
-    results, errors = [], []
+    # 1) 준비: 종목별 일봉 (과거 종가)
+    bars_by, errors = {}, []
 
     def work(s):
         try:
-            return s, evaluate(fetch_daily(token, s["code"], start, today)), None
+            return s, fetch_daily(token, s["code"], start, today), None
         except Exception as e:  # noqa: BLE001
             return s, None, str(e)
 
     with ThreadPoolExecutor(WORKERS) as ex:
-        for s, r, err in ex.map(work, stocks):
+        for s, bars, err in ex.map(work, stocks):
             if err:
                 errors.append(f"{s['code']} {err}")
-            elif r:
-                results.append(dict(s, **r))
-    finished = datetime.now(KST)
-    print(f"[검색] {len(results)}종목 완료, 오류 {len(errors)}건, {(finished - started).total_seconds():.0f}초, "
-          f"마지막 속도 초당 {_rate[0]:.1f}건")
+            elif bars:
+                bars_by[s["code"]] = bars
+    took = (datetime.now(KST) - begun).total_seconds()
+    print(f"[준비] 일봉 {len(bars_by)}종목, 오류 {len(errors)}건, {took:.0f}초, 속도 초당 {_rate[0]:.1f}건")
     for e in errors[:5]:
         print("  오류 예:", e[:160], file=sys.stderr)
-    if not results:
+    if not bars_by:
         raise RuntimeError("시세를 한 종목도 받지 못했습니다. " + (errors[0][:200] if errors else ""))
 
     dates = {}
-    for r in results:
-        dates[r["date"]] = dates.get(r["date"], 0) + 1
-    bar_date = max(dates, key=dates.get)            # 대부분 종목의 마지막 봉 날짜
-    live = bar_date == today
-    if not live and os.environ.get("FORCE") != "1":
-        print(f"오늘({today}) 봉이 없습니다(휴장일 또는 장 시작 전). 마지막 거래일 {bar_date} — 보내지 않습니다.")
+    for bars in bars_by.values():
+        dates[bars[-1][0]] = dates.get(bars[-1][0], 0) + 1
+    last_date = max(dates, key=dates.get)            # 대부분 종목의 마지막 봉 날짜
+    live = last_date == today
+    if not live and not force:
+        print(f"오늘({today}) 봉이 없습니다(휴장일 또는 장 시작 전). 마지막 거래일 {last_date} — 보내지 않습니다.")
         return
-    traded = [r for r in results if r["date"] == bar_date]
-    hits = sorted((r for r in traded if r["hit"]), key=lambda r: r["gapPct"])
-    msgs = build_messages(bar_date, started, finished, live, len(traded), len(errors), hits)
+    day = today if live else last_date
+
+    # 2) 판정 시각까지 대기
+    if live and os.environ.get("WAIT_UNTIL"):
+        wait_until(os.environ["WAIT_UNTIL"])
+
+    # 3) 판정: 현재가 일괄조회
+    started = datetime.now(KST)
+    codes = list(bars_by)
+    chunks = [codes[i:i + MULTI] for i in range(0, len(codes), MULTI)]
+    quotes, qfail = {}, 0
+
+    def qwork(chunk):
+        try:
+            return fetch_quotes(token, chunk), None
+        except Exception as e:  # noqa: BLE001
+            return {}, str(e)
+
+    with ThreadPoolExecutor(4) as ex:
+        for got, err in ex.map(qwork, chunks):
+            quotes.update(got)
+            if err:
+                qfail += 1
+                if qfail <= 3:
+                    print("  일괄조회 오류 예:", err[:160], file=sys.stderr)
+    finished = datetime.now(KST)
+    print(f"[판정] 현재가 일괄조회 {len(quotes)}종목 (묶음 {len(chunks)}개 중 실패 {qfail}개), "
+          f"{(finished - started).total_seconds():.0f}초")
+
+    fallback = qfail > 0 or len(quotes) < len(codes) * 0.5   # 일괄조회가 통째로 안 된 경우 포함
+    name_of = {s["code"]: s for s in stocks}
+    results, stale, no_trade = [], 0, 0
+    for code, bars in bars_by.items():
+        hist = [b for b in bars if b[0] < day]
+        daybar = next((b for b in bars if b[0] == day), None)
+        q = quotes.get(code)
+        if q:
+            cur = (day, q[0], q[1], q[2], q[3])
+        elif daybar and daybar[3] > 0 and fallback:   # 일괄조회 실패분만 준비 단계 가격으로 대신한다
+            cur, stale = daybar, stale + 1
+        else:
+            no_trade += 1                              # 당일 거래 없음
+            continue
+        r = evaluate(hist, cur)
+        if r:
+            results.append(dict(name_of[code], **r))
+    hits = sorted((r for r in results if r["hit"]), key=lambda r: r["gapPct"])
+    msgs = build_messages(day, started, finished, live, len(results), len(errors), hits, stale)
     for m in msgs:
         send_telegram(m)
         time.sleep(1)
-    print(f"전송 완료: {bar_date} · 검색 {len(traded)}종목 · 이탈 {len(hits)}종목 · 메시지 {len(msgs)}통")
+    print(f"전송 완료: {day} · 판정 {len(results)}종목 · 이탈 {len(hits)}종목 · 거래없음 {no_trade} · "
+          f"준비가격 대체 {stale} · 메시지 {len(msgs)}통")
 
 
 if __name__ == "__main__":
