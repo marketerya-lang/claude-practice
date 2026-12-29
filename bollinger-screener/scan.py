@@ -2,17 +2,22 @@
 """볼린저밴드 하단 이탈 종목 검색기 (한국투자증권 KIS Open API).
 
 코스피·코스닥 보통주 전 종목의 일봉을 받아, 당일 캔들 몸통(시가와 현재가)이
-볼린저밴드(15일, 2배) 하단선 아래로 모두 나간 종목을 찾아 data.json 으로 저장한다.
+볼린저밴드(15일, 2배) 하단선 아래로 모두 나간 종목을 찾아 본인 텔레그램으로만 보낸다.
 표준 라이브러리만 사용한다.
+
+※ 한국투자증권 시세는 본인 투자 목적으로만 쓸 수 있고 제3자 제공·공개 배포가 금지되어 있다.
+   그래서 결과를 저장소·웹페이지·실행 로그 어디에도 남기지 않는다. (로그에는 종목 수만 찍는다)
 
 환경변수(깃허브 저장소 Secrets):
   KIS_APP_KEY, KIS_APP_SECRET   한국투자증권 실전투자 앱키·시크릿 (조회만 사용, 주문 기능 없음)
+  TELEGRAM_BOT_TOKEN            내 텔레그램 봇 토큰
+  TELEGRAM_CHAT_ID              결과를 받을 내 텔레그램 대화 ID (숫자)
 선택 환경변수:
   WAIT_UNTIL=15:00   이 시각(한국시간)까지 기다렸다가 검색 시작
-  FORCE=1            휴장일·장 시작 전이어도 마지막 거래일 기준으로 결과를 저장 (시험용)
+  FORCE=1            휴장일·장 시작 전이어도 마지막 거래일 기준으로 결과를 보냄 (시험용)
 
 사용법:
-  python3 scan.py --out out/data.json [--prev prev.json]
+  python3 scan.py                     # 검색 후 텔레그램 전송
   python3 scan.py --selftest          # 네트워크 없이 계산 로직 점검
 """
 import argparse
@@ -35,11 +40,12 @@ BASE = "https://openapi.koreainvestment.com:9443"
 MASTER_URL = "https://new.real.download.dws.co.kr/common/master/{}_code.mst.zip"
 APP_KEY = os.environ.get("KIS_APP_KEY", "").strip()
 APP_SECRET = os.environ.get("KIS_APP_SECRET", "").strip()
+TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PERIOD, MULT = 15, 2.0
 CALLS_PER_SEC = 12        # 공식 한도(초당 20건 안팎)보다 여유 있게
 WORKERS = 8
-HISTORY_DAYS = 20
 
 # 종목 마스터 파일 뒷부분(고정폭)의 필드 폭 — 한국투자증권 공식 샘플(stocks_info) 기준
 KOSPI_TAIL = 228
@@ -218,7 +224,64 @@ def selftest():
                    dict(warn="02"), dict(clearing="Y")):
             ok, ex = parse_master(line(tail, widths, idx, **kw), tail, widths, idx, "x")
             assert not ok and ex, kw
+    now = datetime.now(KST)
+    hit = dict(code="123456", name="가상<전자>", market="코스피", open=9800, price=9500, lower=10250.5,
+               gapPct=-4.39, chgPct=-6.1, amount=5.2e9)
+    one = build_messages("20261229", now, now, True, 2431, 0, [hit])
+    assert len(one) == 1 and "가상&lt;전자&gt;" in one[0] and "1종목" in one[0]
+    many = build_messages("20261229", now, now, False, 2431, 3, [hit] * 60)
+    assert len(many) > 1 and all(len(m) <= 4096 for m in many)
+    assert "없습니다" in build_messages("20261229", now, now, True, 2431, 0, [])[0]
     print("selftest 통과")
+
+
+# ---------- 텔레그램 ----------
+def _esc(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _eok(v):
+    return f"{v / 1e8:,.0f}억" if v >= 1e9 else f"{v / 1e8:,.1f}억"
+
+
+def build_messages(date, started, finished, live, scanned, errors, hits):
+    """텔레그램 한 통(4096자) 제한에 맞춰 나눈 메시지 목록."""
+    head = (f"📉 <b>볼린저밴드({PERIOD}, {MULT:g}) 하단 이탈</b>\n"
+            f"{date[:4]}-{date[4:6]}-{date[6:]} · {started:%H:%M}~{finished:%H:%M} 검색 · 대상 {scanned:,}종목\n")
+    if not live:
+        head += "⚠️ 장중 검색이 아닌 종가 기준 결과입니다.\n"
+    if errors:
+        head += f"⚠️ 조회 실패 {errors}종목\n"
+    if not hits:
+        return [head + "\n조건에 맞는 종목이 없습니다."]
+    head += f"<b>{len(hits)}종목</b> (이탈폭 큰 순)\n"
+    blocks = []
+    for n, r in enumerate(hits, 1):
+        url = f"https://m.stock.naver.com/domestic/stock/{r['code']}/total"
+        blocks.append(
+            f"\n{n}. <a href=\"{url}\">{_esc(r['name'])}</a> <code>{r['code']}</code> {r['market']}\n"
+            f"   현재가 {r['price']:,.0f}원 ({r['chgPct']:+.2f}%) · 이탈폭 {r['gapPct']:.2f}%\n"
+            f"   시가 {r['open']:,.0f} · 하단선 {r['lower']:,.0f} · 거래대금 {_eok(r['amount'])}\n")
+    msgs, cur = [], head
+    for b in blocks:
+        if len(cur) + len(b) > 3800:
+            msgs.append(cur)
+            cur = ""
+        cur += b
+    msgs.append(cur + "\n조건 검색 결과일 뿐이며 매수 추천이 아닙니다.")
+    return msgs
+
+
+def send_telegram(text):
+    body = json.dumps(dict(chat_id=TG_CHAT, text=text, parse_mode="HTML",
+                           disable_web_page_preview=True)).encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=body,
+                                 headers={"content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            json.loads(r.read())
+    except urllib.error.HTTPError as e:   # 주소에 토큰이 들어 있으므로 주소는 로그에 남기지 않는다
+        raise RuntimeError(f"텔레그램 전송 실패: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:160]}") from None
 
 
 # ---------- 실행 ----------
@@ -236,16 +299,27 @@ def wait_until(hhmm):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out")
-    ap.add_argument("--prev")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-    if not (APP_KEY and APP_SECRET):
-        print("KIS_APP_KEY / KIS_APP_SECRET 이 없어 건너뜁니다. (저장소 Secrets 에 넣어 주세요)")
+    missing = [n for n, v in (("KIS_APP_KEY", APP_KEY), ("KIS_APP_SECRET", APP_SECRET),
+                              ("TELEGRAM_BOT_TOKEN", TG_TOKEN), ("TELEGRAM_CHAT_ID", TG_CHAT)) if not v]
+    if missing:
+        print("아직 설정되지 않은 값이 있어 건너뜁니다: " + ", ".join(missing))
         return
+    try:
+        run()
+    except Exception as e:  # noqa: BLE001
+        print(f"실패: {e}", file=sys.stderr)
+        try:
+            send_telegram("⚠️ 볼린저 검색기 실행 실패\n" + _esc(str(e))[:500])
+        except Exception as e2:  # noqa: BLE001
+            print(e2, file=sys.stderr)
+        sys.exit(1)
 
+
+def run():
     stocks, excluded = load_universe()
     token = get_token()
     if os.environ.get("WAIT_UNTIL"):
@@ -273,8 +347,7 @@ def main():
     for e in errors[:5]:
         print("  오류 예:", e[:160], file=sys.stderr)
     if not results:
-        print("받은 데이터가 없어 저장하지 않습니다.", file=sys.stderr)
-        sys.exit(1)
+        raise RuntimeError("시세를 한 종목도 받지 못했습니다. " + (errors[0][:200] if errors else ""))
 
     dates = {}
     for r in results:
@@ -282,29 +355,15 @@ def main():
     bar_date = max(dates, key=dates.get)            # 대부분 종목의 마지막 봉 날짜
     live = bar_date == today
     if not live and os.environ.get("FORCE") != "1":
-        print(f"오늘({today}) 봉이 없습니다(휴장일 또는 장 시작 전). 마지막 거래일 {bar_date} — 저장하지 않습니다.")
+        print(f"오늘({today}) 봉이 없습니다(휴장일 또는 장 시작 전). 마지막 거래일 {bar_date} — 보내지 않습니다.")
         return
     traded = [r for r in results if r["date"] == bar_date]
     hits = sorted((r for r in traded if r["hit"]), key=lambda r: r["gapPct"])
-    keep = ("code", "name", "market", "open", "price", "lower", "mid", "gapPct", "chgPct", "volume", "amount")
-    run = dict(
-        date=f"{bar_date[:4]}-{bar_date[4:6]}-{bar_date[6:]}",
-        scannedAt=started.isoformat(timespec="seconds"), finishedAt=finished.isoformat(timespec="seconds"),
-        live=live, scanned=len(traded), noTrade=len(results) - len(traded), errors=len(errors),
-        matched=[{k: r[k] for k in keep} for r in hits],
-    )
-    history = []
-    if args.prev:
-        try:
-            with open(args.prev, encoding="utf-8") as f:
-                history = [h for h in json.load(f).get("runs", []) if h.get("date") != run["date"]]
-        except Exception as e:  # noqa: BLE001
-            print(f"[warn] 이전 결과 없음: {e}", file=sys.stderr)
-    data = dict(updated=finished.isoformat(timespec="seconds"), period=PERIOD, mult=MULT,
-                excluded=excluded, runs=([run] + history)[:HISTORY_DAYS])
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"저장: {args.out} · {run['date']} · 검색 {run['scanned']}종목 중 {len(hits)}종목 이탈")
+    msgs = build_messages(bar_date, started, finished, live, len(traded), len(errors), hits)
+    for m in msgs:
+        send_telegram(m)
+        time.sleep(1)
+    print(f"전송 완료: {bar_date} · 검색 {len(traded)}종목 · 이탈 {len(hits)}종목 · 메시지 {len(msgs)}통")
 
 
 if __name__ == "__main__":
