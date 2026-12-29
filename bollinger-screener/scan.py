@@ -44,7 +44,7 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PERIOD, MULT = 15, 2.0
-CALLS_PER_SEC = 12        # 공식 한도(초당 20건 안팎)보다 여유 있게
+CALLS_PER_SEC = 8         # 시작 속도. 실제 속도는 아래에서 자동 조절
 WORKERS = 8
 
 # 종목 마스터 파일 뒷부분(고정폭)의 필드 폭 — 한국투자증권 공식 샘플(stocks_info) 기준
@@ -133,16 +133,34 @@ def get_token():
     raise RuntimeError(f"한국투자증권 서버(openapi.koreainvestment.com:9443)에 연결하지 못했습니다: {last}")
 
 
-_lock, _next = threading.Lock(), [0.0]
+# 호출 속도는 스스로 조절한다: '초당 거래건수 초과'가 나오면 늦추고, 한동안 문제없으면 조금씩 올린다.
+# (한도는 계좌마다 다르고, API를 막 신청한 계좌는 며칠간 더 낮게 걸린다.)
+_lock, _next, _rate, _ok = threading.Lock(), [0.0], [float(CALLS_PER_SEC)], [0]
+RATE_MIN, RATE_MAX = 2.0, 16.0
 
 
 def _throttle():
     with _lock:
         now = time.monotonic()
         wait = _next[0] - now
-        _next[0] = max(now, _next[0]) + 1.0 / CALLS_PER_SEC
+        _next[0] = max(now, _next[0]) + 1.0 / _rate[0]
     if wait > 0:
         time.sleep(wait)
+
+
+def _rate_limited():
+    with _lock:
+        _rate[0] = max(RATE_MIN, _rate[0] * 0.7)
+        _ok[0] = 0
+        _next[0] = max(_next[0], time.monotonic() + 1.0)   # 모두 1초 쉬고 다시 시작
+
+
+def _succeeded():
+    with _lock:
+        _ok[0] += 1
+        if _ok[0] >= 100:
+            _ok[0] = 0
+            _rate[0] = min(RATE_MAX, _rate[0] + 0.5)
 
 
 def fetch_daily(token, code, start, end):
@@ -153,7 +171,7 @@ def fetch_daily(token, code, start, end):
     headers = {"content-type": "application/json; charset=utf-8", "authorization": "Bearer " + token,
                "appkey": APP_KEY, "appsecret": APP_SECRET, "tr_id": "FHKST03010100", "custtype": "P"}
     last = None
-    for attempt in range(5):
+    for attempt in range(10):
         _throttle()
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r:
@@ -161,8 +179,11 @@ def fetch_daily(token, code, start, end):
         except urllib.error.HTTPError as e:
             txt = e.read().decode("utf-8", "replace")
             last = f"HTTP {e.code} {txt[:120]}"
-            if "EGW00201" in txt or e.code in (429, 500, 502, 503):
-                time.sleep(0.5 * (attempt + 1))   # 호출량 초과·일시 오류 → 잠시 쉬고 재시도
+            if "EGW00201" in txt or e.code == 429:
+                _rate_limited()                   # 호출량 초과 → 전체 속도를 늦추고 재시도
+                continue
+            if e.code in (500, 502, 503):
+                time.sleep(0.5 * (attempt + 1))   # 일시 오류 → 잠시 쉬고 재시도
                 continue
             raise RuntimeError(last) from None
         except (urllib.error.URLError, TimeoutError) as e:
@@ -172,9 +193,10 @@ def fetch_daily(token, code, start, end):
         if j.get("rt_cd") != "0":
             last = f"{j.get('msg_cd')} {j.get('msg1')}"
             if j.get("msg_cd") == "EGW00201":
-                time.sleep(0.5 * (attempt + 1))
+                _rate_limited()
                 continue
             raise RuntimeError(last)
+        _succeeded()
         bars = []
         for o in j.get("output2") or []:
             try:
@@ -351,7 +373,8 @@ def run():
             elif r:
                 results.append(dict(s, **r))
     finished = datetime.now(KST)
-    print(f"[검색] {len(results)}종목 완료, 오류 {len(errors)}건, {(finished - started).total_seconds():.0f}초")
+    print(f"[검색] {len(results)}종목 완료, 오류 {len(errors)}건, {(finished - started).total_seconds():.0f}초, "
+          f"마지막 속도 초당 {_rate[0]:.1f}건")
     for e in errors[:5]:
         print("  오류 예:", e[:160], file=sys.stderr)
     if not results:
