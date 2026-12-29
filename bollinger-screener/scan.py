@@ -116,13 +116,21 @@ def load_universe():
 # ---------- KIS API ----------
 def get_token():
     body = json.dumps(dict(grant_type="client_credentials", appkey=APP_KEY, appsecret=APP_SECRET)).encode()
-    req = urllib.request.Request(BASE + "/oauth2/tokenP", data=body,
-                                 headers={"content-type": "application/json; charset=utf-8"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read())["access_token"]
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"토큰 발급 실패: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:200]}") from None
+    last = None
+    for attempt in range(3):
+        req = urllib.request.Request(BASE + "/oauth2/tokenP", data=body,
+                                     headers={"content-type": "application/json; charset=utf-8"})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.loads(r.read())["access_token"]
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(
+                f"한국투자증권 토큰 발급 실패: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:200]}") from None
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = e
+            print(f"[토큰] 한국투자증권 서버 연결 실패({attempt + 1}/3): {e}", file=sys.stderr)
+            time.sleep(5)
+    raise RuntimeError(f"한국투자증권 서버(openapi.koreainvestment.com:9443)에 연결하지 못했습니다: {last}")
 
 
 _lock, _next = threading.Lock(), [0.0]
