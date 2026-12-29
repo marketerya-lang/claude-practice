@@ -27,6 +27,7 @@
   python3 scan.py --selftest          # 네트워크 없이 계산 로직 점검
 """
 import argparse
+import http.client
 import io
 import json
 import math
@@ -50,7 +51,7 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PERIOD, MULT = 15, 2.0
-CALLS_PER_SEC = 5         # 시작 속도. 실제 속도는 아래에서 자동 조절
+CALLS_PER_SEC = 3         # 시작 속도. 실제 속도는 아래에서 자동 조절
 WORKERS = 8
 
 # 종목 마스터 파일 뒷부분(고정폭)의 필드 폭 — 한국투자증권 공식 샘플(stocks_info) 기준
@@ -193,8 +194,8 @@ def _kis_get(token, path, tr_id, params):
                 time.sleep(0.5 * (attempt + 1))   # 일시 오류 → 잠시 쉬고 재시도
                 continue
             raise RuntimeError(last) from None
-        except (urllib.error.URLError, TimeoutError) as e:
-            last = f"연결 오류: {e}"
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
+            last = f"연결 오류: {e}"                # 서버가 응답 없이 끊은 경우 포함
             time.sleep(0.5 * (attempt + 1))
             continue
         if j.get("rt_cd") != "0":
