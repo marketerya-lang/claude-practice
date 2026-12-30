@@ -247,6 +247,18 @@ def fetch_quotes(token, codes):
     return out
 
 
+def fetch_strength(token, code):
+    """당일 체결강도(매수체결량 ÷ 매도체결량 × 100). 못 받으면 None."""
+    j = _kis_get(token, "/uapi/domestic-stock/v1/quotations/inquire-ccnl", "FHKST01010300",
+                 dict(FID_COND_MRKT_DIV_CODE="J", FID_INPUT_ISCD=code))
+    for o in j.get("output") or []:
+        try:
+            return float(o["tday_rltv"])
+        except (KeyError, ValueError, TypeError):
+            continue
+    return None
+
+
 # ---------- 판정 ----------
 def evaluate(hist, day):
     """hist: 판정일 이전 일봉들, day: 판정일의 (날짜, 시가, 현재가, 거래량, 거래대금). 봉이 모자라면 None."""
@@ -296,7 +308,9 @@ def selftest():
     hit = dict(code="123456", name="가상<전자>", market="코스피", open=9800, price=9500, lower=10250.5,
                gapPct=-4.39, chgPct=-6.1, amount=5.2e9)
     one = build_messages("20261229", now, now, True, 2431, 0, [hit])
-    assert len(one) == 1 and "가상&lt;전자&gt;" in one[0] and "1종목" in one[0]
+    assert len(one) == 1 and "가상&lt;전자&gt;" in one[0] and "1종목" in one[0] and "조회 실패" in one[0]
+    two = build_messages("20261229", now, now, True, 2431, 0, [dict(hit, strength=132.5), dict(hit, strength=None)])
+    assert "체결강도 높은 순" in two[0] and "체결강도 132.5" in two[0] and "체결강도 -" in two[0]
     many = build_messages("20261229", now, now, False, 2431, 3, [hit] * 60)
     assert len(many) > 1 and all(len(m) <= 4096 for m in many)
     assert "없습니다" in build_messages("20261229", now, now, True, 2431, 0, [])[0]
@@ -324,14 +338,17 @@ def build_messages(date, started, finished, live, scanned, errors, hits, stale=0
         head += f"⚠️ 조회 실패 {errors}종목\n"
     if not hits:
         return [head + "\n조건에 맞는 종목이 없습니다."]
-    head += f"<b>{len(hits)}종목</b> (이탈폭 큰 순)\n"
+    ranked = any(r.get("strength") is not None for r in hits)
+    head += f"<b>{len(hits)}종목</b> ({'체결강도 높은 순' if ranked else '이탈폭 큰 순 · 체결강도 조회 실패'})\n"
     blocks = []
     for n, r in enumerate(hits, 1):
         url = f"https://m.stock.naver.com/domestic/stock/{r['code']}/total"
         blocks.append(
             f"\n{n}. <a href=\"{url}\">{_esc(r['name'])}</a> <code>{r['code']}</code> {r['market']}\n"
-            f"   현재가 {r['price']:,.0f}원 ({r['chgPct']:+.2f}%) · 이탈폭 {r['gapPct']:.2f}%\n"
-            f"   시가 {r['open']:,.0f} · 하단선 {r['lower']:,.0f} · 거래대금 {_eok(r['amount'])}\n")
+            f"   체결강도 {('%.1f' % r['strength']) if r.get('strength') is not None else '-'} · "
+            f"현재가 {r['price']:,.0f}원 ({r['chgPct']:+.2f}%)\n"
+            f"   이탈폭 {r['gapPct']:.2f}% · "
+            f"시가 {r['open']:,.0f} · 하단선 {r['lower']:,.0f} · 거래대금 {_eok(r['amount'])}\n")
     msgs, cur = [], head
     for b in blocks:
         if len(cur) + len(b) > 3800:
@@ -474,6 +491,22 @@ def run():
         if r:
             results.append(dict(name_of[code], **r))
     hits = sorted((r for r in results if r["hit"]), key=lambda r: r["gapPct"])
+
+    # 이탈 종목만 체결강도를 받아 높은 순으로 정렬 (실패하면 이탈폭 순 그대로)
+    def swork(r):
+        try:
+            return fetch_strength(token, r["code"])
+        except Exception:  # noqa: BLE001
+            return None
+
+    with ThreadPoolExecutor(4) as ex:
+        for r, st in zip(hits, ex.map(swork, hits)):
+            r["strength"] = st
+    got = sum(1 for r in hits if r["strength"] is not None)
+    if got:
+        hits.sort(key=lambda r: (r["strength"] is None, -(r["strength"] or 0), r["gapPct"]))
+    finished = datetime.now(KST)
+    print(f"[체결강도] 이탈 {len(hits)}종목 중 {got}종목 조회")
     msgs = build_messages(day, started, finished, live, len(results), len(errors), hits, stale)
     for m in msgs:
         send_telegram(m)
