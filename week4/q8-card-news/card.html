@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>겨울철 아이와 주말농장 카드뉴스</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #888; font-family: "Noto Serif CJK KR", serif; }
+  .card {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: #FBF3E4; color: #5A3E2B;
+    padding: 110px 96px 96px; display: flex; flex-direction: column;
+    word-break: keep-all;
+  }
+  .card + .card { margin-top: 40px; }
+  /* 장마다 다른 따뜻한 파스텔 배경 + 포인트 색 */
+  #c2 { background: #FCE0CC; --accent: #D0622E; --line: #E9B596; }
+  #c3 { background: #E3EFD5; --accent: #5E7A3A; --line: #B5CB9B; }
+  #c4 { background: #FFF0B8; --accent: #C58A10; --line: #E6CC7A; }
+  #c5 { background: #F8D9DE; --accent: #B63E5C; --line: #E7AAB7; }
+  #c2 .kicker, #c3 .kicker, #c4 .kicker, #c5 .kicker { color: var(--accent); }
+  #c2 .bar, #c3 .bar, #c4 .bar, #c5 .bar { background: var(--accent); }
+  #c2 .footer, #c3 .footer, #c4 .footer, #c5 .footer { border-top-color: var(--line); }
+  .pagenum {
+    position: absolute; top: 96px; right: 96px;
+    font-size: 40px; letter-spacing: 3px; color: #8C7460; font-weight: 700;
+  }
+  .kicker {
+    font-size: 46px; letter-spacing: 3px; color: #C8553D; font-weight: 700;
+  }
+  .bar { width: 140px; height: 10px; background: #C8553D; border-radius: 5px; margin: 36px 0 60px; }
+  .title {
+    font-size: 118px; line-height: 1.26; font-weight: 900; color: #5A3E2B;
+  }
+  .body { margin-top: 20px; }
+  .body p {
+    font-size: 76px; line-height: 1.4; font-weight: 700; color: #4A3224;
+    margin-bottom: 56px;
+  }
+  .footer {
+    position: absolute; left: 96px; right: 96px; bottom: 88px;
+    border-top: 2px solid #D9C7AE; padding-top: 34px;
+    font-size: 40px; letter-spacing: 1px; color: #6B7F45; font-weight: 700;
+    display: flex; justify-content: space-between;
+  }
+  /* 1장: AI 배경 그림 + 크림색 그라데이션 */
+  .cover {
+    background: url("assets/bg.png") center / cover no-repeat;
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(251,243,228,0.94) 0%, rgba(251,243,228,0.82) 42%, rgba(251,243,228,0.0) 72%);
+  }
+  .cover > .kicker, .cover > .bar, .cover > .title { position: relative; }
+  .cover .footer {
+    left: 0; right: 0; bottom: 0; padding: 40px 96px 48px; border-top: none;
+    background: rgba(251,243,228,0.94);
+  }
+  .cover .title { font-size: 124px; }
+  .cover .title span { color: #C8553D; }
+</style>
+</head>
+<body>
+
+<!-- 1장 -->
+<section class="card cover" id="c1">
+  <div class="pagenum">01 / 05</div>
+  <div class="kicker">겨울철 아이와 주말농장</div>
+  <div class="bar"></div>
+  <h1 class="title">추운 주말,<br>키즈카페 말고<br><span>딸기밭</span> 어때요?</h1>
+  <div class="footer"><span>겨울철 아이와 주말농장</span><span>01</span></div>
+</section>
+
+<!-- 2장 -->
+<section class="card" id="c2">
+  <div class="pagenum">02 / 05</div>
+  <div class="kicker">따뜻하고 신나요</div>
+  <div class="bar"></div>
+  <div class="body">
+    <p>비닐하우스 안이라 한겨울에도 외투를 벗고 편하게 놀 수 있어요.</p>
+    <p>아이가 빨간 딸기를 직접 따 보고 바로 맛볼 수 있어요.</p>
+  </div>
+  <div class="footer"><span>겨울철 아이와 주말농장</span><span>02</span></div>
+</section>
+
+<!-- 3장 -->
+<section class="card" id="c3">
+  <div class="pagenum">03 / 05</div>
+  <div class="kicker">농장 고르는 법</div>
+  <div class="bar"></div>
+  <div class="body">
+    <p>농장을 고를 때는 허리 높이에서 딸기를 따는 고설재배인지 확인하세요.</p>
+    <p>4살 전후라면 가위 대신 줄기를 살짝 꺾어 따는 곳이 더 안전해요.</p>
+  </div>
+  <div class="footer"><span>겨울철 아이와 주말농장</span><span>03</span></div>
+</section>
+
+<!-- 4장 -->
+<section class="card" id="c4">
+  <div class="pagenum">04 / 05</div>
+  <div class="kicker">예약과 준비</div>
+  <div class="bar"></div>
+  <div class="body">
+    <p>인기 있는 주말 오전 타임은 1~2주 전에 마감되니 미리 예약하세요.</p>
+    <p>물티슈, 여벌 옷, 따뜻한 겉옷을 챙기면 훨씬 편해요.</p>
+  </div>
+  <div class="footer"><span>겨울철 아이와 주말농장</span><span>04</span></div>
+</section>
+
+<!-- 5장 -->
+<section class="card" id="c5">
+  <div class="pagenum">05 / 05</div>
+  <div class="kicker">한 줄 정리</div>
+  <div class="bar"></div>
+  <div class="body">
+    <p>겨울 주말 나들이, 아이와 딸기 따기로 따뜻하게 보내세요.</p>
+    <p>아이에게 농부에 대한 감사함을 가르치세요.</p>
+  </div>
+  <div class="footer"><span>겨울철 아이와 주말농장</span><span>05</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "q6-my-midjourney",
+  "version": "1.0.0",
+  "description": "나만의 미드저니 - 프롬프트로 그림을 만드는 AI 이미지 갤러리",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^5.1.0" }
+}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가격 탐정 보고서 — 물건 3개 비교</title>
+<style>
+  :root {
+    --ink: #1c2430; --sub: #5b6676; --line: #dfe4ea; --paper: #f6f4ef; --card: #ffffff;
+    --buy: #1f7a4d; --buy-bg: #e4f3ea; --other: #9a5a00; --other-bg: #fbeed6; --wait: #2b5fa8; --wait-bg: #e3edf9;
+    --warn-bg: #fff6dd; --warn-line: #e6c65c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 20px 72px; }
+  header h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--sub); }
+  h2 { font-size: 21px; margin: 44px 0 14px; letter-spacing: -0.01em; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 14px 18px; margin-top: 22px; font-size: 15px; }
+  .note strong { display: block; margin-bottom: 4px; }
+  .note ul { margin: 0; padding-left: 20px; }
+  .scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 15px; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { background: #eef1f5; font-size: 14px; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .best { font-weight: 700; }
+  .small { color: var(--sub); font-size: 13px; }
+  .tag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .tag.buy { background: var(--buy-bg); color: var(--buy); }
+  .tag.other { background: var(--other-bg); color: var(--other); }
+  .tag.wait { background: var(--wait-bg); color: var(--wait); }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-top: 18px; }
+  .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 6px; }
+  .item-head h3 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .verdict { font-size: 16px; margin: 10px 0 16px; padding: 14px 16px; border-radius: 10px; }
+  .verdict.buy { background: var(--buy-bg); }
+  .verdict.other { background: var(--other-bg); }
+  .verdict ul { margin: 6px 0 0; padding-left: 20px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .box h4 { margin: 0 0 6px; font-size: 15px; }
+  .box ol { margin: 0; padding-left: 20px; }
+  .box.good h4 { color: var(--buy); }
+  .box.bad h4 { color: #a23a2a; }
+  .prices { margin: 16px 0; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; height: 300px; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  .shots figcaption { font-size: 13px; color: var(--sub); margin-top: 4px; }
+  a { color: #1d5fb8; }
+  footer { margin-top: 44px; color: var(--sub); font-size: 13px; }
+  @media (max-width: 720px) { .cols, .shots { grid-template-columns: 1fr; } header h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>가격 탐정 보고서</h1>
+  <p>2026-12-25 조사 · 다나와, 11번가 · 물건 3개 · 근거 자료는 <a href="탐정수첩.md">탐정수첩.md</a></p>
+</header>
+
+<div class="note">
+  <strong>읽기 전에</strong>
+  <ul>
+    <li>쿠팡·네이버쇼핑은 자동 접속을 막아서 조사하지 못했습니다. 열리는 쇼핑몰인 다나와·11번가로 바꿨습니다.</li>
+    <li>11번가는 중간부터 상세 화면이 막혀, 2·3번 물건은 검색 결과 화면의 값만 적었습니다. 도착 예정일이 "확인 못 함"인 까닭입니다.</li>
+    <li>다나와는 가격비교 사이트입니다. 다나와 칸의 값은 다나와가 보여 준 최저가 쇼핑몰의 값이고, 그 쇼핑몰에 들어가 다시 확인하지는 않았습니다.</li>
+    <li>최종 가격 = 판매가 + 배송비. 카드 할인·쿠폰·적립금은 넣지 않았습니다.</li>
+  </ul>
+</div>
+
+<h2>한눈에 비교</h2>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th>물건</th>
+      <th>다나와 최종 가격</th>
+      <th>11번가 최종 가격</th>
+      <th>도착 예정일</th>
+      <th>별점 (리뷰 수)</th>
+      <th>판단</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>인스타360 GO Ultra</strong><br><span class="small">크리에이터 번들</span></td>
+      <td class="num"><span class="best">497,980원</span><br><span class="small">옥션 · 무료배송</span></td>
+      <td class="num">548,000원<br><span class="small">공식지정점 · 무료배송</span></td>
+      <td>11번가 12/29(화) 이내<br><span class="small">다나와는 날짜 표시 없음</span></td>
+      <td class="num">다나와 4.7 (39)<br>11번가 5.0 (2)</td>
+      <td><span class="tag buy">지금 사라</span></td>
+    </tr>
+    <tr>
+      <td><strong>오즈모 액션5 Pro</strong><br><span class="small">스탠다드 콤보</span></td>
+      <td class="num"><span class="best">430,590원</span><br><span class="small">쿠팡 · 무료배송</span></td>
+      <td class="num">453,740원<br><span class="small">DJI 공식 수입원 · 무료배송</span></td>
+      <td>확인 못 함</td>
+      <td class="num">다나와 4.9 (110)<br>11번가 4.8 (6)</td>
+      <td><span class="tag buy">지금 사라</span></td>
+    </tr>
+    <tr>
+      <td><strong>맥미니 M6</strong><br><span class="small">32GB는 없음 → 24GB / 512GB</span></td>
+      <td class="num"><span class="best">2,199,000원</span><br><span class="small">온에디트 · 무료배송</span></td>
+      <td class="num">2,450,000원<br><span class="small">전자제품프라자 · 무료배송</span></td>
+      <td>확인 못 함<br><span class="small">16GB 모델은 11번가 내일 도착</span></td>
+      <td class="num">다나와 5.0 (3)<br>11번가 리뷰 없음</td>
+      <td><span class="tag other">다른 걸 사라</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>물건별 판단과 이유</h2>
+
+<!-- 1 -->
+<section class="item">
+  <div class="item-head">
+    <h3>1. 인스타360 GO Ultra 크리에이터 번들</h3>
+    <span class="tag buy">지금 사라</span>
+  </div>
+  <div class="verdict buy">
+    <strong>출시가보다 약 12만 원 싸고, 이번 달 가격 그래프에서도 낮은 쪽에 있습니다.</strong>
+    <ul>
+      <li>출시가 616,000원 → 다나와 최저가 497,980원 (약 19% 낮음). 백화점·홈쇼핑은 아직 686,000원에 팝니다.</li>
+      <li>날짜가 확실한 쪽을 원하면 11번가 공식지정점 548,000원, 12/29(화) 이내 도착.</li>
+      <li>조건: 낮 야외·일상 기록용일 때만 권합니다. 실내나 어두운 곳에서 주로 찍는다면 리뷰에서 불만이 나온 부분이라 2번 오즈모가 더 맞습니다.</li>
+    </ul>
+  </div>
+  <div class="cols">
+    <div class="box good">
+      <h4>좋은 점</h4>
+      <ol>
+        <li>작고 가벼워 옷·목걸이에 자석으로 붙여 두 손 없이 찍는다</li>
+        <li>아이·가족 일상, 러닝·테니스처럼 폰 들기 어려운 순간에 좋다</li>
+        <li>조작이 쉽고 앱 연동이 편하다</li>
+      </ol>
+    </div>
+    <div class="box bad">
+      <h4>아쉬운 점</h4>
+      <ol>
+        <li>비싸고, 액세서리도 따로 사면 몇만 원씩 든다</li>
+        <li>어두운 곳에 약하다. 실내용으로는 권하지 않는다는 평</li>
+        <li>배터리와 발열을 신경 써야 한다</li>
+      </ol>
+    </div>
+  </div>
+  <p class="prices small">링크: <a href="https://prod.danawa.com/info/?pcode=96482285">다나와</a> · <a href="https://www.11st.co.kr/products/8987806176">11번가</a> · 11번가에는 같은 이름으로 747,000원~1,090,200원에 파는 판매자도 있으니 판매자를 확인하세요.</p>
+  <div class="shots">
+    <figure><img src="screenshots/1_인스타360_고울트라_다나와.png" alt="다나와의 인스타360 GO Ultra 크리에이터 번들 가격비교 화면"><figcaption>다나와 상품 화면</figcaption></figure>
+    <figure><img src="screenshots/1_인스타360_고울트라_11번가.png" alt="11번가의 인스타360 GO Ultra 크리에이터 번들 검색 결과 화면"><figcaption>11번가 검색 결과 화면</figcaption></figure>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="item">
+  <div class="item-head">
+    <h3>2. DJI 오즈모 액션5 Pro (스탠다드 콤보)</h3>
+    <span class="tag buy">지금 사라</span>
+  </div>
+  <div class="verdict buy">
+    <strong>세 물건 중 리뷰가 가장 많고 별점도 가장 높은데, 후속 모델보다 약 10만 원 쌉니다.</strong>
+    <ul>
+      <li>다나와 최저가 430,590원 (출시가 509,000원). 후속 오즈모 액션6 스탠다드 콤보는 537,540원입니다.</li>
+      <li>별점 4.9, 리뷰 110개. 배터리·화질·어두운 곳 촬영에 대한 칭찬이 구체적입니다.</li>
+      <li>주의: 스탠다드 콤보에는 삼각대·셀카봉이 없습니다. 오래 찍을 계획이면 배터리 3개가 든 어드벤처 콤보(581,140원)를 보세요.</li>
+      <li>최신 기종이 꼭 필요하면 액션6를 사는 편이 맞고, 그 경우엔 이 판단이 "다른 걸 사라"로 바뀝니다.</li>
+    </ul>
+  </div>
+  <div class="cols">
+    <div class="box good">
+      <h4>좋은 점</h4>
+      <ol>
+        <li>배터리가 오래 간다 (구매자 실측: 4K 약 2시간, 1080p 약 3시간)</li>
+        <li>화질이 좋고 밤이나 물속에서도 잘 나온다</li>
+        <li>자석 마운트가 편하고 메뉴가 직관적이다. 내장 47GB</li>
+      </ol>
+    </div>
+    <div class="box bad">
+      <h4>아쉬운 점</h4>
+      <ol>
+        <li>삼각대·셀카봉을 따로 사야 하고 정품 액세서리가 비싸다</li>
+        <li>실내 자동 모드에서 전등이 깜빡이듯 찍힌다</li>
+        <li>재고 없이 팔아 2주 걸렸다는 경험담이 있다</li>
+      </ol>
+    </div>
+  </div>
+  <p class="prices small">링크: <a href="https://prod.danawa.com/info/?pcode=67404887">다나와</a> · <a href="https://www.11st.co.kr/products/7562105807">11번가</a> · 재고 지연 경험담이 있으니 주문 전에 판매 화면의 도착 예정일을 꼭 확인하세요.</p>
+  <div class="shots">
+    <figure><img src="screenshots/2_오즈모액션5프로_다나와.png" alt="다나와의 오즈모 액션5 Pro 스탠다드 콤보 가격비교 화면"><figcaption>다나와 상품 화면</figcaption></figure>
+    <figure><img src="screenshots/2_오즈모액션5프로_11번가.png" alt="11번가의 오즈모 액션5 Pro 스탠다드 콤보 검색 결과 화면"><figcaption>11번가 검색 결과 화면</figcaption></figure>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="item">
+  <div class="item-head">
+    <h3>3. 맥미니 M6 (32GB)</h3>
+    <span class="tag other">다른 걸 사라</span>
+  </div>
+  <div class="verdict other">
+    <strong>찾으신 32GB 구성은 두 쇼핑몰에 없습니다. 구성을 바꾸거나 사는 곳을 바꿔야 합니다.</strong>
+    <ul>
+      <li>쇼핑몰에 있는 맥미니 M6는 16GB/256GB, 16GB/512GB, 24GB/512GB 세 가지뿐입니다.</li>
+      <li>가장 가까운 24GB/512GB는 2,199,000원으로, 16GB/512GB(1,673,490원)보다 약 53만 원 비쌉니다. 메모리 8GB 차이 값으로는 큽니다.</li>
+      <li>32GB가 꼭 필요하면 쇼핑몰이 아니라 주문 제작(CTO)으로 사야 합니다. 그 가격은 이번 조사 범위 밖이라 확인하지 못했습니다.</li>
+      <li>16GB로 충분하다면 11번가 Apple 공식 브랜드관 16GB/512GB 1,747,050원이 내일 도착합니다.</li>
+    </ul>
+  </div>
+  <div class="scroll prices">
+    <table>
+      <thead><tr><th>구성</th><th>다나와 최저가</th><th>11번가</th><th>별점 (리뷰 수)</th></tr></thead>
+      <tbody>
+        <tr><td>16GB / 256GB</td><td class="num">1,364,090원</td><td class="num">1,409,060원 <span class="small">Apple 공식 · 내일 도착</span></td><td class="num">4.8 (15)</td></tr>
+        <tr><td>16GB / 512GB</td><td class="num">1,673,490원</td><td class="num">1,747,050원 <span class="small">Apple 공식 · 내일 도착</span></td><td class="num">5.0 (2)</td></tr>
+        <tr><td>24GB / 512GB</td><td class="num">2,199,000원</td><td class="num">2,450,000원 <span class="small">전자제품프라자</span></td><td class="num">5.0 (3)</td></tr>
+        <tr><td>32GB</td><td colspan="3">두 쇼핑몰 모두 없음</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols">
+    <div class="box good">
+      <h4>좋은 점</h4>
+      <ol>
+        <li>작아서 책상이 깔끔해진다</li>
+        <li>조용하고 빠르다. 여러 작업을 함께 해도 버벅이지 않는다</li>
+        <li>윈도우에서 넘어온 사람도 만족한다</li>
+      </ol>
+    </div>
+    <div class="box bad">
+      <h4>아쉬운 점</h4>
+      <ol>
+        <li>값이 올랐다는 말이 여러 번 나온다</li>
+        <li>산 쇼핑몰(하이마트) 앱이 불편했다는 말 — 물건 단점은 아님</li>
+        <li>32GB 구성을 쇼핑몰에서 살 수 없다 <span class="small">(리뷰가 아니라 조사에서 확인한 사실)</span></li>
+      </ol>
+    </div>
+  </div>
+  <p class="prices small">링크: <a href="https://prod.danawa.com/info/?pcode=124045649">다나와 24GB/512GB</a> · <a href="https://www.11st.co.kr/products/9718260261">11번가 24GB/512GB</a> · 24GB 모델은 리뷰가 3개뿐이라 같은 M6인 16GB 모델 리뷰 15개를 함께 읽었습니다.</p>
+  <div class="shots">
+    <figure><img src="screenshots/3_맥미니M6_다나와.png" alt="다나와의 맥미니 M6 24GB 512GB 가격비교 화면"><figcaption>다나와 상품 화면</figcaption></figure>
+    <figure><img src="screenshots/3_맥미니M6_11번가.png" alt="11번가의 맥미니 M6 검색 결과 화면"><figcaption>11번가 검색 결과 화면</figcaption></figure>
+  </div>
+</section>
+
+<h2>광고 같은 리뷰는 이렇게 뺐습니다</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>뺀 기준</th><th>실제로 뺀 예</th></tr></thead>
+  <tbody>
+    <tr><td>홍보 문구처럼 쓴 긴 글</td><td>소제목을 달아 쓴 인스타360 리뷰, "고민은 배송만 늦출 뿐입니다"로 끝나는 맥미니 리뷰</td></tr>
+    <tr><td>같은 글이 여러 번 올라온 것</td><td>"오즈모 응원하겠습니다" 글이 계정 2개로 올라옴, 같은 문장 네 번 붙여 넣기</td></tr>
+    <tr><td>내용 없는 한 줄</td><td>"최고예요", "굿", 뜻 없는 글자</td></tr>
+    <tr><td>써 보지 않고 쓴 글</td><td>"아직 촬영 전", "포장은 뜯지 않았지만"</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  가격은 2026-12-25 저녁에 화면에서 읽은 값이며 수시로 바뀝니다. 로그인·장바구니·결제는 하지 않았습니다.
+</footer>
+
+</div>
+</body>
+</html>

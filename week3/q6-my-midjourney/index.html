@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>드림캔버스 - 나만의 AI 그림 갤러리</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .shimmer { background: linear-gradient(90deg,#1f2937 25%,#374151 50%,#1f2937 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useEffect, useCallback } = React;
+
+    const API_BASE_URL = '/api';
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', size = 'md', disabled, onClick, className = '', children, type = 'button', ...rest }) {
+      const variants = {
+        primary: 'bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white',
+        secondary: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700',
+        ghost: 'bg-transparent hover:bg-slate-800 text-slate-300',
+      };
+      const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2', lg: 'px-8 py-3 text-lg' };
+      return (
+        <button type={type} disabled={disabled} onClick={onClick} {...rest}
+          className={`rounded-xl font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}>
+          {children}
+        </button>
+      );
+    }
+
+    function Chip({ active, onClick, children }) {
+      return (
+        <button type="button" onClick={onClick} aria-pressed={active}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition ${active
+            ? 'bg-violet-500 border-violet-400 text-white'
+            : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-violet-400'}`}>
+          {children}
+        </button>
+      );
+    }
+
+    // ========================================
+    // 🧩 Common/Layout Components
+    // ========================================
+    function Header() {
+      return (
+        <header className="text-center pt-10 pb-6 px-4">
+          <h1 className="text-4xl sm:text-5xl font-extrabold bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
+            🎨 드림캔버스
+          </h1>
+          <p className="mt-2 text-slate-400">상상을 한 줄로 적으면, 그림이 됩니다</p>
+        </header>
+      );
+    }
+
+    // ========================================
+    // 📄 Page Components
+    // ========================================
+    const STYLE_OPTIONS = [
+      { id: 'watercolor', label: '🖌️ 수채화' },
+      { id: 'pixel', label: '👾 픽셀 아트' },
+      { id: 'anime3d', label: '🎬 3D 애니메이션' },
+      { id: 'sketch', label: '✏️ 흑백 스케치' },
+    ];
+
+    // 🎤 음성 → 글자 (브라우저 Web Speech API, 크롬/엣지/사파리 지원)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function useVoiceInput(onText) {
+      const recRef = React.useRef(null);
+      const [listening, setListening] = useState(false);
+      const [voiceError, setVoiceError] = useState('');
+
+      useEffect(() => () => recRef.current && recRef.current.abort(), []);
+
+      const toggle = () => {
+        if (listening) { recRef.current && recRef.current.stop(); return; }
+        setVoiceError('');
+        const rec = new SpeechRec();
+        rec.lang = 'ko-KR';
+        rec.interimResults = false;
+        rec.onresult = (e) => onText(e.results[0][0].transcript);
+        rec.onerror = (e) => setVoiceError(
+          e.error === 'not-allowed' ? '마이크 권한을 허용해 주세요.'
+            : e.error === 'no-speech' ? '말소리가 들리지 않았어요.' : '음성 인식에 실패했어요.');
+        rec.onend = () => setListening(false);
+        recRef.current = rec;
+        setListening(true);
+        rec.start();
+      };
+      return { listening, voiceError, toggle, supported: !!SpeechRec };
+    }
+
+    function PromptForm({ onSubmit, loading }) {
+      const [prompt, setPrompt] = useState('');
+      const [style, setStyle] = useState(null);
+      const voice = useVoiceInput((text) => setPrompt((p) => (p ? p + ' ' : '') + text));
+
+      const submit = (e) => {
+        e.preventDefault();
+        if (!prompt.trim() || loading) return;
+        onSubmit(prompt.trim(), style);
+      };
+
+      return (
+        <form onSubmit={submit} className="max-w-3xl mx-auto px-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={500}
+              aria-label="프롬프트" placeholder="예: 달빛 아래 기타를 치는 고양이"
+              className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 outline-none focus:border-violet-400" />
+            {voice.supported && (
+              <Button variant="secondary" size="lg" onClick={voice.toggle} disabled={loading}
+                aria-label={voice.listening ? '음성 입력 끝내기' : '음성으로 입력'} aria-pressed={voice.listening}
+                className={voice.listening ? '!bg-rose-600 !border-rose-400 animate-pulse' : ''}>
+                {voice.listening ? '⏹ 듣는 중…' : '🎤 음성'}
+              </Button>
+            )}
+            <Button type="submit" size="lg" disabled={loading || !prompt.trim()}>
+              {loading ? '만드는 중…' : '✨ Imagine'}
+            </Button>
+          </div>
+          {voice.voiceError && <p role="alert" className="mt-2 text-sm text-rose-400">{voice.voiceError}</p>}
+          <div className="mt-4 flex flex-wrap gap-2 justify-center" role="group" aria-label="스타일">
+            {STYLE_OPTIONS.map((s) => (
+              <Chip key={s.id} active={style === s.id} onClick={() => setStyle(style === s.id ? null : s.id)}>{s.label}</Chip>
+            ))}
+          </div>
+        </form>
+      );
+    }
+
+    function Gallery({ items, pending }) {
+      if (!items.length && !pending) {
+        return <p className="text-center text-slate-500 py-16">아직 그림이 없어요. 첫 프롬프트를 입력해 보세요!</p>;
+      }
+      return (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {pending && <div className="aspect-square rounded-xl shimmer" aria-label="생성 중" />}
+          {items.map((it) => (
+            <figure key={it.id} className="group relative aspect-square rounded-xl overflow-hidden bg-slate-900">
+              <img src={it.url} alt={it.prompt} loading="lazy" className="w-full h-full object-cover" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-2 text-xs bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition">
+                {it.prompt}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App Component
+    // ========================================
+    function App() {
+      const [items, setItems] = useState([]);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState('');
+
+      useEffect(() => {
+        fetch(`${API_BASE_URL}/gallery`).then((r) => r.json())
+          .then((j) => j.success && setItems(j.data))
+          .catch(() => setError('갤러리를 불러오지 못했어요.'));
+      }, []);
+
+      const imagine = useCallback(async (prompt, style) => {
+        setLoading(true); setError('');
+        try {
+          const res = await fetch(`${API_BASE_URL}/imagine`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, style }),
+          });
+          const j = await res.json();
+          if (!j.success) throw new Error(j.message);
+          setItems((prev) => [j.data, ...prev]);
+        } catch (e) {
+          setError(e.message || '알 수 없는 오류가 났어요.');
+        } finally {
+          setLoading(false);
+        }
+      }, []);
+
+      return (
+        <div className="pb-16">
+          <Header />
+          <PromptForm onSubmit={imagine} loading={loading} />
+          {error && <p role="alert" className="max-w-3xl mx-auto mt-4 px-4 text-center text-rose-400">{error}</p>}
+          <main className="max-w-6xl mx-auto mt-10 px-4">
+            <Gallery items={items} pending={loading} />
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

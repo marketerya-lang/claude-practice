@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>다시 태어난 아빠 — 포스터 갤러리</title>
+<meta name="description" content="휴먼·가족 미니시리즈 4부작 《다시 태어난 아빠》 인터랙티브 포스터, 영화 포스터, 무빙 포스터 갤러리.">
+<script>
+  // 드라마 홈페이지의 '포스터 갤러리' 탭 안에 걸릴 때(?embed): 자체 메뉴를 숨긴다
+  if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root{
+    --bg:#0b0b0b; --ink:#fff; --ink-2:#b3b3b3; --ink-3:#808080; --line:rgba(255,255,255,.1);
+    --red:#e50914; --gold:#d9a35b;
+    --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    --pad:clamp(20px,4vw,60px);
+    --nav:64px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
+  body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all;line-height:1.5}
+  img,video{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  body::before{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 1.2s steps(6) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(3%,3%)}}
+
+  /* 메뉴 */
+  .nav{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--nav);display:flex;align-items:center;gap:32px;padding:0 var(--pad);
+    background:rgba(11,11,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.03em;white-space:nowrap}
+  .brand i{width:6px;height:22px;background:var(--red)}
+  .brand small{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.1em;margin-left:4px}
+  .nav ul{display:flex;gap:22px;list-style:none;font-size:14px;color:#e5e5e5}
+  .nav ul a{transition:color .2s}
+  .nav ul a:hover,.nav ul a[aria-current="true"]{color:var(--gold)}
+  .nav .home{margin-left:auto;font-size:13px;color:var(--ink-2);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:4px;white-space:nowrap;transition:background .2s}
+  .nav .home:hover{background:rgba(255,255,255,.1);color:#fff}
+  @media (max-width:900px){.nav ul{display:none}}
+  html.embed{--nav:0px}
+  html.embed .nav{display:none}
+  @media (max-width:520px){.brand small{display:none}}
+
+  /* ── 세로 슬라이드 무대: 화면 한 장에 포스터 한 장 ── */
+  .stage{position:fixed;inset:var(--nav) 0 0 0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+  .stage.dragging{cursor:grabbing}
+  .stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 45% 70% at 38% 50%,rgba(229,9,20,.10),rgba(11,11,11,0) 70%)}
+  .slide{position:absolute;inset:0;padding:clamp(14px,2.4vh,28px) var(--pad) clamp(40px,6vh,64px);display:grid;
+    grid-template-columns:auto minmax(0,440px);justify-content:center;align-items:center;gap:clamp(30px,5vw,80px);
+    transition:transform .65s cubic-bezier(.2,.75,.2,1),opacity .65s;will-change:transform}
+  .stage.dragging .slide{transition:none}
+  .slide:not(.active){opacity:.35}
+
+  .frame{position:relative;height:calc(100vh - var(--nav) - clamp(54px,8.4vh,92px));max-height:900px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#000;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 110px rgba(0,0,0,.9),0 0 140px rgba(217,163,91,.10)}
+  .frame img,.frame video,.frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+  .frame img{-webkit-user-drag:none}
+  .frame .open{position:absolute;inset:0;z-index:2;cursor:zoom-in;background:transparent;border:0;padding:0}
+  .stage.dragging .frame .open{cursor:grabbing}
+  .frame .open:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+
+  .chip{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 9px;background:var(--red);border-radius:2px}
+  .chip.live{background:#111;border:1px solid rgba(255,255,255,.3)}
+  .chip.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#46d369;margin-right:7px;vertical-align:1px;animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .no{display:block;margin-top:20px;font-size:13px;letter-spacing:.24em;color:var(--ink-3);font-weight:700}
+  .meta h2{font-size:clamp(28px,3.2vw,44px);font-weight:900;letter-spacing:-.05em;line-height:1.1;margin-top:8px}
+  .meta blockquote{margin-top:20px;padding-left:16px;border-left:3px solid var(--red);font-size:clamp(17px,1.5vw,21px);font-weight:700;line-height:1.5}
+  .meta blockquote small{display:block;font-size:12px;color:var(--ink-3);font-weight:500;margin-top:6px;letter-spacing:.02em}
+  .meta p{margin-top:16px;font-size:15px;color:var(--ink-2);line-height:1.8}
+  .meta p b{color:#fff}
+  .meta ul{margin-top:14px;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .meta li{font-size:12px;color:#ddd;border:1px solid var(--line);border-radius:3px;padding:3px 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;padding:11px 22px;border-radius:6px;background:#fff;color:#000;border:0;cursor:pointer;font-family:inherit;transition:transform .2s,background .2s}
+  .btn:hover{transform:scale(1.04);background:rgba(255,255,255,.85)}
+  .btn.ghost{background:rgba(109,109,110,.5);color:#fff}
+  .btn svg{width:18px;height:18px}
+
+  /* 오른쪽 세로 순서 표시 */
+  .rail{position:fixed;right:clamp(10px,2.2vw,34px);top:50%;translate:0 -50%;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:14px;margin-top:calc(var(--nav) / 2)}
+  .rail .count{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;letter-spacing:.1em;text-align:right}
+  .rail .count b{display:block;color:#fff;font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1}
+  .pip{display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;color:var(--ink-3);font:600 12px/1 var(--font);padding:4px 0}
+  .pip i{width:4px;height:26px;border-radius:2px;background:rgba(255,255,255,.22);transition:height .3s,background .3s}
+  .pip span{opacity:0;translate:6px 0;transition:opacity .25s,translate .25s;white-space:nowrap}
+  .pip:hover span,.pip[aria-current="true"] span{opacity:1;translate:0 0}
+  .pip[aria-current="true"]{color:#fff}
+  .pip[aria-current="true"] i{background:var(--red);height:44px}
+  .rail .step{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.65);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+  .rail .step:hover{background:rgba(229,9,20,.85)}
+  .rail .step svg{width:18px;height:18px}
+
+  /* 아래 안내: 아래로 끌기 */
+  .pull{position:fixed;left:50%;bottom:clamp(8px,1.6vh,18px);translate:-50% 0;z-index:20;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);letter-spacing:.06em;
+    background:rgba(20,20,20,.7);backdrop-filter:blur(6px);border:1px solid var(--line);padding:7px 14px;border-radius:30px;pointer-events:none;transition:opacity .5s}
+  .pull svg{width:16px;height:16px;animation:pull 1.8s ease-in-out infinite}
+  @keyframes pull{0%,100%{translate:0 -2px}50%{translate:0 4px}}
+  body.moved .pull{opacity:.55}
+
+  /* 휴대폰: 포스터 위, 설명은 짧게 아래 */
+  @media (max-width:900px){
+    .slide{grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-content:center;gap:14px;padding:12px 16px 52px}
+    .frame{height:auto;width:min(100%,calc((100vh - var(--nav) - 210px) * 2 / 3),520px);max-height:none}
+    .meta{max-width:520px;width:100%;text-align:center}
+    .meta .chip,.meta .no,.meta p,.meta ul{display:none}
+    .meta h2{font-size:22px;margin-top:0}
+    .meta blockquote{margin-top:6px;border-left:0;padding-left:0;font-size:15px}
+    .meta blockquote small{display:none}
+    .btns{justify-content:center;margin-top:10px}
+    .btn{font-size:13px;padding:8px 14px}
+    .rail{right:6px;gap:8px}
+    .rail .count,.rail .step,.pip span{display:none}
+    .pip i{height:16px}.pip[aria-current="true"] i{height:30px}
+  }
+
+  /* 크게 보기 */
+  dialog{margin:auto;border:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+  dialog::backdrop{background:rgba(0,0,0,.9);backdrop-filter:blur(6px)}
+  .lb{position:relative;width:min(92vw,90vh*2/3);aspect-ratio:2/3}
+  .lb img,.lb video{width:100%;height:100%;object-fit:contain;border-radius:4px;box-shadow:0 30px 120px #000}
+  .lb .x{position:absolute;top:-6px;right:-52px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);color:#fff;font-size:22px;cursor:pointer}
+  @media (max-width:700px){.lb .x{right:6px;top:6px}}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (prefers-reduced-motion:reduce){body::before,.chip.live::before,.pull svg{animation:none}.slide{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="주요 메뉴">
+  <a class="brand" href="#interactive" data-go="0"><i></i>다시 태어난 아빠<small>POSTER GALLERY</small></a>
+  <ul>
+    <li><a href="#interactive" data-go="0">인터랙티브 포스터</a></li>
+    <li><a href="#movie" data-go="1">영화 포스터</a></li>
+    <li><a href="#moving" data-go="2">무빙 포스터</a></li>
+  </ul>
+  <a class="home" href="../q4-drama-site/index.html">공식 홈페이지 →</a>
+</nav>
+
+<h1 class="sr">다시 태어난 아빠 포스터 갤러리</h1>
+
+<main class="stage" id="stage" aria-roledescription="carousel" aria-label="포스터 3종. 위아래로 끌어서 넘깁니다">
+
+  <!-- 1. 인터랙티브 -->
+  <article class="slide" data-key="interactive" aria-roledescription="slide" aria-label="1 / 3 인터랙티브 포스터">
+    <div class="frame">
+      <iframe src="interactive.html?embed" title="다시 태어난 아빠 인터랙티브 포스터: 스톱워치를 누르고 있으면 아빠가 달리고 하늘이 밝아진다"></iframe>
+    </div>
+    <div class="meta">
+      <span class="chip live">INTERACTIVE · LIVE</span>
+      <span class="no">01 · INTERACTIVE POSTER</span>
+      <h2>인터랙티브 포스터</h2>
+      <blockquote>해 뜨기 전이 가장 어둡다. 그래도 아빠는 달린다.<small>메인 카피</small></blockquote>
+      <p>포스터 속 <b>스톱워치 '달리기 시작'을 꾹 누르고 있어 보세요.</b> 누르고 있는 동안 아빠가 달리고, 1km마다 장소가 바뀌며(강변 출발점 → 한강 다리 밑 → 가로수 공원길 → 갈대 강변 → 해돋이) 새벽하늘이 점점 밝아집니다. 손을 떼면 그 자리에서 멈춥니다. 300미터, 4킬로 — 드라마 속 고비를 지나 32′14″에 첫 5km를 완주하면, <b>1년 뒤 가벼워진 아빠</b>가 나타납니다.</p>
+      <ul><li>HTML 웹 포스터</li><li>꾹 누르기 · 터치 · 스페이스바</li><li>모바일 지원</li></ul>
+      <div class="btns">
+        <a class="btn" href="interactive.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M21 3l-9 9M19 14v6H4V5h6"/></svg>전체 화면으로</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2. 영화 -->
+  <article class="slide" data-key="movie" aria-roledescription="slide" aria-label="2 / 3 영화 포스터">
+    <div class="frame">
+      <img src="posters/movie_poster.jpg" draggable="false" alt="눈 덮인 새벽 공원에서 운동화 끈을 묶는 아빠와 스톱워치를 든 첫째 딸. 위에 카피, 아래에 제목 다시 태어난 아빠">
+      <button class="open" data-type="img" data-src="posters/movie_poster.jpg" aria-label="영화 포스터 크게 보기"></button>
+    </div>
+    <div class="meta">
+      <span class="chip">MOVIE POSTER</span>
+      <span class="no">02 · MOVIE POSTER</span>
+      <h2>영화 포스터</h2>
+      <blockquote>운동화 끈을 묶던 새벽, 아빠는 다시 태어났다<small>메인 카피</small></blockquote>
+      <p>1화가 끝나고 처음 공원에 나선 새벽. 일곱 살 코치 호경이는 스톱워치를 들고, 아빠는 새 러닝화 끈을 묶는다. 극장 포스터처럼 위에는 카피, 아래에는 제목과 빌링 블록을 두었다.</p>
+      <ul><li>2000×3000 PNG</li><li>Flux 3.1 키아트</li><li>인쇄용</li></ul>
+      <div class="btns">
+        <button class="btn" type="button" data-open="movie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>크게 보기</button>
+        <a class="btn ghost" href="posters/movie_poster.png" download>내려받기</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3. 무빙 -->
+  <article class="slide" data-key="moving" aria-roledescription="slide" aria-label="3 / 3 무빙 포스터">
+    <div class="frame">
+      <video src="posters/moving_poster.mp4" poster="posters/moving_poster_poster.jpg" muted loop playsinline preload="metadata" aria-label="첫걸음을 떼는 둘째와 두 팔 벌린 아빠, 눈이 내리고 해가 번지며 카피와 제목이 차례로 떠오르는 10초 영상"></video>
+      <button class="open" data-type="video" data-src="posters/moving_poster.mp4" aria-label="무빙 포스터 크게 보기"></button>
+    </div>
+    <div class="meta">
+      <span class="chip">MOVING POSTER</span>
+      <span class="no">03 · MOVING POSTER</span>
+      <h2>무빙 포스터</h2>
+      <blockquote>아이가 첫걸음을 떼던 날, 아빠도 다시 걷기 시작했다<small>메인 카피</small></blockquote>
+      <p>최종화의 첫걸음 장면이 10초 동안 살아 움직인다. 카메라가 천천히 다가가고, 눈이 내리고, 해가 숨 쉬듯 번진 뒤 카피와 제목이 차례로 떠오른다. SNS·전광판용 반복 영상.</p>
+      <ul><li>720×1080 MP4</li><li>10초 루프</li><li>무음</li></ul>
+      <div class="btns">
+        <button class="btn" type="button" data-open="moving"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg>크게 보기</button>
+        <a class="btn ghost" href="posters/moving_poster.mp4" download>내려받기</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<aside class="rail" aria-label="포스터 고르기">
+  <p class="count" aria-live="polite"><b id="cur">01</b>/ 03</p>
+  <button class="pip" type="button" data-go="0"><span>인터랙티브</span><i></i></button>
+  <button class="pip" type="button" data-go="1"><span>영화 포스터</span><i></i></button>
+  <button class="pip" type="button" data-go="2"><span>무빙 포스터</span><i></i></button>
+  <button class="step" type="button" id="nextBtn" aria-label="다음 포스터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 9l7 7 7-7"/></svg></button>
+</aside>
+
+<p class="pull" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v15M6 13l6 6 6-6"/></svg>아래로 끌면 다른 포스터</p>
+
+<dialog id="lightbox" aria-label="포스터 크게 보기">
+  <div class="lb" id="lbBody"></div>
+</dialog>
+
+<script>
+(() => {
+  /* ── 세로 슬라이드: 아래로 끌면 다음 포스터가 위에서 내려온다(끝없이 돈다) ── */
+  const stage = document.getElementById('stage');
+  const slides = [...stage.querySelectorAll('.slide')];
+  const N = slides.length;
+  const cur = document.getElementById('cur');
+  const wrap = n => ((n % N) + N) % N;
+  // 화면 기준 자리: 0 = 지금, 1 = 위(다음), -1 = 아래(이전)
+  const relOf = k => { const d = wrap(k - i); return d > N / 2 ? d - N : d; };
+  let i = 0;
+  const lastRel = slides.map(() => 0);
+
+  function place(dy = 0) {
+    const h = stage.clientHeight;
+    slides.forEach((s, k) => {
+      const rel = relOf(k);
+      // 반대편으로 건너뛰는 장은 애니메이션 없이 옮긴다(화면을 가로지르지 않게)
+      s.style.transition = Math.abs(rel - lastRel[k]) > 1 ? 'none' : '';
+      s.style.transform = `translateY(${-rel * h + dy}px)`;
+      s.style.visibility = Math.abs(rel) > 1 ? 'hidden' : '';
+      lastRel[k] = rel;
+    });
+  }
+
+  function go(k) {
+    i = wrap(k);
+    place(0);
+    slides.forEach((s, n) => {
+      const on = n === i;
+      s.classList.toggle('active', on);
+      s.inert = !on;
+      const v = s.querySelector('video');
+      if (v) on ? v.play().catch(() => {}) : v.pause();
+    });
+    document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === i)));
+    cur.textContent = String(i + 1).padStart(2, '0');
+    history.replaceState(null, '', '#' + slides[i].dataset.key);
+  }
+  const next = () => { document.body.classList.add('moved'); go(i + 1); };
+  const prev = () => { document.body.classList.add('moved'); go(i - 1); };
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); go(+b.dataset.go); }));
+  addEventListener('keydown', e => {
+    if (document.getElementById('lightbox').open) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  });
+  addEventListener('resize', () => place(0));
+
+  // 마우스 휠·터치패드: 한 번 굴리면 한 장
+  let wheelLock = 0;
+  function wheel(dy) {
+    const now = performance.now();
+    if (Math.abs(dy) < 12 || now < wheelLock) return;
+    wheelLock = now + 750;
+    dy > 0 ? next() : prev();
+  }
+  addEventListener('wheel', e => { if (!document.getElementById('lightbox').open) { e.preventDefault(); wheel(e.deltaY); } }, { passive: false });
+
+  // 끌기: 세로로 8px 넘게 움직여야 끌기로 본다(그 전엔 클릭 그대로)
+  let y0 = 0, x0 = 0, dy = 0, t0 = 0, pid = null, dragging = false, swallowClick = false;
+  function dragMove(d) {
+    dy = d;
+    if (!dragging) { dragging = true; stage.classList.add('dragging'); }
+    place(dy * 0.9);
+  }
+  function dragEnd(d, ms) {
+    dragging = false;
+    stage.classList.remove('dragging');
+    const v = d / Math.max(1, ms);
+    const far = Math.abs(d) > stage.clientHeight * 0.14 || Math.abs(v) > 0.45;
+    if (!far) return place(0);
+    d > 0 ? next() : prev();          // 아래로 끌면 다음 포스터, 위로 끌면 이전 포스터
+  }
+  stage.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('a, .btn')) return;
+    pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; dy = 0; t0 = performance.now(); dragging = false;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid) return;
+    const d = e.clientY - y0;
+    if (!dragging && (Math.abs(d) < 8 || Math.abs(d) < Math.abs(e.clientX - x0))) return;
+    if (!dragging) { try { stage.setPointerCapture(pid); } catch {} }
+    dragMove(d);
+  });
+  function end(e) {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (!dragging) return;
+    swallowClick = true;
+    setTimeout(() => { swallowClick = false; }, 0);
+    dragEnd(dy, performance.now() - t0);
+  }
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('click', e => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  // 인터랙티브 포스터(iframe) 위에서 끈 것·굴린 것도 전달받는다
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.from !== 'poster') return;
+    const m = e.data;
+    if (m.type === 'drag') dragMove(m.dy);
+    else if (m.type === 'dragend') dragEnd(m.dy, m.ms);
+    else if (m.type === 'wheel') wheel(m.dy);
+  });
+
+  const start = slides.findIndex(s => '#' + s.dataset.key === location.hash);
+  slides.forEach(s => { s.style.transition = 'none'; });
+  go(start < 0 ? 0 : start);
+  requestAnimationFrame(() => slides.forEach(s => { s.style.transition = ''; }));
+
+  /* ── 크게 보기 ─────────────────────────────────────── */
+  const dlg = document.getElementById('lightbox');
+  const body = document.getElementById('lbBody');
+  function open(type, src, label) {
+    body.innerHTML = '';
+    const el = document.createElement(type === 'video' ? 'video' : 'img');
+    el.src = src;
+    if (type === 'video') Object.assign(el, { autoplay: true, muted: true, loop: true, playsInline: true, controls: true });
+    else el.alt = label;
+    const x = document.createElement('button');
+    x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', '닫기');
+    x.onclick = () => dlg.close();
+    body.append(el, x);
+    dlg.showModal();
+  }
+  document.querySelectorAll('.open').forEach(b =>
+    b.addEventListener('click', () => open(b.dataset.type, b.dataset.src, b.getAttribute('aria-label'))));
+  document.querySelectorAll('[data-open]').forEach(b =>
+    b.addEventListener('click', () => document.querySelector(`[data-key="${b.dataset.open}"] .open`).click()));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { if (!dlg.open) body.innerHTML = ''; });   // 닫힌 뒤 곧바로 다시 연 경우는 지우지 않는다
+})();
+</script>
+</body>
+</html>
