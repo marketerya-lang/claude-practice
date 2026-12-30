@@ -280,6 +280,12 @@ def evaluate(hist, day):
                 chgPct=round((cl / prev - 1) * 100, 2) if prev else 0, volume=vol, amount=amt)
 
 
+def rank_key(r):
+    """정렬 기준: 이탈폭 큰 순(더 음수일수록 앞), 이탈폭이 같으면 체결강도 높은 순."""
+    st = r.get("strength")
+    return (r["gapPct"], st is None, -(st or 0))
+
+
 def selftest():
     flat = [(f"202612{d:02d}", 1000, 1000 + (d % 3) * 5, 1, 1) for d in range(1, 15)]
     crash = ("20261215", 900, 880, 1, 1)          # 시가·종가 모두 급락 → 이탈
@@ -314,7 +320,10 @@ def selftest():
     one = build_messages("20261229", now, now, True, 2431, 0, [hit])
     assert len(one) == 1 and "가상&lt;전자&gt;" in one[0] and "1종목" in one[0] and "조회 실패" in one[0]
     two = build_messages("20261229", now, now, True, 2431, 0, [dict(hit, strength=132.5), dict(hit, strength=None)])
-    assert "체결강도 높은 순" in two[0] and "체결강도 132.5" in two[0] and "체결강도 -" in two[0]
+    assert "같으면 체결강도 순" in two[0] and "체결강도 132.5" in two[0] and "체결강도 -" in two[0]
+    order = sorted([dict(n=1, gapPct=-1.0, strength=80), dict(n=2, gapPct=-3.0, strength=50),
+                    dict(n=3, gapPct=-1.0, strength=120), dict(n=4, gapPct=-1.0, strength=None)], key=rank_key)
+    assert [r["n"] for r in order] == [2, 3, 1, 4], order
     many = build_messages("20261229", now, now, False, 2431, 3, [hit] * 60)
     assert len(many) > 1 and all(len(m) <= 4096 for m in many)
     assert "없습니다" in build_messages("20261229", now, now, True, 2431, 0, [])[0]
@@ -343,15 +352,15 @@ def build_messages(date, started, finished, live, scanned, errors, hits, stale=0
     if not hits:
         return [head + "\n조건에 맞는 종목이 없습니다."]
     ranked = any(r.get("strength") is not None for r in hits)
-    head += f"<b>{len(hits)}종목</b> ({'체결강도 높은 순' if ranked else '이탈폭 큰 순 · 체결강도 조회 실패'})\n"
+    head += f"<b>{len(hits)}종목</b> ({'이탈폭 큰 순, 같으면 체결강도 순' if ranked else '이탈폭 큰 순 · 체결강도 조회 실패'})\n"
     blocks = []
     for n, r in enumerate(hits, 1):
         url = f"https://m.stock.naver.com/domestic/stock/{r['code']}/total"
         blocks.append(
             f"\n{n}. <a href=\"{url}\">{_esc(r['name'])}</a> <code>{r['code']}</code> {r['market']}\n"
-            f"   체결강도 {('%.1f' % r['strength']) if r.get('strength') is not None else '-'} · "
-            f"현재가 {r['price']:,.0f}원 ({r['chgPct']:+.2f}%)\n"
             f"   이탈폭 {r['gapPct']:.2f}% · "
+            f"체결강도 {('%.1f' % r['strength']) if r.get('strength') is not None else '-'}\n"
+            f"   현재가 {r['price']:,.0f}원 ({r['chgPct']:+.2f}%) · "
             f"시가 {r['open']:,.0f} · 하단선 {r['lower']:,.0f} · 거래대금 {_eok(r['amount'])}\n")
     msgs, cur = [], head
     for b in blocks:
@@ -496,7 +505,7 @@ def run():
             results.append(dict(name_of[code], **r))
     hits = sorted((r for r in results if r["hit"]), key=lambda r: r["gapPct"])
 
-    # 이탈 종목만 체결강도를 받아 높은 순으로 정렬 (실패하면 이탈폭 순 그대로)
+    # 이탈 종목만 체결강도를 받는다. 정렬은 이탈폭 큰 순, 이탈폭이 같으면 체결강도 높은 순.
     def swork(r):
         try:
             return fetch_strength(token, r["code"])
@@ -507,8 +516,7 @@ def run():
         for r, st in zip(hits, ex.map(swork, hits)):
             r["strength"] = st
     got = sum(1 for r in hits if r["strength"] is not None)
-    if got:
-        hits.sort(key=lambda r: (r["strength"] is None, -(r["strength"] or 0), r["gapPct"]))
+    hits.sort(key=rank_key)
     finished = datetime.now(KST)
     print(f"[체결강도] 이탈 {len(hits)}종목 중 {got}종목 조회")
     msgs = build_messages(day, started, finished, live, len(results), len(errors), hits, stale)
