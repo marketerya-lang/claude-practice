@@ -131,8 +131,12 @@ def get_token():
             with urllib.request.urlopen(req, timeout=40) as r:
                 return json.loads(r.read())["access_token"]
         except urllib.error.HTTPError as e:
-            raise RuntimeError(
-                f"한국투자증권 토큰 발급 실패: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:200]}") from None
+            txt = e.read().decode("utf-8", "replace")[:200]
+            if "EGW00133" in txt and attempt < 2:      # 토큰 발급은 1분에 1회 제한 → 기다렸다 재시도
+                print("[토큰] 1분당 1회 제한에 걸려 65초 뒤 다시 시도합니다.", file=sys.stderr)
+                time.sleep(65)
+                continue
+            raise RuntimeError(f"한국투자증권 토큰 발급 실패: HTTP {e.code} {txt}") from None
         except (urllib.error.URLError, TimeoutError) as e:
             last = e
             print(f"[토큰] 한국투자증권 서버 연결 실패({attempt + 1}/3): {e}", file=sys.stderr)
