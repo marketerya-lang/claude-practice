@@ -1,5 +1,5 @@
 // 시장 신호등 서비스 워커: 앱 화면은 캐시해 두고(오프라인에서도 열림), 시세 데이터는 항상 네트워크에서 받는다.
-const CACHE = "market-signal-v1";
+const CACHE = "market-signal-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
