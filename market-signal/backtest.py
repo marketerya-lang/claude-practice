@@ -89,3 +89,7 @@ for y in range(2000, int(days[-1][:4]) + 1):
     ds = [d for d in days if d[:4] == str(y)]
     lo = min(ds, key=avg.get)
     print(y, f"{fd.mean([avg[d] for d in ds]):.2f}", f"최저 {avg[lo]:.1f} ({lo})")
+
+print("=== 구리 월평균 최근 14개월 ($/톤)")
+for d, v in raw["copper"][-14:]:
+    print(d[:7], round(v))
