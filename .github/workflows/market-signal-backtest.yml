@@ -1,0 +1,23 @@
+# 신호 기준을 과거 데이터로 검증한다. backtest.py 를 바꿔 올리거나 직접 실행할 때만 돈다.
+name: market-signal backtest
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "market-signal/backtest.py"
+      - ".github/workflows/market-signal-backtest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 과거 구간 검증
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python3 market-signal/backtest.py

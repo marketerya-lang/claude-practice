@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """시장 신호등 데이터 수집기.
 
-7개 지표의 일별 값을 무료 공식 API(키 필요)에서 받아, 사용자가 정한 기준표에 따라
-5단계(침체위기·회복약세·균형·상승강세·경기호황)로 판정해 data.json 으로 저장한다. 표준 라이브러리만 사용한다.
+7개 지표의 일별 값을 무료 공식 API(키 필요)에서 받아 5단계(침체위기·회복약세·균형·상승강세·경기호황)로
+판정해 data.json 으로 저장한다. 금은 참고용이라 단계 판정과 종합에서 뺀다. 표준 라이브러리만 사용한다.
 
 필요한 환경변수(깃허브 저장소 Secrets 에 넣는다):
   FRED_API_KEY          미 10년물·VIX·WTI·나스닥, 달러인덱스 계산용 환율 (세인트루이스 연준)
@@ -39,13 +39,13 @@ def http_json(url, timeout=25):
         raise RuntimeError(f"연결 실패: {e.reason}") from None
 
 
-def fred(series):
+def fred(series, limit=320):  # 200일 평균을 내려면 휴일을 빼고도 200개가 넘어야 한다
     def fn():
         if not FRED_KEY:
             raise RuntimeError("FRED_API_KEY 없음")
         j = http_json("https://api.stlouisfed.org/fred/series/observations?"
                       + urllib.parse.urlencode(dict(series_id=series, api_key=FRED_KEY, file_type="json",
-                                                    sort_order="desc", limit=140)))
+                                                    sort_order="desc", limit=limit)))
         rows = []
         for o in j.get("observations", []):
             try:
@@ -135,6 +135,21 @@ def fred_dxy():
     return "FRED 환율로 계산", fn
 
 
+def backfill_monthly(daily, monthly):
+    """무료 키는 ETF 일별 값을 100일만 주므로, 그 이전 평일은 월평균 가격으로 채운다(200일 평균 계산용)."""
+    price = dict(monthly)
+    day = datetime.strptime(daily[0][0], "%Y-%m-%d")
+    older = []
+    while len(older) + len(daily) < 220:
+        day -= timedelta(days=1)
+        if day.weekday() >= 5:
+            continue
+        if f"{day:%Y-%m}" not in price:
+            break
+        older.append((f"{day:%Y-%m-%d}", price[f"{day:%Y-%m}"]))
+    return older[::-1] + daily
+
+
 def av_copper_ton():
     """구리 톤당 가격 추정: 월평균 국제 구리가격($/톤)에 구리 ETF(CPER)의 일별 움직임을 입힌다."""
     def fn():
@@ -152,7 +167,8 @@ def av_copper_ton():
             in_month = [c for d, c in etf if d[:7] == month]
             if in_month:
                 scale = price / (sum(in_month) / len(in_month))
-                return [(d, c * scale) for d, c in etf]
+                daily = [(d, c * scale) for d, c in etf]
+                return backfill_monthly(daily, monthly)
         raise RuntimeError("월별 구리가격과 겹치는 ETF 기간 없음")
     return "Alpha Vantage (월평균×CPER 추정)", fn
 
@@ -160,23 +176,32 @@ def av_copper_ton():
 STAGES = ["침체위기", "회복약세", "균형", "상승강세", "경기호황"]
 COLORS = ["red", "orange", "yellow", "green", "blue"]
 
-# anchors: 침체위기 → 경기호황 순서의 기준값 5개 (사용자가 정한 표).
-# 현재값에 가장 가까운 기준값의 단계로 판정하고, 양 끝을 벗어나면 끝 단계로 본다.
+# 판정 방식(mode)
+#   level: 값 자체로 판정. bounds 는 침체위기 → 경기호황 순서의 경계 4개(낮을수록 좋으면 내림차순).
+#   dev  : 200일 평균 대비 몇 % 위/아래인지로 판정. bounds 단위는 %.
+#   range: 중간이 가장 좋고 너무 높거나 낮으면 나쁨. bounds 는 낮은 값 → 높은 값 순서의 경계 8개.
+#   ref  : 참고용. 단계 판정과 종합에서 뺀다.
+# 경계값과 같으면 큰 쪽 구간으로 본다.
+UP = [0, 1, 2, 3, 4]
+HUMP = [0, 1, 2, 3, 4, 3, 2, 1, 0]
+MA_DAYS = 200
+TREND_DAYS = 20
+
 INDICATORS = [
-    dict(key="dxy", anchors=[110, 105, 100, 95, 90],
+    dict(key="dxy", mode="level", bounds=[107.5, 102.5, 97.5, 92.5],
          sources=[dict(name="달러인덱스", unit="", digits=2, src=fred_dxy())]),
-    dict(key="copper", anchors=[8000, 9000, 10000, 11000, 12000],
+    dict(key="copper", mode="dev", bounds=[-12, -4, 4, 12],
          sources=[dict(name="구리 가격 (추정)", unit="$/톤", digits=0, src=av_copper_ton())]),
-    dict(key="us10y", anchors=[2.0, 2.5, 3.0, 3.5, 4.0],
+    dict(key="us10y", mode="range", bounds=[1.5, 2.0, 2.5, 3.0, 4.0, 4.5, 5.0, 5.5],
          sources=[dict(name="미 10년물 국채금리", unit="%", digits=2, src=fred("DGS10"))]),
-    dict(key="vix", anchors=[30, 25, 20, 15, 10],
+    dict(key="vix", mode="level", bounds=[27.5, 22.5, 17.5, 12.5],
          sources=[dict(name="VIX 변동성지수", unit="", digits=2, src=fred("VIXCLS"))]),
-    dict(key="wti", anchors=[40, 50, 60, 70, 80],
+    dict(key="wti", mode="range", bounds=[40, 50, 55, 60, 75, 85, 95, 110],
          sources=[dict(name="국제유가 (WTI)", unit="$/bbl", digits=2, src=fred("DCOILWTICO"))]),
-    dict(key="gold", anchors=[4500, 4400, 4300, 4200, 4100],
-         sources=[dict(name="국제 금값", unit="$/oz", digits=1, src=av_gold())]),
-    dict(key="nasdaq", anchors=[18000, 19000, 20000, 21000, 22000],
+    dict(key="nasdaq", mode="dev", bounds=[-10, -3, 3, 10],
          sources=[dict(name="나스닥 종합지수", unit="", digits=0, src=fred("NASDAQCOM"))]),
+    dict(key="gold", mode="ref", bounds=[],
+         sources=[dict(name="국제 금값", unit="$/oz", digits=1, src=av_gold())]),
 ]
 
 
@@ -199,38 +224,66 @@ def mean(xs):
     return sum(xs) / len(xs)
 
 
-def stage_of(value, anchors):
-    """가장 가까운 기준값의 단계(0~4)."""
-    return min(range(len(anchors)), key=lambda k: abs(value - anchors[k]))
+def segment_of(x, bounds):
+    """x 가 왼쪽에서 몇 번째 구간인지."""
+    if bounds[0] < bounds[-1]:
+        return sum(1 for b in bounds if x >= b)
+    return sum(1 for b in bounds if x < b)
+
+
+def stage_of(x, bounds):
+    return (HUMP if len(bounds) == 8 else UP)[segment_of(x, bounds)]
+
+
+def pin_of(x, bounds):
+    """같은 너비로 그린 구간 막대 위의 위치(0~1). 양 끝 구간은 이웃 구간 너비로 본다."""
+    k, n = segment_of(x, bounds), len(bounds)
+    lo = bounds[k - 1] if k > 0 else 2 * bounds[0] - bounds[1]
+    hi = bounds[k] if k < n else 2 * bounds[-1] - bounds[-2]
+    return (k + min(0.95, max(0.05, (x - lo) / (hi - lo)))) / (n + 1)
+
+
+def change(new, old, unit):
+    """금리(%)는 %p 차이, 나머지는 % 변화율."""
+    return new - old if unit == "%" else (new / old - 1.0) * 100.0
 
 
 def build_item(ind, rows, meta):
     closes = [c for _, c in rows]
-    value, prev = closes[-1], closes[-2]
-    chg_pct = (value / prev - 1.0) * 100.0 if prev else 0.0
-    a = ind["anchors"]
-    stage = stage_of(value, a)
-    pos = min(1.0, max(0.0, (value - a[0]) / (a[-1] - a[0])))  # 침체(0) ~ 호황(1) 사이 위치
-    beyond = (value - a[0]) * (a[-1] - a[0]) < 0 or (value - a[-1]) * (a[-1] - a[0]) > 0
-    return dict(
-        key=ind["key"], name=meta["name"], unit=meta["unit"], digits=meta["digits"],
-        value=round(value, 4), prev=round(prev, 4), chgPct=round(chg_pct, 2),
-        stage=stage, stageName=STAGES[stage], color=COLORS[stage],
-        anchors=a, pos=round(pos, 3), beyond=beyond,
+    value, unit = closes[-1], meta["unit"]
+    item = dict(
+        key=ind["key"], mode=ind["mode"], name=meta["name"], unit=unit, digits=meta["digits"],
+        value=round(value, 4), chg=round(change(value, closes[-2], unit), 2),
+        trend=round(change(value, closes[-1 - TREND_DAYS], unit), 2), chgUnit="%p" if unit == "%" else "%",
         date=rows[-1][0], source=meta["source"], stale=False,
         series=[round(c, 4) for c in closes[-60:]],
     )
+    if ind["mode"] == "ref":
+        return item
+    x = value
+    if ind["mode"] == "dev":
+        if len(closes) < MA_DAYS:
+            raise RuntimeError(f"200일 평균을 낼 데이터가 부족함({len(closes)}개)")
+        ma = mean(closes[-MA_DAYS:])
+        x = (value / ma - 1.0) * 100.0
+        item.update(ma=round(ma, 4), dev=round(x, 2))
+    stage = stage_of(x, ind["bounds"])
+    item.update(stage=stage, stageName=STAGES[stage], color=COLORS[stage],
+                bounds=ind["bounds"], pos=round(pin_of(x, ind["bounds"]), 3))
+    return item
 
 
 def overall(items):
-    counts = [sum(1 for i in items if i["stage"] == k) for k in range(5)]
-    avg = sum(i["stage"] for i in items) / len(items)
+    judged = [i["stage"] for i in items if "stage" in i]
+    if not judged:
+        raise RuntimeError("판정할 지표가 없음")
+    avg = mean(judged)
     stage = min(4, int(avg + 0.5))
     return dict(stage=stage, stageName=STAGES[stage], color=COLORS[stage],
-                avg=round(avg + 1, 1), counts=counts)
+                avg=round(avg + 1, 1), n=len(judged), counts=[judged.count(k) for k in range(5)])
 
 
-def synthetic_rows(base, drift, n=130):
+def synthetic_rows(base, drift, n=260):
     rows, v = [], base
     for i in range(n):
         v *= 1 + drift + 0.004 * math.sin(i * 1.7)
@@ -269,11 +322,11 @@ def main():
             else:
                 rows, meta = fetch_series(ind)
             item = build_item(ind, rows, meta)
-            print(f"[ok]   {ind['key']:7s} {item['value']:>10} {item['stageName']} ({meta['source']}, {item['date']})")
+            print(f"[ok]   {ind['key']:7s} {item['value']:>10} {item.get('stageName', '참고용')} ({meta['source']}, {item['date']})")
         except Exception as e:  # noqa: BLE001
             print(f"[fail] {ind['key']}: {e}", file=sys.stderr)
             failed.append(ind["key"])
-            if "stage" in prev_items.get(ind["key"], {}):
+            if "mode" in prev_items.get(ind["key"], {}):  # 옛 기준으로 만든 값은 섞지 않는다
                 item = dict(prev_items[ind["key"]], stale=True)
             else:
                 continue
