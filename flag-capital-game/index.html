@@ -299,40 +299,55 @@ button.stp{border:0;font:inherit;cursor:pointer;min-height:40px}
 .cslist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .csb{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px;padding:6px 12px}.csb img{height:20px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .csb.open{background:#e8fff4}.csst{font-size:12px}
+.slbox{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 16px;margin:8px 0;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.slico{font-size:40px;line-height:1}.slinfo{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.slinfo b{font-size:18px}.slinfo .small,.sg .small{font-size:14px;color:#8a5a12}
+.slbar{height:10px;border-radius:99px;background:#f1e6c8;overflow:hidden}.slbar i{display:block;height:100%;background:#ffb300;border-radius:99px}
+.csbossrow{display:flex;justify-content:center;margin-top:14px}.csboss{background:#8b5cf6}
+.csbossl{font-size:16px;color:#7a6440;background:rgba(255,255,255,.6);border-radius:99px;padding:10px 18px}
+.slup{background:#fff6d6;border-radius:14px;padding:8px 14px;font-size:17px;color:#3b2a1a}
 .world .cst{pointer-events:none}.world .cst circle{fill:#fff;fill-opacity:.9;stroke:#5a3b1a;stroke-width:.4}
 .world .cst{animation:a-bob 1.8s ease-in-out infinite}
 .sg{display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .sghud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
-.sgme,.sglocks{font-size:28px;display:flex;gap:2px}.sgme .gone{opacity:.18;filter:grayscale(1)}
+.sgme,.sglocks{font-size:26px;display:flex;gap:2px;flex-wrap:wrap}.sgme .gone{opacity:.18;filter:grayscale(1)}
 .sgtitle{font-size:clamp(20px,3.4vw,28px);flex:1;text-align:center}
-.sgstage{position:relative;height:clamp(210px,36vh,330px);border-radius:22px;border:4px solid #3b2a1a;overflow:hidden;background:linear-gradient(#8fd3ff,#d9f2ff 72%)}
-.sgstage::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-6%;height:24%;border-radius:50% 50% 0 0/45% 45% 0 0;background:#9be07a;border-top:3px solid #3b2a1a}
-.sgcastle{position:absolute;right:8%;bottom:12%;width:min(46%,300px);height:74%;z-index:1}
+.sgrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0}.sgrow:empty{display:none}
+.sgcb{font-size:20px;color:#d13a63}
+.sgstage{position:relative;height:clamp(270px,46vh,430px);border-radius:22px;border:4px solid #3b2a1a;overflow:hidden;background:linear-gradient(#8fd3ff,#d9f2ff 72%)}
+.sgstage.boss{background:linear-gradient(#b9a4ff,#ffe1f0 72%)}
+.sgstage::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-6%;height:20%;border-radius:50% 50% 0 0/45% 45% 0 0;background:#9be07a;border-top:3px solid #3b2a1a}
+.sgcastle{position:absolute;right:3%;bottom:9%;width:min(66%,520px);height:82%;z-index:1}
 .sgcastle.hit{animation:a-shake .35s ease-in-out 1}
-.sgwall{position:absolute;left:14%;right:14%;top:26%;bottom:0;background:#f3d9a8;border:3px solid #3b2a1a;border-radius:8px 8px 0 0;
- background-image:linear-gradient(#f3d9a8,#f3d9a8);box-shadow:inset 0 10px 0 #e2c48c}
+.sgwall{position:absolute;left:11%;right:11%;top:20%;bottom:0;background:#f3d9a8;border:3px solid #3b2a1a;border-radius:8px 8px 0 0;box-shadow:inset 0 10px 0 #e2c48c}
 .sgwall::before{content:"";position:absolute;left:-3px;right:-3px;top:-14px;height:14px;background:repeating-linear-gradient(90deg,#f3d9a8 0 14%,transparent 14% 21.5%);border-top:3px solid #3b2a1a}
-.sgtow{position:absolute;bottom:0;width:20%;top:12%;background:#eccf99;border:3px solid #3b2a1a;border-radius:6px 6px 0 0}
+.sgtow{position:absolute;bottom:0;width:15%;top:10%;background:#eccf99;border:3px solid #3b2a1a;border-radius:6px 6px 0 0}
 .sgtow.l{left:0}.sgtow.r{right:0}
-.sgtow::before{content:"";position:absolute;left:-18%;right:-18%;top:-22%;height:24%;background:#ff8fa3;border:3px solid #3b2a1a;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:4px}
-.sgphoto{position:absolute;left:12%;right:12%;top:12%;height:38%;border-radius:40% 40% 6px 6px/60% 60% 6px 6px;border:3px solid #3b2a1a;background:#bfe6ff center/cover no-repeat}
-.sggate{position:absolute;left:32%;right:32%;bottom:0;height:40%;border:3px solid #3b2a1a;border-bottom:0;border-radius:50% 50% 0 0/38% 38% 0 0;background:#3b2a1a;overflow:hidden;perspective:300px}
+.sgtow::before{content:"";position:absolute;left:-18%;right:-18%;top:-16%;height:18%;background:#ff8fa3;border:3px solid #3b2a1a;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:4px}
+.boss .sgtow::before{background:#8b5cf6}.boss .sgwall{background:#f6e3ff;box-shadow:inset 0 10px 0 #e3c8f5}.boss .sgtow{background:#ead2f7}
+.boss .sgwall::before{background:repeating-linear-gradient(90deg,#f6e3ff 0 14%,transparent 14% 21.5%)}
+.sgcrown{position:absolute;left:24%;top:-9%;font-size:clamp(26px,5vw,40px);z-index:2;animation:a-bob 1.6s ease-in-out infinite}
+.sgphoto{position:absolute;left:5%;right:5%;top:7%;height:60%;padding:0;border-radius:26% 26% 8px 8px/34% 34% 8px 8px;border:4px solid #3b2a1a;background:#bfe6ff center/cover no-repeat;cursor:zoom-in;overflow:hidden}
+.sgphoto span{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.9);border-radius:99px;padding:2px 9px;font-size:13px;color:#3b2a1a}
+.sgbig{position:absolute;inset:0;z-index:5;border:0;padding:0;background:#1d1408 center/contain no-repeat;cursor:zoom-out}
+.sgbig[hidden]{display:none}
+.sgbig span{position:absolute;right:10px;top:10px;background:#fff;border-radius:99px;padding:6px 14px;font-size:16px;color:#3b2a1a}
+.sggate{position:absolute;left:37%;right:37%;bottom:0;height:27%;border:3px solid #3b2a1a;border-bottom:0;border-radius:50% 50% 0 0/38% 38% 0 0;background:#3b2a1a;overflow:hidden;perspective:300px}
 .sggate i{position:absolute;top:0;bottom:0;width:50%;background:#a8643a;transition:transform .9s cubic-bezier(.3,1.2,.5,1)}
 .sggate i.l{left:0;transform-origin:left;border-right:2px solid #3b2a1a}.sggate i.r{right:0;transform-origin:right;border-left:2px solid #3b2a1a}
 .sggate.open i.l{transform:rotateY(-78deg)}.sggate.open i.r{transform:rotateY(78deg)}
-.sgguard{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,4vw,34px);opacity:0;transition:opacity .5s .5s}.sggate.open .sgguard{opacity:1}
-.sgpole{position:absolute;left:50%;top:-4%;height:32%;width:3px;background:#3b2a1a}
-.sgpole img{position:absolute;left:3px;top:0;height:62%;border-radius:2px;box-shadow:0 0 0 1.5px #3b2a1a;animation:wave 2.4s ease-in-out infinite;transform-origin:left}
-.sgkid{position:absolute;left:5%;bottom:11%;font-size:clamp(38px,8vw,60px);line-height:1;z-index:1}
+.sgguard{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(18px,3.6vw,30px);opacity:0;transition:opacity .5s .5s}.sggate.open .sgguard{opacity:1}
+.sgpole{position:absolute;left:50%;top:-6%;height:27%;width:3px;background:#3b2a1a}
+.sgpole img{position:absolute;left:3px;top:0;height:58%;border-radius:2px;box-shadow:0 0 0 1.5px #3b2a1a;animation:wave 2.4s ease-in-out infinite;transform-origin:left}
+.sgkid{position:absolute;left:3%;bottom:9%;font-size:clamp(36px,7vw,58px);line-height:1;z-index:1}
 .sgkid.wet{animation:a-shake .4s ease-in-out 1}
 .sgsling{font-size:.5em;position:absolute;right:-.5em;top:-.1em;animation:a-bob 1.2s ease-in-out infinite}
-.sgshot{position:absolute;left:10%;bottom:16%;font-size:clamp(28px,6vw,44px);z-index:2;visibility:hidden;pointer-events:none}
-.sgcombo{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-size:clamp(22px,4.5vw,34px);color:#fff;text-shadow:0 3px 0 #d13a63,0 0 3px #d13a63;opacity:0;z-index:2}
-.sgcombo.on{animation:combo 1.2s ease-out both}
-@keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.2)}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+.sgshot{position:absolute;left:8%;bottom:16%;font-size:clamp(28px,6vw,44px);z-index:3;visibility:hidden;pointer-events:none}
+.sgcombo{position:absolute;left:3%;top:8%;font-size:clamp(20px,4vw,32px);color:#fff;text-shadow:0 3px 0 #d13a63,0 0 3px #d13a63;opacity:0;z-index:3}
+.sgcombo.on{animation:combo 1.4s ease-out both}
+@keyframes combo{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 .sgof{flex-direction:row;justify-content:center;gap:10px;font-size:clamp(17px,2.6vw,24px);min-height:64px;word-break:keep-all}
-@media(max-width:700px){.sg .opts{grid-template-columns:1fr}.sgof{justify-content:flex-start;min-height:52px}.sgme,.sglocks{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.world .cst,.sgpole img,.sgsling,.sgcastle.hit,.sgkid.wet,.sgcombo.on{animation:none}.sggate i{transition:none}.sgcombo.on{opacity:1}}
+@media(max-width:700px){.sg .opts{grid-template-columns:1fr}.sgof{justify-content:flex-start;min-height:52px}.sgme,.sglocks{font-size:20px}.sgcastle{width:78%;right:1%}.sgkid{left:1%}.sgstage{height:clamp(270px,42vh,380px)}}
+@media(prefers-reduced-motion:reduce){.world .cst,.sgpole img,.sgsling,.sgcastle.hit,.sgkid.wet,.sgcombo.on,.sgcrown{animation:none}.sggate i{transition:none}.sgcombo.on{opacity:1}}
 </style>
 </head>
 <body>
@@ -387,7 +402,7 @@ try{const v=JSON.parse(localStorage.getItem('flagcards')||'{}');Object.assign(S,
 const LV=[[0,'새싹','처음 시작했어요'],[20,'꼬마 탐험가','국기와 친해지는 중'],[60,'탐험가','세계를 돌아보는 중'],[150,'국기 박사','국기를 척척 알아요'],[300,'세계 여행가','세계 곳곳을 다 아는 여행가']];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const blank=()=>({castle:{},learned:{},cont:{},stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0],geo:[0,0]},kf:{},kc:{},day:{},miss:{}});
+const blank=()=>({castle:{},boss:{},cbonus:0,learned:{},cont:{},stars:0,sk:{flag:[0,0],cap:[0,0],eye:[0,0],mem:[0,0],lm:[0,0],geo:[0,0]},kf:{},kc:{},day:{},miss:{}});
 let ST=blank();
 try{const v=JSON.parse(localStorage.getItem('flagstats')||'null');if(v&&v.sk)ST=Object.assign(blank(),v)}catch(e){}
 for(const k of Object.keys(blank().sk))ST.sk[k]=ST.sk[k]||[0,0];
@@ -565,15 +580,26 @@ document.addEventListener('keydown',e=>{if(!SV)return;if(e.key==='Escape'){e.pre
  else if(e.key==='Tab'){const f=[...SV.el.querySelectorAll('button:not(:disabled)')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}},true);
 
 /* 성문 열기: 문제를 맞혀 별을 쏘고, 잠긴 성문을 열어 그 나라와 친구가 되는 놀이 */
-let B=null;
-function newCastle(just){B=null;const reg=GREG.includes(S.reg)?S.reg:'아시아',c=RC[reg],tour=C.filter(x=>x.g===reg);ST.castle=ST.castle||{};
+let B=null,CB=0;
+/* 새총 단계: [필요한 별, 이름, 쏘는 것, 물풍선 수, 힌트 수] */
+const SL=[[0,'나무 새총','⭐',3,0],[6,'별 새총','🌟',4,0],[15,'무지개 새총','🌈',4,1],[30,'로켓 새총','🚀',5,1],[50,'혜성 새총','☄️',5,2]];
+const csTotal=()=>{const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);return sum(ST.castle)+sum(ST.boss)+(ST.cbonus||0)};
+const slLv=()=>{const t=csTotal();let i=0;SL.forEach((v,j)=>{if(t>=v[0])i=j});return i};
+function slHtml(){const t=csTotal(),i=slLv(),v=SL[i],n=SL[i+1],pct=n?Math.round((t-v[0])/(n[0]-v[0])*100):100;
+ return`<div class="slbox"><span class="slico" aria-hidden="true">${v[2]}</span><div class="slinfo"><b>${i+1}단계 ${v[1]}</b>
+  <span class="small">물풍선 ${v[3]}개${v[4]?` · 힌트 ${v[4]}번`:''} · 모은 별 ${t}개</span>
+  <div class="slbar" role="img" aria-label="다음 새총까지 ${pct}퍼센트"><i style="width:${pct}%"></i></div>
+  <span class="small">${n?`별 ${n[0]-t}개를 더 모으면 ${josa(n[1],'이','가')} 돼요.`:'가장 멋진 새총이에요!'}</span></div></div>`}
+function newCastle(just){B=null;const reg=GREG.includes(S.reg)?S.reg:'아시아',c=RC[reg],tour=C.filter(x=>x.g===reg);ST.castle=ST.castle||{};ST.boss=ST.boss||{};
  G={reg,c,phase:'castle',tour,list:tour,done:new Set(tour.filter(x=>ST.castle[x.k]).map(x=>x.k)),svg:null,nb:null};
- const n=G.done.size,all=n===tour.length;
+ const n=G.done.size,all=n===tour.length,bs=ST.boss[c];
  app.innerHTML=greg()+`<p class="hint">지도에서 성 🏰 을 누르면 성문 열기가 시작돼요. 문제를 맞혀 별을 쏘면 자물쇠가 하나씩 열려요!</p>
- <div class="bar"><span class="lab">친구가 된 성</span><b class="csn">${n} / ${tour.length}</b>${all?'<span class="csall">🎉 이 대륙의 모든 성과 친구가 되었어요!</span>':''}</div>
+ ${slHtml()}
+ <div class="bar"><span class="lab">친구가 된 성</span><b class="csn">${n} / ${tour.length}</b>${bs?'<span class="csall">👑 대왕성까지 열었어요!</span>':all?'<span class="csall">🎉 모든 성과 친구가 되었어요. 대왕성이 나타났어요!</span>':''}</div>
  <div class="card geomap" style="--c:var(--sky)"><div class="face"><div class="mapbox" id="gmap"></div></div></div>
+ <div class="csbossrow">${all?`<button class="big csboss" data-boss="1">👑 ${reg} 대왕성 ${bs?'⭐'.repeat(bs)+' 다시 도전':'도전하기'}</button>`:`<div class="csbossl">🔒 성을 모두 열면 👑 ${reg} 대왕성이 나타나요</div>`}</div>
  <div class="cslist">${tour.map(x=>{const st=ST.castle[x.k];return`<button class="chip csb ${st?'open':''}" data-cs="${x.k}" aria-label="${st?x.n+' 성, 친구가 됨':'잠긴 성'}"><img src="flags/${x.k}.svg" alt="">${st?`${x.n} <span class="csst">${'⭐'.repeat(st)}</span>`:'🔒'}</button>`}).join('')}</div>
- <p class="msg" id="msg" aria-live="polite">${just&&ST.castle[just]?`${C.find(y=>y.k===just).n} 성문이 열렸어요!`:all?'열린 성을 다시 눌러 한 번 더 도전할 수도 있어요.':'어느 성부터 열어 볼까요?'}</p>`;
+ <p class="msg" id="msg" aria-live="polite">${just&&ST.castle[just]?`${C.find(y=>y.k===just).n} 성문이 열렸어요!`:all?'열린 성을 다시 눌러 별 3개에 도전할 수도 있어요.':'어느 성부터 열어 볼까요?'}</p>`;
  const g0=G;paintMap(document.getElementById('gmap')).then(svg=>{if(!svg||G!==g0)return;G.svg=svg;fitPlay();
   G.done.forEach(k=>{if(k!==just){plant(k,false);flagFill(k,false)}});csMarks();
   if(just&&G.done.has(just))setTimeout(()=>{if(G!==g0)return;plant(just,true);csMarks();setTimeout(()=>flagFill(just,true),350);if(all)party()},500);
@@ -583,61 +609,72 @@ function newCastle(just){B=null;const reg=GREG.includes(S.reg)?S.reg:'아시아'
    if(!k){let bd=40;G.tour.forEach(x=>{const r=svg.querySelector(`[data-cap="${x.k}"]`).getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;k=x.k}})}
    if(k)startSiege(k)})})}
 function csMarks(){if(!G||!G.svg||!G.nb)return;const NS='http://www.w3.org/2000/svg';let g=G.svg.querySelector('.csts');if(!g){g=document.createElementNS(NS,'g');g.setAttribute('class','csts');G.svg.querySelector('.pins').before(g)}
- const u=G.nb[2]/100;g.innerHTML=G.tour.filter(x=>!G.done.has(x.k)||!G.svg.querySelector(`.pins .pin[data-k="${x.k}"]`)).filter(x=>!G.done.has(x.k)).map(x=>{const cp=G.svg.querySelector(`[data-cap="${x.k}"]`);if(!cp)return'';
+ const u=G.nb[2]/100;g.innerHTML=G.tour.filter(x=>!G.done.has(x.k)).map(x=>{const cp=G.svg.querySelector(`[data-cap="${x.k}"]`);if(!cp)return'';
   const cx=+cp.getAttribute('cx'),cy=+cp.getAttribute('cy');return`<g class="cst"><circle cx="${cx}" cy="${cy-u*1.2}" r="${u*2.6}"/><text x="${cx}" y="${cy}" font-size="${u*3.4}" text-anchor="middle">🏰</text></g>`}).join('')}
-function startSiege(k){const x=C.find(y=>y.k===k);if(!x)return;const reg=x.g;
- const others=f=>[...shuf(C.filter(y=>y.g===reg&&y!==x&&f(y)!==f(x))),...shuf(C.filter(y=>y.g!==reg&&f(y)!==f(x)))].slice(0,2);
- const mk=(type,q,f)=>({type,q,opts:shuf([x,...others(f)]),f});
- const qs=[mk('flag','성 위에 걸린 국기는 어느 나라 국기일까요?',y=>y.n),mk('cap','이 나라의 수도는 어디일까요?',y=>y.c)];
- if(LM[k])qs.push(mk('lm','성 안에 보이는 건물의 이름은 무엇일까요?',y=>LM[y.k]?LM[y.k][0]:y.c));
- B={x,qs,qi:0,bal:3,tries:0,combo:0,lock:false,reg};G=null;drawSiege();say(qs[0].q)}
-function drawSiege(){const x=B.x,q=B.qs[B.qi],known=B.qi>0;
+const SGF={flag:y=>y.n,cap:y=>y.c,lm:y=>LM[y.k]?LM[y.k][0]:y.c};
+function sgQ(x,type,boss){const f=SGF[type],o=[...shuf(C.filter(y=>y.g===x.g&&y!==x&&f(y)!==f(x))),...shuf(C.filter(y=>y.g!==x.g&&f(y)!==f(x)))].slice(0,2);
+ return{x,type,f,opts:shuf([x,...o]),q:type==='flag'?'성 위에 걸린 국기는 어느 나라 국기일까요?':type==='cap'?(boss?`${x.n}의 수도는 어디일까요?`:'이 나라의 수도는 어디일까요?'):'성 안에 보이는 건물의 이름은 무엇일까요?'}}
+function sgBegin(o){const lv=slLv(),v=SL[lv];B=Object.assign({qi:0,bal:v[3],max:v[3],hints:v[4],miss:0,tries:0,lock:false,lv0:lv},o);G=null;drawSiege();say(B.qs[0].q)}
+function startSiege(k){const x=C.find(y=>y.k===k);if(!x)return;sgBegin({mode:'castle',x,reg:x.g,qs:['flag','cap','lm'].filter(t=>t!=='lm'||LM[k]).map(t=>sgQ(x,t))})}
+function startBoss(){const reg=GREG.includes(S.reg)?S.reg:'아시아',tour=C.filter(x=>x.g===reg);if(!tour.every(x=>(ST.castle||{})[x.k]))return;
+ const n=tour.length<3?4:6,ord=shuf(tour),T=['flag','cap','lm'];
+ sgBegin({mode:'boss',reg,c:RC[reg],qs:Array.from({length:n},(_,i)=>sgQ(ord[i%ord.length],T[(i+Math.floor(i/ord.length))%3],true))})}
+function drawSiege(){const q=B.qs[B.qi],x=q.x,boss=B.mode==='boss',v=SL[slLv()];
  app.innerHTML=`<div class="sg">
   <div class="sghud"><button class="chip" data-cb="1" aria-label="지도로 돌아가기">◀ 지도</button>
-   <div class="sgme" aria-label="내 물풍선 ${B.bal}개">${[0,1,2].map(i=>`<span class="${i<B.bal?'':'gone'}">🎈</span>`).join('')}</div>
-   <b class="sgtitle">${known?x.n:'?'} 성</b>
+   <div class="sgme" aria-label="내 물풍선 ${B.bal}개">${Array.from({length:B.max},(_,i)=>`<span class="${i<B.bal?'':'gone'}">🎈</span>`).join('')}</div>
+   <b class="sgtitle">${boss?`👑 ${B.reg} 대왕성`:`${B.qi>0?x.n:'?'} 성`}</b>
    <div class="sglocks" aria-label="남은 자물쇠 ${B.qs.length-B.qi}개">${B.qs.map((_,i)=>`<span>${i<B.qi?'🔓':'🔒'}</span>`).join('')}</div></div>
-  <div class="sgstage" id="sgstage">
-   <div class="sgcastle" id="sgcastle"><div class="sgpole"><img src="flags/${x.k}.svg" alt="성 위에 걸린 국기"></div>
+  <div class="sgstage ${boss?'boss':''}" id="sgstage">
+   <div class="sgcastle" id="sgcastle">${boss?'<span class="sgcrown" aria-hidden="true">👑</span>':''}<div class="sgpole"><img src="flags/${x.k}.svg" alt="성 위에 걸린 국기"></div>
     <div class="sgtow l"></div><div class="sgtow r"></div>
-    <div class="sgwall"><div class="sgphoto" style="background-image:url(landmarks/${x.k}.jpg)" role="img" aria-label="성 안에 보이는 건물"></div>
-     <div class="sggate" id="sggate"><span class="sgguard" aria-hidden="true">😊</span><i class="l"></i><i class="r"></i></div></div></div>
-   <div class="sgkid" aria-hidden="true">🧒<span class="sgsling">🌟</span></div>
-   <div class="sgshot" id="sgshot" aria-hidden="true">⭐</div>
+    <div class="sgwall"><button class="sgphoto" data-zp="1" style="background-image:url(landmarks/${x.k}.jpg)" aria-label="성 안에 보이는 건물 사진 크게 보기"><span aria-hidden="true">🔍 크게</span></button>
+     <div class="sggate" id="sggate"><span class="sgguard" aria-hidden="true">${boss?'🤴':'😊'}</span><i class="l"></i><i class="r"></i></div></div></div>
+   <div class="sgkid" aria-hidden="true">🧒<span class="sgsling">${v[2]}</span></div>
+   <div class="sgshot" id="sgshot" aria-hidden="true">${v[2]}</div>
    <div class="sgcombo" id="sgcombo" aria-hidden="true"></div>
+   <button class="sgbig" id="sgbig" data-zp="0" hidden style="background-image:url(landmarks/${x.k}.jpg)" aria-label="큰 사진 닫기"><span aria-hidden="true">✕ 닫기</span></button>
   </div>
+  <div class="sgrow"><span class="sgcb" id="sgcb">${CB>=2?`🔥 콤보 ${CB}`:''}</span>${B.hints>0?`<button class="chip" id="sghint" data-hint="1">💡 힌트 ${B.hints}번</button>`:''}</div>
   <p class="qtxt" id="sgq">${q.q}</p>
   <div class="opts" id="sgopts">${q.opts.map((o,i)=>`<button class="opt" data-co="${i}"><div class="card" style="--c:${COL[(i+B.qi)%6]}"><div class="face sgof"><span class="dot">${i+1}</span>${q.f(o)}</div></div></button>`).join('')}</div>
-  <p class="msg" id="msg" aria-live="polite">맞는 카드를 골라 별을 쏘아요!</p></div>`}
+  <p class="msg" id="msg" aria-live="polite">맞는 카드를 골라 ${v[2]} 쏘아요! 사진을 누르면 크게 볼 수 있어요.</p></div>`}
 const sgAnim=(el,frames,ms)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate)return Promise.resolve();el.style.visibility='visible';const a=el.animate(frames,{duration:ms,easing:'cubic-bezier(.3,.1,.5,1)'});return a.finished.catch(()=>{}).then(()=>{el.style.visibility=''})};
-function sgPick(i,btn){if(!B||B.lock)return;const x=B.x,q=B.qs[B.qi],o=q.opts[i],m=document.getElementById('msg'),shot=document.getElementById('sgshot');
- if(o===x){B.lock=true;const first=B.tries===0;rec(q.type,first,x.k);B.combo=first?B.combo+1:0;btn.classList.add('ok','pop');beep(true);
-  shot.textContent=B.combo>=2?'🌟':'⭐';
-  sgAnim(shot,[{left:'10%',bottom:'16%',transform:'scale(.6) rotate(0deg)'},{left:'38%',bottom:'78%',transform:'scale(1) rotate(200deg)',offset:.5},{left:'66%',bottom:'22%',transform:'scale(1.3) rotate(420deg)'}],650).then(()=>{if(!B)return;
+function sgHint(){if(!B||B.lock||B.hints<=0)return;const q=B.qs[B.qi],bs=[...document.querySelectorAll('#sgopts .opt')].filter((b,i)=>q.opts[i]!==q.x&&!b.disabled);if(!bs.length)return;
+ const b=bs[Math.floor(Math.random()*bs.length)];b.classList.add('no');b.disabled=true;B.hints--;const h=document.getElementById('sghint');if(h){if(B.hints>0)h.textContent=`💡 힌트 ${B.hints}번`;else h.remove()}
+ document.getElementById('msg').textContent='힌트! 아닌 카드 하나를 지웠어요.'}
+function sgPick(i,btn){if(!B||B.lock)return;const q=B.qs[B.qi],x=q.x,o=q.opts[i],m=document.getElementById('msg'),shot=document.getElementById('sgshot'),v=SL[slLv()];
+ const zb=document.getElementById('sgbig');if(zb)zb.hidden=true;
+ if(o===x){B.lock=true;const first=B.tries===0;rec(q.type,first,x.k);CB=first?CB+1:0;let bonus=false;if(first&&CB%3===0){ST.cbonus=(ST.cbonus||0)+1;saveST();bonus=true}
+  btn.classList.add('ok','pop');beep(true);const big=CB>=2;
+  sgAnim(shot,[{left:'8%',bottom:'16%',transform:'scale(.6) rotate(0deg)'},{left:'32%',bottom:'80%',transform:`scale(${big?1.5:1}) rotate(200deg)`,offset:.5},{left:'58%',bottom:'30%',transform:`scale(${big?2:1.3}) rotate(420deg)`}],650).then(()=>{if(!B)return;
    const lk=document.querySelectorAll('.sglocks span')[B.qi];if(lk){lk.textContent='🔓';lk.classList.add('pop')}document.getElementById('sgcastle')?.classList.add('hit');
-   if(B.combo>=2){const c=document.getElementById('sgcombo');if(c){c.textContent=`콤보 ${B.combo}!`;c.classList.add('on')}}});
+   if(CB>=2){const c=document.getElementById('sgcombo');if(c){c.textContent=bonus?`콤보 ${CB}! 보너스 별 ⭐`:`콤보 ${CB}!`;c.classList.add('on')}const cb=document.getElementById('sgcb');if(cb)cb.textContent=`🔥 콤보 ${CB}`}});
   const last=B.qi===B.qs.length-1;
   const t=q.type==='flag'?`딩동댕! ${x.n} 국기예요.`:q.type==='cap'?`딩동댕! ${x.n}의 수도는 ${josa(x.c,'이에요','예요')}.`:`딩동댕! ${josa(LM[x.k][0],'이에요','예요')}.`;
-  m.textContent=t+(last?'':' 자물쇠가 하나 열렸어요!');const b0=B;
+  m.textContent=t+(bonus?' 세 번 연속 정답! 보너스 별을 받았어요.':last?'':' 자물쇠가 하나 열렸어요!');const b0=B;
   sayThen(t,()=>{if(B!==b0)return;if(last){sgWin();return}B.qi++;B.tries=0;B.lock=false;drawSiege();say(B.qs[B.qi].q)},1700)}
- else{B.tries++;B.combo=0;B.bal--;btn.classList.add('no');btn.disabled=true;buzz();
-  const drop=document.getElementById('sgshot');drop.textContent='💧';
-  sgAnim(drop,[{left:'62%',bottom:'60%',transform:'scale(.8)'},{left:'30%',bottom:'80%',offset:.5},{left:'9%',bottom:'22%',transform:'scale(1.2)'}],550).then(()=>{if(!B)return;
+ else{B.tries++;B.miss++;CB=0;B.bal--;btn.classList.add('no');btn.disabled=true;buzz();const cb=document.getElementById('sgcb');if(cb)cb.textContent='';
+  shot.textContent='💧';
+  sgAnim(shot,[{left:'56%',bottom:'60%',transform:'scale(.8)'},{left:'30%',bottom:'80%',offset:.5},{left:'8%',bottom:'22%',transform:'scale(1.2)'}],550).then(()=>{if(!B)return;shot.textContent=v[2];
    const bs=document.querySelectorAll('.sgme span');if(bs[B.bal]){bs[B.bal].classList.add('gone')}document.querySelector('.sgkid')?.classList.add('wet')});
   if(B.bal<=0){B.lock=true;m.textContent='물풍선이 다 떨어졌어요!';const b0=B;setTimeout(()=>{if(B===b0)sgLose()},1100)}
   else{m.textContent=`앗, 성에서 물방울이 날아왔어요! 물풍선이 ${B.bal}개 남았어요. 다시 골라 볼까요?`;say('다시 골라 볼까요?')}}}
-function sgWin(){const x=B.x,stars=Math.max(1,B.bal);ST.castle=ST.castle||{};const was=ST.castle[x.k]||0;ST.castle[x.k]=Math.max(was,stars);saveST();
- const reg=x.g,all=C.filter(y=>y.g===reg).every(y=>ST.castle[y.k]);
- document.querySelector('.sgtitle').textContent=`${x.n} 성`;document.getElementById('sggate')?.classList.add('open');document.getElementById('sgq').textContent='';
+function sgWin(){const boss=B.mode==='boss',x=B.x,stars=B.miss===0?3:B.miss===1?2:1;ST.castle=ST.castle||{};ST.boss=ST.boss||{};
+ if(boss)ST.boss[B.c]=Math.max(ST.boss[B.c]||0,stars);else ST.castle[x.k]=Math.max(ST.castle[x.k]||0,stars);saveST();
+ const reg=B.reg,all=C.filter(y=>y.g===reg).every(y=>ST.castle[y.k]),lv=slLv(),up=lv>B.lv0,nv=SL[lv];
+ const head=boss?`대왕성 문이 활짝 열렸어요! ${reg}의 모든 나라와 친구가 되었어요.`:`성문이 열렸어요! ${josa(x.n,'과','와')} 친구가 되었어요.`;
+ if(!boss)document.querySelector('.sgtitle').textContent=`${x.n} 성`;document.getElementById('sggate')?.classList.add('open');document.getElementById('sgq').textContent='';document.querySelector('.sgrow')?.remove();
  document.getElementById('sgopts').innerHTML=`<div class="done" style="grid-column:1/-1;padding:0"><div class="card" style="--c:var(--mint);max-width:560px;margin:0 auto"><div class="face">
-  <div class="qtxt">성문이 열렸어요! ${josa(x.n,'과','와')} 친구가 되었어요.</div><div class="score">${'⭐'.repeat(stars)}</div>
-  <div class="small" style="color:#8a5a12">${stars===3?'한 번도 틀리지 않았어요. 완벽해요!':'물풍선을 하나도 잃지 않으면 별 3개를 받아요.'}</div>
-  <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center">${STORY[x.k]?`<button class="chip" data-story="${x.k}">📖 ${x.n} 이야기 듣기</button>`:''}<button class="big" data-cb="${x.k}">🗺️ 지도에 칠하러 가기</button></div></div></div></div>`;
- document.getElementById('msg').textContent=all?`${reg}의 모든 성과 친구가 되었어요!`:'';party();say(`성문이 열렸어요! ${josa(x.n,'과','와')} 친구가 되었어요.`)}
-function sgLose(){const x=B.x;document.getElementById('sgq').textContent='';
+  <div class="qtxt">${boss?'👑 ':''}${head}</div><div class="score">${'⭐'.repeat(stars)}</div>
+  <div class="small" style="color:#8a5a12">${stars===3?'한 번도 틀리지 않았어요. 완벽해요!':'한 번도 틀리지 않으면 별 3개를 받아요.'}</div>
+  ${up?`<div class="slup">${nv[2]} 새총이 자랐어요! <b>${nv[1]}</b> · 물풍선 ${nv[3]}개${nv[4]?` · 힌트 ${nv[4]}번`:''}</div>`:''}
+  <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center">${!boss&&STORY[x.k]?`<button class="chip" data-story="${x.k}">📖 ${x.n} 이야기 듣기</button>`:''}<button class="big" data-cb="${boss?'1':x.k}">${boss?'🗺️ 지도로 돌아가기':'🗺️ 지도에 칠하러 가기'}</button></div></div></div></div>`;
+ document.getElementById('msg').textContent=boss?'':all&&!ST.boss[RC[reg]]?`${reg}의 모든 성과 친구가 되었어요. 👑 대왕성이 나타났어요!`:'';party();say(head+(up?` 새총이 ${josa(nv[1],'으로','로')} 자랐어요!`:''))}
+function sgLose(){const boss=B.mode==='boss';document.getElementById('sgq').textContent='';document.querySelector('.sgrow')?.remove();
  document.getElementById('sgopts').innerHTML=`<div class="done" style="grid-column:1/-1;padding:0"><div class="card" style="--c:var(--sky);max-width:560px;margin:0 auto"><div class="face">
   <div class="qtxt">성지기가 말해요. "조금만 더 알아보고 다시 와요. 기다릴게요!"</div>
-  <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="big" data-cr="${x.k}">다시 도전하기</button><button class="chip" data-cb="1">지도로 돌아가기</button></div></div></div></div>`;
+  <div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button class="big" ${boss?'data-boss="1"':`data-cr="${B.x.k}"`}>다시 도전하기</button><button class="chip" data-cb="1">지도로 돌아가기</button></div></div></div></div>`;
  document.getElementById('msg').textContent='';say('조금만 더 알아보고 다시 와요. 기다릴게요!')}
 /* 카드 구경 */
 const flipped=new Set();
@@ -1008,7 +1045,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[role=but
  if(t.id==='hidden'){startHidden();return}
  if(t.id==='practice'){practice();return}
  if(t.dataset.greg){S.reg=t.dataset.greg;save();if(S.mode==='castle')newCastle();else newGeo();return}
- if(t.dataset.cs){startSiege(t.dataset.cs);return}if(t.dataset.co!==undefined){sgPick(+t.dataset.co,t);return}if(t.dataset.cb){newCastle(t.dataset.cb==='1'?undefined:t.dataset.cb);return}if(t.dataset.cr){startSiege(t.dataset.cr);return}
+ if(t.dataset.zp){const z=document.getElementById('sgbig');if(z)z.hidden=t.dataset.zp!=='1';return}if(t.dataset.hint){sgHint();return}if(t.dataset.boss){startBoss();return}if(t.dataset.cs){startSiege(t.dataset.cs);return}if(t.dataset.co!==undefined){sgPick(+t.dataset.co,t);return}if(t.dataset.cb){newCastle(t.dataset.cb==='1'?undefined:t.dataset.cb);return}if(t.dataset.cr){startSiege(t.dataset.cr);return}
  if(t.dataset.phase&&G){if(t.dataset.phase==='learn'){G.phase='learn';G.li=0}else{G.phase='play'}drawGeo();scrollTo(0,0);return}
  if(t.dataset.lnav&&G){G.li=Math.max(0,Math.min(G.tour.length-1,G.li+ +t.dataset.lnav));showLesson(true);return}
  if(t.dataset.li!==undefined&&G){G.li=+t.dataset.li;showLesson(true);return}
