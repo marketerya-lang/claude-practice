@@ -396,7 +396,7 @@ const city=(x,lm=true)=>{const d=LM[x.k];if(!d)return'';return`<div class="city"
 const COL=["var(--pink)","var(--sky)","var(--mint)","var(--grape)","var(--orange)","var(--sun)"];
 const REG=["모두","아시아","유럽","아메리카","아프리카","오세아니아"];
 const app=document.getElementById('app'),conf=document.getElementById('conf'),sndB=document.getElementById('snd');
-const S={mode:'quiz',sound:true,ask:'cap',reg:'모두',pairs:6};
+const S={mode:'quiz',sound:true,ask:'cap',reg:'모두',pairs:4};
 try{const v=JSON.parse(localStorage.getItem('flagcards')||'{}');Object.assign(S,v)}catch(e){}
 /* 기록: 이 브라우저에만 저장되는 게임 기록 (아이큐가 아님) */
 const LV=[[0,'새싹','처음 시작했어요'],[20,'꼬마 탐험가','국기와 친해지는 중'],[60,'탐험가','세계를 돌아보는 중'],[150,'국기 박사','국기를 척척 알아요'],[300,'세계 여행가','세계 곳곳을 다 아는 여행가']];
@@ -518,21 +518,27 @@ function hpick(i,btn){if(!H||H.lock)return;const x=H.list[H.i],o=H.opts[i],m=doc
 
 /* 짝 맞추기 */
 let M;
-function newMatch(){const p=shuf(pool()).slice(0,Math.min(S.pairs,pool().length));
+function newMatch(){if(![2,3,4].includes(S.pairs))S.pairs=4;const p=shuf(pool()).slice(0,Math.min(S.pairs,pool().length));
  M={cards:shuf(p.flatMap((x,j)=>[{x,t:'f',j},{x,t:'c',j}])),open:[],got:new Set(),moves:0,lock:false};drawMatch()}
 function drawMatch(){
  const left=M.cards.length/2-M.got.size;
- app.innerHTML=`<div class="bar"><span class="lab">카드 수</span>${[4,6,8].map(n=>`<button class="chip" data-pairs="${n}" aria-pressed="${S.pairs===n}">${n}쌍</button>`).join('')}
+ app.innerHTML=`<div class="bar"><span class="lab">카드 수</span>${[2,3,4].map(n=>`<button class="chip" data-pairs="${n}" aria-pressed="${S.pairs===n}">${n*2}장</button>`).join('')}
   <span class="lab" style="margin-inline-start:10px"></span>${regBar()}</div>
   <p class="hint">카드 두 장을 뒤집어서 <b style="font-weight:400;color:#d13a63">국기</b>와 그 나라의 <b style="font-weight:400;color:#d13a63">수도</b>를 짝지어 보세요.</p>
-  <div class="grid">${M.cards.map((d,i)=>{const up=M.open.includes(i)||M.got.has(d.j);return`<button class="mc ${up?'up':''} ${M.got.has(d.j)?'got':''}" data-c="${i}" aria-label="${up?(d.t==='f'?d.x.n+' 국기':d.x.c):'뒤집힌 카드'}">
+  <div class="grid mgrid">${M.cards.map((d,i)=>{const up=M.open.includes(i)||M.got.has(d.j);return`<button class="mc ${up?'up':''} ${M.got.has(d.j)?'got':''}" data-c="${i}" aria-label="${up?(d.t==='f'?d.x.n+' 국기':d.x.c):'뒤집힌 카드'}">
    <div class="in"><div class="side back"><div class="card" style="--c:${COL[i%6]};height:100%"><div class="face" style="color:#fff"><svg><use href="#gl"/></svg></div></div></div>
    <div class="side front"><div class="card" style="--c:${COL[d.j%6]};height:100%"><div class="face ${d.t==='c'?'cf':''}">
    ${d.t==='f'?flag(d.x)+(M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''):`${city(d.x,false)}<div class="nm">${d.x.c}</div>${M.got.has(d.j)?`<div class="small">${d.x.n}</div>`:''}`}
    </div></div></div></div></button>`}).join('')}</div>
   <p class="msg" id="msg" aria-live="polite">${left?`뒤집은 횟수 ${M.moves}번 · 남은 짝 ${left}개`:''}</p>
   ${left?'':`<div class="done"><div class="card" style="--c:var(--mint);max-width:520px;margin:0 auto"><div class="face"><div class="qtxt">짝을 모두 찾았어요!</div><div class="score">${M.moves}번 만에</div><div class="qtxt" style="font-size:18px">별 ${M.st||0}개를 받았어요</div>${lvLine(M.st||0)}<button class="big" id="again">한 번 더 하기</button></div></div></div>`}`;
-}
+ fitMatch()}
+/* 짝 맞추기 카드가 한 화면에 다 보이도록 칸 수와 카드 크기를 화면에 맞춘다 */
+function fitMatch(){const g=app.querySelector('.mgrid');if(!g)return;const n=g.children.length,W=g.parentElement.clientWidth,gap=innerWidth<600?10:14,
+ H=Math.max(200,innerHeight-(g.getBoundingClientRect().top+scrollY)-54);let best=[0,4];
+ for(let c=2;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,(H-gap*(r-1))/r*3/4,260);if(w>best[0])best=[w,c]}
+ const w=Math.max(84,Math.floor(best[0]));g.style.cssText=`grid-template-columns:repeat(${best[1]},${w}px);gap:${gap}px;justify-content:center`}
+window.addEventListener('resize',()=>{if(S.mode==='match')fitMatch()});
 function flip(i){if(M.lock||M.open.includes(i)||M.got.has(M.cards[i].j))return;const d=M.cards[i];
  M.open.push(i);say(d.t==='f'?d.x.n:d.x.c);drawMatch();
  if(M.open.length===2){const m0=M;M.moves++;const[a,b]=M.open.map(k=>M.cards[k]);M.lock=true;
