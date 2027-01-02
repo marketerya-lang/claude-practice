@@ -13,10 +13,11 @@ rep("<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigat
 rep('<link rel="manifest"', '<link rel="x-manifest"')
 # 앱 안 파일 서버는 폴더 주소(en/)를 index.html로 바꿔 주지 않아서 파일 이름까지 씀
 if lang == 'ko':
-    rep("location.replace('en/'+location.hash)", "location.replace('en/index.html'+location.hash)")
+    rep("location.replace('en/'+(h==='en'", "location.replace('en/index.html'+(h==='en'")
     rep('href="en/" lang="en"', 'href="en/index.html" lang="en"')
 else:
-    rep('href="./?lang=ko"', 'href="index.html?lang=ko"')
+    rep('class="langsw" href="./?lang=ko"', 'class="langsw" href="index.html?lang=ko"')
+    rep('<a href="./?lang=ko"', '<a class="hlko" href="index.html?lang=ko"')  # '한국어로 볼까요?' 띠
 APP = """/* 앱판 전용 (Google Play 아동용 정책)
  - 로그인(카카오/구글) 숨김: 앱 안 화면에서는 구글이 로그인을 막고, 아이 앱은 기기 저장만으로 충분
  - 공유하기·바깥 링크는 부모님 확인(곱셈 문제) 뒤에만 */
@@ -26,7 +27,7 @@ kakaoBox=function(){return ''};
  var send=kakaoSend;
  kakaoSend=function(txt,out){return new Promise(function(res){gate(function(){$('pc').hidden=true;send(txt,out).then(res,res)},function(){$('pc').hidden=true;res()})})};
  kakaoBind=function(el,link,txt,out,before){if(!el)return;el.onclick=function(){before&&before();kakaoSend(txt,out||el.parentNode)}};
- document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.classList.contains('langsw'))return;
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.classList.contains('langsw')||a.classList.contains('hlko'))return;
   var h=a.getAttribute('href');if(!h||h.charAt(0)==='#')return;var u=new URL(a.href,location.href);
   if(u.origin===location.origin)u=new URL(u.pathname.replace(/^\\//,''),'SITE');
   e.preventDefault();e.stopPropagation();gate(function(){$('pc').hidden=true;location.href=u.href},function(){$('pc').hidden=true})},true);
